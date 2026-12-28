@@ -953,8 +953,13 @@
       body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--ink-500); padding:28px;">لا توجد حجوزات مطابقة للبحث حالياً</td></tr>';
       return;
     }
+    const allPreReports = (() => {
+      try { return JSON.parse(localStorage.getItem('dr_hegazy_patient_reports_v1') || '[]') || []; } catch { return []; }
+    })();
     body.innerHTML = list.map((a) => {
       const idx = db.appointments.indexOf(a);
+      const apptReports = allPreReports.filter((r) => String(r.bookingRef || '').toUpperCase() === String(a.id || '').toUpperCase());
+      const hasDelReq = apptReports.some((r) => r.deleteRequested);
       const waMsg = encodeURIComponent(
         `✅ تأكيد إتمام الحجز — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)\n` +
         `• رقم الحجز: ${a.id}\n` +
@@ -983,6 +988,7 @@
           </select>
         </td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${apptReports.length ? `<button type="button" class="btn ${hasDelReq ? 'btn-navy' : 'btn-outline'} btn-sm js-open-pvreports" data-ref="${a.id}" data-name="${a.name}">تقارير قبل الكشف (${apptReports.length})${hasDelReq ? ' • طلب حذف' : ''}</button>` : ''}
           ${a.caseId ? `<button type="button" class="btn btn-outline btn-sm js-open-emr" data-case="${a.caseId}">📁 الملف الطبي</button>` : ''}
           ${hasPerm('manageOperations') ? `<button type="button" class="btn btn-teal btn-sm js-convert-op" data-idx="${idx}">تحويل لعملية</button>` : ''}
           <a href="https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}" target="_blank" class="btn btn-wa btn-sm">تأكيد واتساب</a>
@@ -1183,6 +1189,34 @@
       }
     }
     if (e.target.classList.contains('js-open-emr')) openPatientFile(e.target.dataset.case);
+    if (e.target.classList.contains('js-open-pvreports')) {
+      openPreVisitReportsModal(e.target.dataset.ref, e.target.dataset.name);
+    }
+    if (e.target.classList.contains('js-pv-approve-del')) {
+      const id = e.target.dataset.id;
+      const ref = e.target.dataset.ref;
+      const name = e.target.dataset.name;
+      try {
+        const list = JSON.parse(localStorage.getItem('dr_hegazy_patient_reports_v1') || '[]') || [];
+        const updated = list.filter((r) => r.id !== id);
+        localStorage.setItem('dr_hegazy_patient_reports_v1', JSON.stringify(updated));
+        renderAppointments();
+        openPreVisitReportsModal(ref, name);
+      } catch {}
+    }
+    if (e.target.classList.contains('js-pv-reject-del')) {
+      const id = e.target.dataset.id;
+      const ref = e.target.dataset.ref;
+      const name = e.target.dataset.name;
+      try {
+        const list = JSON.parse(localStorage.getItem('dr_hegazy_patient_reports_v1') || '[]') || [];
+        const target = list.find((r) => r.id === id);
+        if (target) target.deleteRequested = false;
+        localStorage.setItem('dr_hegazy_patient_reports_v1', JSON.stringify(list));
+        renderAppointments();
+        openPreVisitReportsModal(ref, name);
+      } catch {}
+    }
     const mediaCard = e.target.closest('.emr-media-card');
     if (mediaCard) {
       document.getElementById('lightboxTitle').textContent = mediaCard.dataset.title || 'معاينة المرفق الطبي';
@@ -1197,6 +1231,75 @@
     }
     if (e.target.dataset.close) document.getElementById(e.target.dataset.close)?.classList.remove('open');
   });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.classList.contains('js-pv-status')) {
+      const id = e.target.dataset.id;
+      const newStatus = e.target.value;
+      try {
+        const list = JSON.parse(localStorage.getItem('dr_hegazy_patient_reports_v1') || '[]') || [];
+        const target = list.find((r) => r.id === id);
+        if (target) {
+          target.status = newStatus;
+          target.reviewedBy = currentUser?.name || 'إدارة العيادة';
+          target.reviewedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          localStorage.setItem('dr_hegazy_patient_reports_v1', JSON.stringify(list));
+          renderAppointments();
+        }
+      } catch {}
+    }
+  });
+
+  function openPreVisitReportsModal(bookingRef, patientName) {
+    const modalEl = document.getElementById('preVisitReportsModal');
+    const titleEl = document.getElementById('pvReportsModalTitle');
+    const subEl = document.getElementById('pvReportsModalSub');
+    const bodyEl = document.getElementById('pvReportsModalBody');
+    if (!modalEl || !bodyEl) return;
+
+    const all = (() => {
+      try { return JSON.parse(localStorage.getItem('dr_hegazy_patient_reports_v1') || '[]') || []; } catch { return []; }
+    })();
+    const reports = all.filter((r) => String(r.bookingRef || '').toUpperCase() === String(bookingRef || '').toUpperCase());
+    const canViewMedicalFiles = !currentUser || ['doctor', 'admin', 'supervisor'].includes(currentUser.role) || hasPerm('manageOperations');
+
+    if (titleEl) titleEl.textContent = `تقارير قبل الكشف — ${patientName || ''} (${bookingRef})`;
+    if (subEl) subEl.textContent = `إجمالي الملفات المرفوعة: ${reports.length} • تحديث الحالة ينعكس فوراً في صفحة المريض`;
+
+    if (!reports.length) {
+      bodyEl.innerHTML = '<div style="padding:20px; text-align:center; color:var(--ink-500);">لا توجد ملفات مرفوعة لهذا الحجز حالياً.</div>';
+    } else {
+      bodyEl.innerHTML = reports.map((r) => `
+        <div style="border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--canvas); display:grid; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong style="color:var(--navy-900);">${r.fileName}</strong>
+              <div style="font-size:0.8rem; color:var(--ink-500); margin-top:3px;">
+                التصنيف: <strong>${r.category}</strong> • الحجم: ${r.sizeLabel} ${r.examDate ? `• تاريخ الفحص: ${r.examDate}` : ''} • وقت الرفع: ${r.uploadedAt || '—'}
+              </div>
+              ${r.note ? `<div style="font-size:0.84rem; margin-top:4px;">ملاحظة المريض: ${r.note}</div>` : ''}
+            </div>
+            <select class="input-sm js-pv-status" data-id="${r.id}">
+              ${['اترفع', 'قيد المراجعة', 'اطّلع عليه الدكتور'].map((st) => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            ${canViewMedicalFiles && r.dataUrl
+              ? (r.fileType?.startsWith('image/')
+                ? `<button type="button" class="btn btn-teal btn-sm emr-media-card" data-src="${r.dataUrl}" data-title="${r.fileName}" data-note="${r.category} — ${r.examDate || ''}">معاينة الصورة</button>`
+                : `<a href="${r.dataUrl}" target="_blank" rel="noopener noreferrer" download="${r.fileName}" class="btn btn-teal btn-sm">فتح / تحميل PDF</a>`)
+              : (!canViewMedicalFiles ? '<span style="font-size:0.78rem; color:#92400E;">الاطلاع على محتوى التقارير الطبية مقصور على الطبيب والإدارة</span>' : '<span style="font-size:0.78rem; color:var(--ink-500);">ملف مسجّل بالبيانات (PDF كبير)</span>')}
+            ${r.deleteRequested ? `
+              <span style="background:#FEF3C7; color:#92400E; padding:4px 10px; border-radius:999px; font-size:0.76rem; font-weight:800;">طلب حذف من المريض</span>
+              <button type="button" class="btn btn-navy btn-sm js-pv-approve-del" data-id="${r.id}" data-ref="${bookingRef}" data-name="${patientName || ''}">الموافقة على الحذف</button>
+              <button type="button" class="btn btn-outline btn-sm js-pv-reject-del" data-id="${r.id}" data-ref="${bookingRef}" data-name="${patientName || ''}">رفض الطلب</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+    modalEl.classList.add('open');
+  }
 
   // Patient Full EMR File Viewer (Medical History + Radiology + Prescriptions)
   let activeEmrCaseId = null;

@@ -518,7 +518,8 @@
         maps: info.maps,
         wait: info.wait,
         notes: notes || (isCompanion ? `حجز بواسطة مرافق (${companionName} — ${companionRelation})` : 'حجز من الموقع الإلكتروني'),
-        status: 'جديد'
+        status: 'جديد',
+        reports: []
       };
       let existingDb = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (!existingDb || !Array.isArray(existingDb.appointments)) {
@@ -535,6 +536,16 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'addAppointment', appointment: newAppt })
         }).catch(() => {});
+      }
+    } catch {}
+
+    // Auto-link new booking reference to Stage 2 Report Upload Hub
+    try {
+      localStorage.setItem('dr_hegazy_last_booking_ref', refCode);
+      const refInput = document.getElementById('reportBookingRef');
+      if (refInput) {
+        refInput.value = refCode;
+        refInput.dispatchEvent(new Event('input', { bubbles: true }));
       }
     } catch {}
 
@@ -878,6 +889,291 @@
       }, { passive: true });
     });
   }
+
+  // =========================================================================
+  // Stage 2: Pre-Visit Medical Reports & Radiology Upload (Linked to Booking & EMR)
+  // =========================================================================
+  (function initPreVisitReports() {
+    const reportForm = document.getElementById('patientReportForm');
+    if (!reportForm) return;
+
+    const REPORTS_KEY = 'dr_hegazy_patient_reports_v1';
+    const CLINIC_DB_KEY = 'dr_hegazy_clinic_db_v3';
+    const MAX_FILES_PER_BOOKING = 5;
+    const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+    const ALLOWED_MIME = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    const ALLOWED_EXT = /\.(pdf|jpe?g|png|webp)$/i;
+
+    const refInput = document.getElementById('reportBookingRef');
+    const catSelect = document.getElementById('reportCategory');
+    const examDateInput = document.getElementById('reportExamDate');
+    const noteInput = document.getElementById('reportNote');
+    const fileInput = document.getElementById('reportFileInput');
+    const medConsent = document.getElementById('medicalUploadConsent');
+    const errBox = document.getElementById('reportUploadError');
+    const okBox = document.getElementById('reportUploadSuccess');
+    const listEl = document.getElementById('patientReportsList');
+    const countHint = document.getElementById('reportsCountHint');
+
+    function getAllReports() {
+      try {
+        const list = JSON.parse(localStorage.getItem(REPORTS_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAllReports(reports) {
+      try {
+        localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
+        // Mirror onto matching appointments in Clinic Dashboard DB
+        const db = JSON.parse(localStorage.getItem(CLINIC_DB_KEY) || 'null');
+        if (db && Array.isArray(db.appointments)) {
+          db.appointments.forEach((appt) => {
+            appt.reports = reports.filter((r) => r.bookingRef.toUpperCase() === String(appt.id || '').toUpperCase());
+          });
+          localStorage.setItem(CLINIC_DB_KEY, JSON.stringify(db));
+        }
+      } catch {
+        if (errBox) errBox.textContent = 'تعذر حفظ نسخة المعاينة بالكامل في مساحة المتصفح؛ يُرجى تقليل حجم الصورة أو حذف ملفات قديمة.';
+      }
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} بايت`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} ك.ب`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} م.ب`;
+    }
+
+    function statusClass(status) {
+      if (status === 'اطّلع عليه الدكتور') return 'status-viewed';
+      if (status === 'قيد المراجعة') return 'status-reviewing';
+      return 'status-uploaded';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function readFilePreview(file) {
+      return new Promise((resolve) => {
+        const isImage = file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name);
+        if (isImage) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const maxDim = 900;
+                const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.78));
+              } catch {
+                resolve(String(reader.result || ''));
+              }
+            };
+            img.onerror = () => resolve('');
+            img.src = String(reader.result || '');
+          };
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        } else if (file.size <= 1200 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        } else {
+          // Larger PDF: store metadata safely without blowing localStorage quota
+          resolve('');
+        }
+      });
+    }
+
+    function renderReportsList() {
+      if (!listEl) return;
+      const currentRef = (refInput?.value || '').trim().toUpperCase();
+      const all = getAllReports();
+      const filtered = currentRef
+        ? all.filter((r) => r.bookingRef.toUpperCase() === currentRef)
+        : all;
+
+      if (countHint) {
+        countHint.textContent = currentRef
+          ? `${filtered.length} / ${MAX_FILES_PER_BOOKING} ملفات للحجز ${currentRef}`
+          : `${filtered.length} ملف مرفوع إجمالاً`;
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="reports-empty-state">لم يتم رفع أي ملفات ${currentRef ? `للحجز (${escapeHtml(currentRef)})` : ''} بعد. ارفع تقاريرك من النموذج المجاور لمتابعة حالتها (اترفع / قيد المراجعة / اطّلع عليه الدكتور).</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((r) => {
+        const isViewed = r.status === 'اطّلع عليه الدكتور';
+        const deleteControl = !isViewed
+          ? `<button type="button" class="report-del-btn js-del-report" data-id="${escapeHtml(r.id)}">حذف الملف</button>`
+          : r.deleteRequested
+            ? `<span class="report-req-sent">تم إرسال طلب حذف للإدارة للمراجعة</span>`
+            : `<button type="button" class="report-req-del-btn js-req-del-report" data-id="${escapeHtml(r.id)}">طلب حذف من الإدارة</button>`;
+
+        const previewBtn = r.dataUrl
+          ? `<a href="${r.dataUrl}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(r.fileName)}" class="btn btn-outline btn-sm" style="padding:5px 10px; font-size:0.8rem;">معاينة / تحميل</a>`
+          : '';
+
+        return `
+          <div class="report-item-card">
+            <div class="report-item-top">
+              <div>
+                <div class="report-file-name">${escapeHtml(r.fileName)}</div>
+                <div class="report-file-meta">
+                  <span class="report-cat-tag">${escapeHtml(r.category)}</span>
+                  <span>رقم الحجز: <strong>${escapeHtml(r.bookingRef)}</strong></span>
+                  ${r.examDate ? `<span>تاريخ الفحص: ${escapeHtml(r.examDate)}</span>` : ''}
+                  <span>الحجم: ${escapeHtml(r.sizeLabel)}</span>
+                </div>
+                ${r.note ? `<div style="font-size:0.84rem; color:var(--ink-700); margin-top:4px;">${escapeHtml(r.note)}</div>` : ''}
+              </div>
+              <span class="report-status-badge ${statusClass(r.status)}">${escapeHtml(r.status)}</span>
+            </div>
+            <div class="report-actions">
+              ${previewBtn}
+              ${deleteControl}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Restore last booking ref if present
+    try {
+      const lastRef = localStorage.getItem('dr_hegazy_last_booking_ref') || '';
+      if (refInput && lastRef && !refInput.value) refInput.value = lastRef;
+    } catch {}
+
+    refInput?.addEventListener('input', () => {
+      setFieldError('reportBookingRef', '');
+      renderReportsList();
+    });
+    fileInput?.addEventListener('change', () => {
+      setFieldError('reportFileInput', '');
+      if (errBox) errBox.textContent = '';
+    });
+    medConsent?.addEventListener('change', () => setFieldError('medicalUploadConsent', ''));
+
+    reportForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (errBox) errBox.textContent = '';
+      if (okBox) okBox.textContent = '';
+
+      const bookingRef = (refInput?.value || '').trim().toUpperCase();
+      const file = fileInput?.files?.[0] || null;
+      let firstInvalid = null;
+
+      if (!bookingRef || bookingRef.length < 3) {
+        setFieldError('reportBookingRef', 'يُرجى إدخال رقم الحجز المرجعي (مثال: HGY-4821) لربط الملف بموعدك.');
+        firstInvalid = firstInvalid || refInput;
+      } else {
+        setFieldError('reportBookingRef', '');
+      }
+
+      if (!file) {
+        setFieldError('reportFileInput', 'يُرجى اختيار ملف PDF أو صورة (JPG / PNG / WEBP) قبل الرفع.');
+        firstInvalid = firstInvalid || fileInput;
+      } else {
+        const typeOk = ALLOWED_MIME.includes(file.type) || ALLOWED_EXT.test(file.name);
+        if (!typeOk) {
+          setFieldError('reportFileInput', 'تم رفض الملف: النوع غير مدعوم. الأنواع المقبولة فقط هي PDF أو صور (JPG / PNG / WEBP).');
+          firstInvalid = firstInvalid || fileInput;
+        } else if (file.size > MAX_FILE_BYTES) {
+          setFieldError('reportFileInput', `تم رفض الملف: حجمه (${formatSize(file.size)}) يتجاوز الحد الأقصى المسموح به (5 ميجابايت).`);
+          firstInvalid = firstInvalid || fileInput;
+        } else {
+          setFieldError('reportFileInput', '');
+        }
+      }
+
+      if (!medConsent?.checked) {
+        setFieldError('medicalUploadConsent', 'يُرجى تأكيد الموافقة الصريحة على حفظ ومعالجة البيانات الطبية قبل رفع الملف.');
+        firstInvalid = firstInvalid || medConsent;
+      } else {
+        setFieldError('medicalUploadConsent', '');
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const all = getAllReports();
+      const bookingCount = all.filter((r) => r.bookingRef.toUpperCase() === bookingRef).length;
+      if (bookingCount >= MAX_FILES_PER_BOOKING) {
+        if (errBox) errBox.textContent = `تم رفض الرفع: وصلت للحد الأقصى المسموح به (${MAX_FILES_PER_BOOKING} ملفات لهذا الحجز). يمكنك حذف ملف قبل اطلاع الدكتور أو التواصل مع العيادة.`;
+        return;
+      }
+
+      const dataUrl = await readFilePreview(file);
+      const newReport = {
+        id: 'REP-' + String(Date.now()).slice(-6),
+        bookingRef,
+        category: catSelect?.value || 'أشعة',
+        examDate: examDateInput?.value || '',
+        note: (noteInput?.value || '').trim(),
+        fileName: file.name,
+        fileType: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+        sizeBytes: file.size,
+        sizeLabel: formatSize(file.size),
+        uploadedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        medicalConsentAt: new Date().toISOString(),
+        status: 'اترفع',
+        deleteRequested: false,
+        dataUrl
+      };
+
+      all.unshift(newReport);
+      saveAllReports(all);
+
+      fileInput.value = '';
+      if (noteInput) noteInput.value = '';
+      if (examDateInput) examDateInput.value = '';
+      if (okBox) okBox.textContent = `تم رفع الملف «${newReport.fileName}» بنجاح وربطه بالحجز (${bookingRef}) بحالة: اترفع.`;
+      renderReportsList();
+    });
+
+    listEl?.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('.js-del-report');
+      if (delBtn) {
+        const id = delBtn.dataset.id;
+        const all = getAllReports();
+        const target = all.find((r) => r.id === id);
+        if (!target || target.status === 'اطّلع عليه الدكتور') return;
+        const updated = all.filter((r) => r.id !== id);
+        saveAllReports(updated);
+        if (okBox) okBox.textContent = `تم حذف الملف «${target.fileName}» قبل اطلاع الدكتور.`;
+        renderReportsList();
+        return;
+      }
+
+      const reqBtn = e.target.closest('.js-req-del-report');
+      if (reqBtn) {
+        const id = reqBtn.dataset.id;
+        const all = getAllReports();
+        const target = all.find((r) => r.id === id);
+        if (!target) return;
+        target.deleteRequested = true;
+        target.deleteRequestedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+        saveAllReports(all);
+        if (okBox) okBox.textContent = `تم إرسال طلب حذف الملف «${target.fileName}» لإدارة العيادة للمراجعة.`;
+        renderReportsList();
+      }
+    });
+
+    renderReportsList();
+  })();
 
   // =========================================================================
   // Lightweight Privacy-Friendly Site Usage Analytics (Synced to Dashboard)

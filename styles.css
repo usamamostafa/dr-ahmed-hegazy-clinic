@@ -3297,3 +3297,220 @@ html.senior-mode textarea {
     height: 36px;
   }
 }
+
+/* ==========================================
+   Stage 2 — Pre-Visit Medical Reports Hub
+   ========================================== */
+.reports-hub {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.reports-limits-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--teal-600);
+  border-radius: var(--r-md);
+  padding: 12px 18px;
+  font-size: 0.9rem;
+  color: var(--navy-900);
+  margin-bottom: 22px;
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.reports-form-card,
+.reports-list-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.reports-form-card h3,
+.reports-list-card h3 {
+  font-size: 1.15rem;
+  color: var(--navy-900);
+  margin-bottom: 14px;
+}
+
+.reports-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.portal-soon-pill {
+  background: rgba(11, 32, 59, 0.07);
+  color: var(--navy-900);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.patient-reports-list {
+  display: grid;
+  gap: 12px;
+}
+
+.reports-empty-state {
+  background: var(--canvas);
+  border: 1px dashed rgba(11, 32, 59, 0.22);
+  border-radius: var(--r-md);
+  padding: 18px;
+  font-size: 0.9rem;
+  color: var(--ink-600);
+  line-height: 1.75;
+}
+
+.report-item-card {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.report-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.report-file-name {
+  font-weight: 800;
+  color: var(--navy-900);
+  font-size: 0.94rem;
+  word-break: break-word;
+}
+
+.report-file-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.82rem;
+  color: var(--ink-600);
+}
+
+.report-cat-tag {
+  background: rgba(15, 118, 110, 0.12);
+  color: var(--teal-700);
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+
+.report-status-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.report-status-badge.status-uploaded {
+  background: #E2E8F0;
+  color: #1E293B;
+}
+
+.report-status-badge.status-reviewing {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.report-status-badge.status-viewed {
+  background: #CCFBF1;
+  color: #0F766E;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.report-del-btn {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border: 1px solid #FECACA;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-req-del-btn {
+  background: #FFFBEB;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-req-sent {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #92400E;
+}
+
+.reports-delete-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: rgba(11, 32, 59, 0.04);
+  border-radius: var(--r-sm);
+  font-size: 0.84rem;
+  color: var(--ink-600);
+  line-height: 1.75;
+}
+
+.upload-feedback-err {
+  margin-top: 10px;
+  color: #B91C1C;
+  font-size: 0.86rem;
+  font-weight: 700;
+  min-height: 1.2em;
+}
+
+.upload-feedback-ok {
+  margin-top: 6px;
+  color: var(--teal-700);
+  font-size: 0.86rem;
+  font-weight: 700;
+  min-height: 1.2em;
+}
+
+@media (max-width: 900px) {
+  .reports-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reports-form-card,
+  .reports-list-card {
+    padding: 18px 16px;
+  }
+}
+
