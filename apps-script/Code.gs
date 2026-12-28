@@ -58,19 +58,46 @@ function getOrCreateSheet(ss, name, headers) {
 function appendAppointment(a) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = getOrCreateSheet(ss, 'Appointments', [
-    'ID', 'Created_At', 'Patient_Name', 'Phone', 'Branch', 'Specialty', 'Preferred_Date', 'Notes', 'Status'
+    'ID', 'Created_At', 'Patient_Name', 'Phone', 'Email', 'Branch', 'Specialty', 'Preferred_Date', 'Fee', 'Notes', 'Status'
   ]);
   sh.appendRow([
-    a.id || ('APT-' + sh.getLastRow()),
+    a.id || ('HGY-' + sh.getLastRow()),
     a.createdAt || new Date().toISOString().slice(0, 10),
     a.name || '',
     a.phone || '',
+    a.email || '',
     a.branch || '',
     a.specialty || '',
     a.preferredDate || '',
+    a.fee || '500 ج.م',
     a.notes || '',
     a.status || 'جديد'
   ]);
+
+  if (a.email) {
+    var subject = 'تأكيد حجز كشف — عيادة د. أحمد حجازي (' + (a.id || '') + ')';
+    var htmlBody = '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:24px;background:#F3F6FA;">'
+      + '<div style="max-width:540px;margin:auto;background:#FFFFFF;border-radius:16px;padding:28px;border:1px solid #E2E8F0;">'
+      + '<h2 style="color:#0B203B;margin-top:0;">✓ تم تسجيل حجزك بنجاح — عيادة د. أحمد حجازي</h2>'
+      + '<p style="color:#334155;">مرحباً <strong>' + (a.name || '') + '</strong>، إليك تفاصيل الحجز:</p>'
+      + '<ul style="color:#0F172A;line-height:1.9;">'
+      + '<li><strong>رقم الحجز:</strong> ' + (a.id || '') + '</li>'
+      + '<li><strong>الفرع:</strong> ' + (a.branch || '') + '</li>'
+      + (a.address ? '<li><strong>العنوان:</strong> ' + a.address + '</li>' : '')
+      + (a.maps ? '<li><strong>الموقع على خرائط جوجل:</strong> <a href="' + a.maps + '">فتح الموقع على الخريطة</a></li>' : '')
+      + '<li><strong>الموعد والتوقيت المتوقع:</strong> ' + (a.preferredDate || '') + '</li>'
+      + '<li><strong>متوسط الانتظار:</strong> ' + (a.wait || '15–20 دقيقة') + '</li>'
+      + '<li><strong>قيمة الكشف:</strong> ' + (a.fee || '500 ج.م') + '</li>'
+      + '</ul>'
+      + '<h4 style="color:#0F766E;">📋 المطلوب إحضاره عند الوصول للعيادة:</h4>'
+      + '<ol style="color:#334155;line-height:1.8;">'
+      + '<li>جميع الأشعة السابقة مع الأفلام أو الـ CD.</li>'
+      + '<li>تقرير تحليل الأنسجة (الباثولوجي) والصبغات المناعية إن وُجدت.</li>'
+      + '<li>أحدث تحاليل دم وقائمة بالأدوية الحالية.</li>'
+      + '<li>الحضور قبل الموعد بـ 15 دقيقة لتسجيل الملف الطبي.</li>'
+      + '</ol></div></div>';
+    try { MailApp.sendEmail({ to: a.email, subject: subject, htmlBody: htmlBody }); } catch (err) {}
+  }
 }
 
 function writeAllSheets(db) {
@@ -79,9 +106,18 @@ function writeAllSheets(db) {
   if (db.appointments) {
     var sAppt = getOrCreateSheet(ss, 'Appointments');
     sAppt.clearContents();
-    sAppt.appendRow(['ID', 'Created_At', 'Patient_Name', 'Phone', 'Branch', 'Specialty', 'Preferred_Date', 'Notes', 'Status']);
+    sAppt.appendRow(['ID', 'Created_At', 'Patient_Name', 'Phone', 'Email', 'Branch', 'Specialty', 'Preferred_Date', 'Fee', 'Notes', 'Status']);
     db.appointments.forEach(function (a) {
-      sAppt.appendRow([a.id, a.createdAt, a.name, a.phone, a.branch, a.specialty, a.preferredDate, a.notes, a.status]);
+      sAppt.appendRow([a.id, a.createdAt, a.name, a.phone, a.email || '', a.branch, a.specialty, a.preferredDate, a.fee || '', a.notes, a.status]);
+    });
+  }
+
+  if (db.hospitals) {
+    var sHosp = getOrCreateSheet(ss, 'Hospitals');
+    sHosp.clearContents();
+    sHosp.appendRow(['Hospital_ID', 'Hospital_Name', 'Location', 'Tier', 'Coordinator_Name', 'Phone_WhatsApp', 'Email', 'Insurance_Notes', 'Maps_Link']);
+    db.hospitals.forEach(function (h) {
+      sHosp.appendRow([h.id, h.name, h.location, h.tier, h.coordinator || '', h.phone || '', '', h.notes || '', h.maps || '']);
     });
   }
 

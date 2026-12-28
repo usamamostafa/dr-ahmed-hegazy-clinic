@@ -102,9 +102,9 @@
       { id: 'OP-09', specialty: 'الجهاز الهضمي والكلى', name: 'جراحات أورام الكلى', stay: '2-4 أيام', labs: 'صورة دم، وظائف كلى وكبد، سيولة، أشعة مقطعية على المسالك، رسم قلب', instructions: 'صيام 8 ساعات، قياس السوائل الخارجة والداخلة بعد الجراحة' }
     ],
     hospitals: [
-      { id: 'H-01', name: 'مستشفى (مثال 1)', location: 'المهندسين / القاهرة', tier: 'فندقي', coordinator: 'أ. محمد علي', phone: '01000000001', notes: 'تقبل تأمين - يُرجى الحجز قبل 48 ساعة' },
-      { id: 'H-02', name: 'مستشفى (مثال 2)', location: 'التجمع الخامس', tier: 'درجة أولى', coordinator: 'أ. سارة أحمد', phone: '01000000002', notes: 'كاش + تأمين' },
-      { id: 'H-03', name: 'مستشفى (مثال 3)', location: 'مصر الجديدة', tier: 'اقتصادي / متوسط', coordinator: 'أ. خالد حسن', phone: '01000000003', notes: 'تأكيد أكياس الدم مسبقاً' }
+      { id: 'H-01', name: 'مستشفى كليوباترا (نموذج تجريبي)', location: 'مصر الجديدة / القاهرة', tier: 'فندقي', coordinator: 'أ. محمد علي (نموذج)', phone: '01000000001', maps: 'https://www.google.com/maps/search/?api=1&query=Cleopatra+Hospital+Heliopolis+Cairo', notes: 'تقبل تأمين - يُرجى الحجز قبل 48 ساعة' },
+      { id: 'H-02', name: 'مستشفى دار الفؤاد (نموذج تجريبي)', location: 'مدينة نصر / القاهرة', tier: 'فندقي', coordinator: 'أ. سارة أحمد (نموذج)', phone: '01000000002', maps: 'https://www.google.com/maps/search/?api=1&query=Dar+Al+Fouad+Hospital+Nasr+City+Cairo', notes: 'كاش + تأمين طبي' },
+      { id: 'H-03', name: 'مستشفى الصفا التخصصي (نموذج تجريبي)', location: 'المهندسين / الجيزة', tier: 'درجة أولى', coordinator: 'أ. خالد حسن (نموذج)', phone: '01000000003', maps: 'https://www.google.com/maps/search/?api=1&query=El+Safa+Hospital+Mohandessin+Giza', notes: 'تأكيد أكياس الدم مسبقاً' }
     ],
     operations: [
       {
@@ -114,7 +114,7 @@
         diagnosis: 'ورم حميد بالثدي الأيمن',
         specialty: 'أورام الثدي',
         procedure: 'جراحات أورام الثدي',
-        hospital: 'مستشفى (مثال 1)',
+        hospital: 'مستشفى كليوباترا (نموذج تجريبي)',
         date: '2026-12-29',
         time: '10:00',
         anesthesia: 'كلي',
@@ -154,14 +154,19 @@
     updateSyncPill();
   }
   function loadDB() {
+    const base = JSON.parse(JSON.stringify(DEFAULT_DB));
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && saved.procedures) {
-        if (!Array.isArray(saved.users) || !saved.users.length) saved.users = JSON.parse(JSON.stringify(DEFAULT_DB.users));
-        return saved;
+      if (saved && typeof saved === 'object') {
+        if (Array.isArray(saved.appointments) && saved.appointments.length) base.appointments = saved.appointments;
+        if (Array.isArray(saved.procedures) && saved.procedures.length) base.procedures = saved.procedures;
+        if (Array.isArray(saved.hospitals) && saved.hospitals.length) base.hospitals = saved.hospitals;
+        if (Array.isArray(saved.operations) && saved.operations.length) base.operations = saved.operations;
+        if (Array.isArray(saved.checklists) && saved.checklists.length) base.checklists = saved.checklists;
+        if (Array.isArray(saved.users) && saved.users.length) base.users = saved.users;
       }
     } catch {}
-    return JSON.parse(JSON.stringify(DEFAULT_DB));
+    return base;
   }
   function saveDB(pushCloud = true) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -491,7 +496,22 @@
     }
     body.innerHTML = list.map((a) => {
       const idx = db.appointments.indexOf(a);
-      const waMsg = encodeURIComponent(`السلام عليكم ${a.name}، نؤكد حجز موعدكم مع د. أحمد حجازي في ${a.branch} (${a.preferredDate || 'أقرب موعد'}).`);
+      const waMsg = encodeURIComponent(
+        `✅ تأكيد إتمام الحجز — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)\n` +
+        `• رقم الحجز: ${a.id}\n` +
+        `• الاسم: ${a.name}\n` +
+        `• الفرع: ${a.branch}\n` +
+        (a.address ? `• العنوان: ${a.address}\n` : '') +
+        (a.maps ? `• الموقع على خرائط جوجل: ${a.maps}\n` : '') +
+        `• الموعد والتوقيت المتوقع: ${a.preferredDate || 'أقرب موعد متاح'}\n` +
+        `• قيمة الكشف: ${a.fee || '500 ج.م (تشمل استشارة مجانية خلال 10 أيام)'}\n` +
+        `• متوسط الانتظار: ${a.wait || '15–20 دقيقة'}\n\n` +
+        `📋 المطلوب إحضاره عند الوصول للعيادة:\n` +
+        `1) جميع الأشعة السابقة (الأفلام والـ CD)\n` +
+        `2) تقرير الباثولوجي إن وُجد\n` +
+        `3) أحدث تحاليل دم وقائمة الأدوية الحالية\n` +
+        `4) الحضور قبل الموعد بـ 15 دقيقة`
+      );
       return `<tr>
         <td>${a.preferredDate || a.createdAt || '—'}</td>
         <td><strong>${a.name}</strong><div style="font-size:0.78rem; color:var(--ink-500);">${a.notes || ''}</div></td>
@@ -505,7 +525,7 @@
         </td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           ${hasPerm('manageOperations') ? `<button type="button" class="btn btn-teal btn-sm js-convert-op" data-idx="${idx}">تحويل لعملية</button>` : ''}
-          <a href="https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}" target="_blank" class="btn btn-wa btn-sm">واتساب</a>
+          <a href="https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}" target="_blank" class="btn btn-wa btn-sm">إرسال تأكيد واتساب</a>
         </td>
       </tr>`;
     }).join('');
@@ -591,6 +611,7 @@
         <td><span class="pill pill-muted">${h.tier}</span></td>
         <td>${h.coordinator || '—'}</td>
         <td>${h.phone ? `<a href="https://wa.me/${cleanPhone(h.phone)}" target="_blank" class="btn btn-wa btn-sm">${h.phone}</a>` : '—'}</td>
+        <td>${h.maps ? `<a href="${h.maps}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📍 خرائط جوجل</a>` : '—'}</td>
         <td style="font-size:0.84rem;">${h.notes || ''}</td>
       </tr>
     `).join('');
@@ -812,7 +833,7 @@
   document.getElementById('addHospBtn').addEventListener('click', () => document.getElementById('hospModal').classList.add('open'));
   document.getElementById('hospForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    db.hospitals.push({ id: `H-${String(db.hospitals.length + 1).padStart(2, '0')}`, name: document.getElementById('hName').value.trim(), location: document.getElementById('hLoc').value.trim(), tier: document.getElementById('hTier').value, coordinator: document.getElementById('hCoord').value.trim(), phone: document.getElementById('hPhone').value.trim(), notes: document.getElementById('hNotes').value.trim() });
+    db.hospitals.push({ id: `H-${String(db.hospitals.length + 1).padStart(2, '0')}`, name: document.getElementById('hName').value.trim(), location: document.getElementById('hLoc').value.trim(), tier: document.getElementById('hTier').value, coordinator: document.getElementById('hCoord').value.trim(), phone: document.getElementById('hPhone').value.trim(), maps: (document.getElementById('hMaps')?.value || '').trim(), notes: document.getElementById('hNotes').value.trim() });
     document.getElementById('hospForm').reset();
     document.getElementById('hospModal').classList.remove('open');
     saveDB();

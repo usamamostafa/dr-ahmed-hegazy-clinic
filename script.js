@@ -172,19 +172,46 @@
     });
   });
 
+  // Branch Fee, Address, Maps & Expected Timing Directory
+  const BRANCH_INFO = {
+    'عيادة مدينة نصر (ميدان الساعة)': {
+      address: '13 عمارات رابعة الاستثماري، ميدان الساعة، الدور الثاني (شارع النزهة) — مدينة نصر، القاهرة',
+      maps: 'https://www.google.com/maps/search/?api=1&query=13+%D8%B9%D9%85%D8%A7%D8%B1%D8%A7%D8%AA+%D8%B1%D8%A7%D8%A8%D8%B9%D8%A9+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A+%D9%85%D9%8A%D8%AF%D8%A7%D9%86+%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%A9+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1+%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9',
+      fee: '500 ج.م (تشمل استشارة مجانية خلال 10 أيام من الكشف)',
+      wait: '15 – 20 دقيقة تقريباً'
+    },
+    'عيادة الدقي (مركز كابيتال مصر للأورام)': {
+      address: '139 ب شارع التحرير، فوق صيدلية محسن، مركز كابيتال مصر للأورام — الدقي، الجيزة',
+      maps: 'https://www.google.com/maps/search/?api=1&query=139+%D8%B4%D8%A7%D8%B1%D8%B9+%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1+%D8%A7%D9%84%D8%AF%D9%82%D9%8A+%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9',
+      fee: '500 ج.م (تشمل استشارة مجانية خلال 10 أيام من الكشف)',
+      wait: '10 – 15 دقيقة (الكشف بموعد مسبق)'
+    },
+    'استشارة أونلاين (30 دقيقة)': {
+      address: 'جلسة فيديو مباشرة عبر المتصفح (سيتم إرسال رابط الجلسة قبل الموعد)',
+      maps: '',
+      fee: '2,500 ج.م (مدة 30 دقيقة + ملخص طبي مكتوب بالخطوات التالية)',
+      wait: 'في الموعد المحدد بالضبط'
+    }
+  };
+
   // Booking Form
   const form = document.getElementById('bookingForm');
   const confirmBox = document.getElementById('bookingConfirm');
-  const confirmSummary = document.getElementById('confirmSummary');
+  const confirmRefBadge = document.getElementById('confirmRefBadge');
+  const confirmTicketBody = document.getElementById('confirmTicketBody');
   const waConfirmLink = document.getElementById('waConfirmLink');
+  const copyTicketBtn = document.getElementById('copyTicketBtn');
+  let lastTicketText = '';
 
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = document.getElementById('patientName').value.trim();
     const phone = document.getElementById('patientPhone').value.trim();
+    const email = (document.getElementById('patientEmail')?.value || '').trim();
     const branch = clinicBranch.value;
     const spec = specialtySelect.value;
     const date = document.getElementById('preferredDate').value;
+    const timeSlot = document.getElementById('preferredTime')?.value || 'أقرب موعد متاح';
     const notes = document.getElementById('patientNotes').value.trim();
 
     if (!name || !phone) {
@@ -192,28 +219,61 @@
       return;
     }
 
-    confirmSummary.textContent = `شكراً لك (${name}). تم تسجيل طلب الحجز في نظام العيادة (${branch} — تخصص: ${spec} — ${date ? `بتاريخ مفضل ${date}` : 'أقرب موعد متاح'}).`;
+    const refCode = 'HGY-' + String(Date.now()).slice(-4);
+    const info = BRANCH_INFO[branch] || BRANCH_INFO['عيادة مدينة نصر (ميدان الساعة)'];
+    const dateLabel = date || 'أقرب موعد متاح (يؤكد هاتفياً)';
 
-    // Save booking directly into the Clinic Dashboard DB + optional Google Sheet API
+    if (confirmRefBadge) confirmRefBadge.textContent = `رقم الحجز: ${refCode}`;
+    if (confirmTicketBody) {
+      confirmTicketBody.innerHTML = `
+        <div style="background:#FFFFFF; border:1px solid rgba(11,32,59,0.12); border-radius:12px; padding:14px 16px; display:grid; gap:6px;">
+          <div><strong>اسم المريض:</strong> ${name} (${phone})</div>
+          <div><strong>الفرع / النوع:</strong> ${branch}</div>
+          <div><strong>العنوان:</strong> ${info.address} ${info.maps ? `<a href="${info.maps}" target="_blank" rel="noopener noreferrer" style="color:var(--teal-700); font-weight:800; text-decoration:underline; margin-right:6px;">📍 خرائط جوجل</a>` : ''}</div>
+          <div><strong>التخصص:</strong> ${spec}</div>
+          <div><strong>الموعد والتوقيت المتوقع:</strong> ${dateLabel} — ${timeSlot}</div>
+          <div><strong>متوسط الانتظار المتوقع:</strong> ${info.wait}</div>
+          <div><strong>قيمة الكشف:</strong> <span style="color:var(--teal-700); font-weight:800;">${info.fee}</span></div>
+          <div style="margin-top:6px; padding-top:8px; border-top:1px dashed rgba(11,32,59,0.16);">
+            <strong style="color:var(--navy-900);">📋 المطلوب إحضاره عند الوصول للعيادة:</strong>
+            <ul style="padding-right:18px; margin-top:4px; font-size:0.86rem; color:var(--ink-700);">
+              <li>جميع الأشعة السابقة مع الأفلام أو الـ CD (سونار / ماموجرام / مقطعية / رنين).</li>
+              <li>تقرير تحليل الأنسجة (الباثولوجي) والصبغات المناعية إن وُجدت.</li>
+              <li>أحدث تحاليل دم وقائمة بالأدوية الحالية (خاصة أدوية السيولة أو الضغط/السكر).</li>
+              <li>الحضور قبل الموعد بـ 15 دقيقة لتسجيل الملف الطبي.</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // Save booking reliably into Clinic Dashboard DB (v2) + optional Google Sheet API
     try {
-      const STORAGE_KEY = 'dr_hegazy_clinic_db_v1';
+      const STORAGE_KEY = 'dr_hegazy_clinic_db_v2';
       const CONFIG_KEY = 'dr_hegazy_clinic_cfg_v1';
       const newAppt = {
-        id: 'APT-' + String(Date.now()).slice(-4),
+        id: refCode,
         createdAt: new Date().toISOString().slice(0, 10),
         name,
         phone,
+        email,
         branch,
         specialty: spec,
-        preferredDate: date || '',
+        preferredDate: `${dateLabel} (${timeSlot})`,
+        fee: info.fee,
+        address: info.address,
+        maps: info.maps,
+        wait: info.wait,
         notes: notes || 'حجز من الموقع الإلكتروني',
         status: 'جديد'
       };
-      const existingDb = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (existingDb && Array.isArray(existingDb.appointments)) {
-        existingDb.appointments.unshift(newAppt);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(existingDb));
+      let existingDb = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!existingDb || !Array.isArray(existingDb.appointments)) {
+        existingDb = { appointments: [] };
       }
+      existingDb.appointments.unshift(newAppt);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existingDb));
+
       const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
       if (cfg.sheetApiUrl) {
         fetch(cfg.sheetApiUrl, {
@@ -225,19 +285,39 @@
       }
     } catch {}
 
-    const msg = [
-      'السلام عليكم، أرغب في حجز موعد مع د. أحمد حجازي:',
+    lastTicketText = [
+      `✅ تأكيد حجز موعد — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)`,
+      `• رقم الحجز: ${refCode}`,
       `• الاسم: ${name}`,
       `• الهاتف: ${phone}`,
-      `• الفرع / النوع: ${branch}`,
+      `• الفرع: ${branch}`,
+      `• العنوان: ${info.address}`,
+      info.maps ? `• الموقع على خرائط جوجل: ${info.maps}` : '',
       `• التخصص: ${spec}`,
-      `• الموعد المفضل: ${date || 'أقرب موعد متاح'}`,
-      notes ? `• ملاحظات: ${notes}` : ''
-    ].filter(Boolean).join('\n');
+      `• الموعد والتوقيت المتوقع: ${dateLabel} — ${timeSlot}`,
+      `• متوسط الانتظار: ${info.wait}`,
+      `• قيمة الكشف: ${info.fee}`,
+      notes ? `• ملاحظات: ${notes}` : '',
+      ``,
+      `📋 المطلوب إحضاره عند الوصول للعيادة:`,
+      `1) الأشعة السابقة مع الأفلام أو الـ CD`,
+      `2) تقرير الباثولوجي والصبغات إن وُجدت`,
+      `3) أحدث تحاليل دم وقائمة الأدوية الحالية`,
+      `4) الحضور قبل الموعد بـ 15 دقيقة لتسجيل الملف`
+    ].filter((l) => l !== '').join('\n');
 
-    waConfirmLink.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    waConfirmLink.href = `https://wa.me/?text=${encodeURIComponent(lastTicketText)}`;
     confirmBox.classList.add('visible');
     confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  copyTicketBtn?.addEventListener('click', () => {
+    if (!lastTicketText) return;
+    navigator.clipboard?.writeText(lastTicketText).then(() => {
+      const old = copyTicketBtn.textContent;
+      copyTicketBtn.textContent = '✓ تم نسخ التذكرة';
+      setTimeout(() => { copyTicketBtn.textContent = old; }, 2500);
+    }).catch(() => {});
   });
 
   document.getElementById('resetBookingBtn')?.addEventListener('click', () => {
