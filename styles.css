@@ -2744,15 +2744,67 @@ button, input, select, textarea {
   color: #FFFFFF !important;
 }
 
-/* Real Clinic Photos Gallery */
-.clinic-gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+/* Real Clinic Photos Horizontal Swipeable Carousel */
+.clinic-carousel-wrap {
   margin-bottom: 34px;
 }
 
+.clinic-carousel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.clinic-carousel-nav {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.carousel-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(11, 32, 59, 0.2);
+  background: var(--white);
+  color: var(--navy-900);
+  font-size: 1.05rem;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.carousel-arrow:hover {
+  background: var(--navy-900);
+  color: #FFFFFF;
+}
+
+.clinic-gallery {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 10px;
+}
+
+.clinic-gallery::-webkit-scrollbar {
+  height: 6px;
+}
+
+.clinic-gallery::-webkit-scrollbar-thumb {
+  background: rgba(11, 32, 59, 0.22);
+  border-radius: 999px;
+}
+
 .clinic-photo-card {
+  flex: 0 0 min(380px, 84vw);
+  scroll-snap-align: start;
   background: var(--white);
   border-radius: var(--r-lg);
   overflow: hidden;
@@ -2783,11 +2835,43 @@ button, input, select, textarea {
   background: var(--canvas);
 }
 
-@media (max-width: 780px) {
-  .clinic-gallery {
+/* Unified 4-Card Awareness Grid & Integrated Myths vs Facts */
+.articles-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.myths-in-awareness {
+  margin-top: 28px;
+  margin-bottom: 34px;
+}
+
+.myths-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.myths-list-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1080px) {
+  .articles-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .myths-list-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
-    margin-bottom: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .articles-grid-4 {
+    grid-template-columns: 1fr;
   }
 }
 
