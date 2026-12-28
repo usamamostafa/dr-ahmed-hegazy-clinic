@@ -14,6 +14,8 @@
 
   const ROLE_LABELS = {
     doctor: 'الطبيب الاستشاري (مدير النظام)',
+    admin: 'أدمن — إدارة النظام (Admin)',
+    supervisor: 'سوبرفايزر — إشراف ومتابعة (Supervisor)',
     manager: 'مدير العيادة / مساعد طبيب',
     secretary: 'سكرتارية / منسق حجوزات',
     accountant: 'محاسب / مسؤول مالي'
@@ -31,6 +33,8 @@
 
   const ROLE_PRESETS = {
     doctor:     { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: true,  manageCatalogs: true,  manageUsers: true  },
+    admin:      { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: true,  manageCatalogs: true,  manageUsers: true  },
+    supervisor: { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: false, manageCatalogs: true,  manageUsers: false },
     manager:    { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: false, manageCatalogs: true,  manageUsers: false },
     secretary:  { viewDashboard: true, manageAppointments: true,  manageOperations: false, manageChecklist: true,  viewFinancials: false, manageCatalogs: true,  manageUsers: false },
     accountant: { viewDashboard: true, manageAppointments: false, manageOperations: false, manageChecklist: false, viewFinancials: true,  manageCatalogs: false, manageUsers: false }

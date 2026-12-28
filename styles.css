@@ -2729,3 +2729,66 @@ button, input, select, textarea {
   margin-top: 6px;
 }
 
+/* Navbar Staff Login Link */
+.nav-staff-link {
+  color: var(--teal-700) !important;
+  font-weight: 800 !important;
+  background: rgba(15, 118, 110, 0.08);
+  padding: 6px 12px !important;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 118, 110, 0.22);
+}
+
+.nav-staff-link:hover {
+  background: var(--teal-600);
+  color: #FFFFFF !important;
+}
+
+/* Real Clinic Photos Gallery */
+.clinic-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 34px;
+}
+
+.clinic-photo-card {
+  background: var(--white);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.clinic-photo-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.clinic-photo-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.clinic-photo-card figcaption {
+  padding: 12px 14px;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy-900);
+  text-align: center;
+  background: var(--canvas);
+}
+
+@media (max-width: 780px) {
+  .clinic-gallery {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+}
+
+
