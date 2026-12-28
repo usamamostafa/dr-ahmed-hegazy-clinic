@@ -1181,55 +1181,65 @@ button, input, select, textarea {
   color: var(--ink-500);
 }
 
-/* TikTok Hub */
+/* TikTok / Real Video Gallery Hub */
 .tiktok-hub {
   background: linear-gradient(135deg, #071526 0%, #0E2B47 65%, #0F4D4A 100%);
   border-radius: var(--r-xl);
   padding: 40px 38px;
   color: #FFFFFF;
-  display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  gap: 32px;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
   box-shadow: var(--shadow-lg);
+}
+
+.tiktok-hub-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
 }
 
 .tiktok-hub h3 {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: 1.65rem;
   font-weight: 800;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .tiktok-hub p {
   font-size: 0.96rem;
   color: rgba(255, 255, 255, 0.82);
-  margin-bottom: 22px;
+  max-width: 660px;
 }
 
 .reels-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .reel-card {
   position: relative;
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   overflow: hidden;
-  aspect-ratio: 9 / 13;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  aspect-ratio: 9 / 15;
+  background: #061325;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 14px;
-  transition: transform 0.25s var(--ease), border-color 0.25s ease;
+  padding: 16px;
+  text-align: right;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .reel-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
   border-color: var(--gold-200);
+  box-shadow: 0 18px 36px -8px rgba(0, 0, 0, 0.45);
 }
 
 .reel-card img {
@@ -1238,45 +1248,116 @@ button, input, select, textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.48;
-  transition: transform 0.45s var(--ease);
+  object-position: center top;
+  opacity: 0.86;
+  transition: transform 0.45s var(--ease), opacity 0.3s ease;
 }
 
 .reel-card:hover img {
-  transform: scale(1.06);
+  transform: scale(1.05);
+  opacity: 0.96;
 }
 
 .reel-card::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(6,19,37,0.15) 0%, rgba(6,19,37,0.92) 100%);
+  background: linear-gradient(180deg, rgba(6,19,37,0.08) 0%, rgba(6,19,37,0.22) 45%, rgba(6,19,37,0.92) 100%);
+}
+
+.reel-duration {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  background: rgba(6, 19, 37, 0.78);
+  color: #FFFFFF;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
 }
 
 .reel-play {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -65%);
+  transform: translate(-50%, -62%);
   z-index: 2;
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--navy-900);
   display: grid;
   place-items: center;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  font-size: 1.05rem;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+  transition: transform 0.22s var(--ease), background 0.2s ease;
+}
+
+.reel-card:hover .reel-play {
+  transform: translate(-50%, -62%) scale(1.1);
+  background: var(--gold-500);
+  color: #081525;
 }
 
 .reel-title {
   position: relative;
   z-index: 2;
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.48;
   color: #FFFFFF;
+}
+
+/* Vertical Cinema Video Modal */
+.video-modal-dialog {
+  background: var(--navy-950);
+  border: 1px solid rgba(234, 215, 176, 0.28);
+  border-radius: var(--r-xl);
+  max-width: 420px;
+  width: 100%;
+  padding: 20px;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+  color: #FFFFFF;
+}
+
+.video-modal-close {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+.video-modal-header {
+  margin-bottom: 14px;
+  padding-left: 44px;
+}
+
+.video-modal-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.video-stage {
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: #000000;
+  aspect-ratio: 9 / 16;
+  max-height: 70vh;
+  margin-inline: auto;
+}
+
+.video-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 /* ==========================================================================
@@ -1759,9 +1840,12 @@ button, input, select, textarea {
   .hero-grid,
   .about-grid,
   .online-spotlight,
-  .tiktok-hub,
   .booking-grid {
     grid-template-columns: 1fr;
+  }
+
+  .reels-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .trust-strip,

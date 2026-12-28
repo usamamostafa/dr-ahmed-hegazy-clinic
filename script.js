@@ -212,4 +212,35 @@
     form?.reset();
     confirmBox?.classList.remove('visible');
   });
+
+  // Interactive Vertical Video Player Modal
+  const videoModal = document.getElementById('videoModal');
+  const videoPlayer = document.getElementById('videoPlayer');
+  const videoModalTitle = document.getElementById('videoModalTitle');
+
+  function openVideo(src, poster, title) {
+    if (!videoModal || !videoPlayer) return;
+    videoModalTitle.textContent = title || 'فيديو توعوي — د. أحمد حجازي';
+    videoPlayer.poster = poster || '';
+    videoPlayer.src = src;
+    videoModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    videoPlayer.play().catch(() => {});
+  }
+
+  function closeVideo() {
+    if (!videoModal || !videoPlayer) return;
+    videoPlayer.pause();
+    videoPlayer.removeAttribute('src');
+    videoPlayer.load();
+    videoModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.js-play-video').forEach((btn) => {
+    btn.addEventListener('click', () => openVideo(btn.dataset.video, btn.dataset.poster, btn.dataset.title));
+  });
+  document.getElementById('videoModalClose')?.addEventListener('click', closeVideo);
+  videoModal?.addEventListener('click', (e) => { if (e.target === videoModal) closeVideo(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVideo(); });
 })();
