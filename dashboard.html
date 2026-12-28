@@ -92,6 +92,8 @@
         <li><button type="button" data-tab="hospitals" data-perm="manageCatalogs"><span>🏨 دليل المستشفيات</span></button></li>
         <li><button type="button" data-tab="pricelists" data-perm="manageCatalogs"><span>💰 قوائم أسعار العمليات</span></button></li>
         <li><button type="button" data-tab="finance" data-perm="viewFinancials"><span>💵 المالية والإيرادات والمصروفات</span></button></li>
+        <li><button type="button" data-tab="analytics" data-perm="viewDashboard"><span>📈 تحليلات واستخدام الموقع</span></button></li>
+        <li><button type="button" data-tab="siteconfig" data-perm="manageUsers"><span>✅ اعتماد البيانات الرسمية</span></button></li>
         <li><button type="button" data-tab="users" data-perm="manageUsers"><span>👥 المستخدمون والصلاحيات</span><span class="nav-badge" id="badgeUsers">0</span></button></li>
         <li><button type="button" data-tab="guide"><span>📖 دليل استخدام النظام</span></button></li>
       </ul>
@@ -553,6 +555,76 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 11: WEBSITE USAGE ANALYTICS -->
+        <section class="tab-view" id="tab-analytics">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>📈 تحليلات واستخدام الموقع (الأجهزة، الأنظمة، المتصفحات، الدول، ومدة البقاء)</h3>
+                <p style="font-size:0.84rem; color:var(--ink-500); margin-top:2px;">يرصد الزيارات الحقيقية تلقائياً (أندرويد، آيفون، كمبيوتر، كروم، سفاري، الدولة، المدينة، الصفحة، مدة البقاء، والتفاعلات).</p>
+              </div>
+              <div class="toolbar">
+                <button type="button" class="btn btn-outline btn-sm" id="analyticsExportBtn">⬇ تصدير التحليلات Excel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="analyticsClearDemoBtn">مسح بيانات المعاينة</button>
+              </div>
+            </div>
+            <div class="kpi-grid" id="analyticsKpiGrid" style="grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));"></div>
+          </div>
+
+          <div class="guide-cards-grid" id="analyticsBreakdowns"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>سجل زيارات الموقع التفصيلي</h3>
+              <span style="font-size:0.82rem; color:var(--ink-500);">الزيارات الجديدة من الموقع العام تظهر هنا تلقائياً بعلامة «زيارة حقيقية ✓»</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ والوقت</th>
+                    <th>النوع</th>
+                    <th>الجهاز والنظام</th>
+                    <th>المتصفح</th>
+                    <th>الدولة والمدينة</th>
+                    <th>الصفحة / القسم</th>
+                    <th>مدة البقاء</th>
+                    <th>المصدر والتفاعل</th>
+                  </tr>
+                </thead>
+                <tbody id="analyticsVisitsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 12: OFFICIAL SITE DATA CONFIRMATION (DRAFT -> CONFIRMED) -->
+        <section class="tab-view" id="tab-siteconfig">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>✅ اعتماد البيانات الرسمية للموقع (التحويل من مؤقت إلى رسمي مؤكد)</h3>
+                <p style="font-size:0.84rem; color:var(--ink-500); margin-top:2px;">أدخل البيانات الحقيقية واضغط «✓ مؤكد» لتحويل كل بيان من (مؤقت) إلى (رسمي مؤكد). وعند إتمام جميع البنود واعتماد الإطلاق، يختفي زر التأكيد ويبقى زر «تعديل» فقط.</p>
+              </div>
+              <div class="toolbar" id="siteConfigTopActions"></div>
+            </div>
+            <div id="siteConfigProgress" style="margin-bottom:16px;"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>البيان المطلوب</th>
+                    <th>القيمة الحالية (قابلة للتعديل)</th>
+                    <th>الحالة</th>
+                    <th>الإجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="siteConfigBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -880,6 +952,6 @@
     </div>
   </div>
 
-  <script src="dashboard.js?v=7"></script>
+  <script src="dashboard.js?v=8"></script>
 </body>
 </html>

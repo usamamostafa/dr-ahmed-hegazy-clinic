@@ -815,6 +815,8 @@
     hospitals: 'دليل المستشفيات المتعاقد معها',
     pricelists: 'قوائم الأسعار التقديرية للعمليات حسب المستشفى',
     finance: 'المالية — دخل العيادات وتسليم العوائد والمصروفات',
+    analytics: 'تحليلات واستخدام الموقع (الأجهزة والدول ومدة البقاء)',
+    siteconfig: 'اعتماد البيانات الرسمية للموقع (التحويل من مؤقت إلى مؤكد)',
     users: 'المستخدمون ومصفوفة الصلاحيات',
     guide: 'دليل استخدام الموقع ولوحة الإدارة'
   };
@@ -853,6 +855,8 @@
     renderHospitals();
     renderPriceLists();
     renderFinance();
+    renderAnalytics();
+    renderSiteConfig();
     renderUsersMatrix();
     updateBadges();
     applyPermissions();
@@ -1802,6 +1806,205 @@
   document.getElementById('syncNowBtn').addEventListener('click', () => {
     if (!config.sheetApiUrl) { openSyncModal(); return; }
     pullFromSheet();
+  });
+
+  // =========================================================================
+  // Website Usage Analytics Dashboard (Real Visits + Sample Preview)
+  // =========================================================================
+  const ANALYTICS_KEY = 'dr_hegazy_analytics_v1';
+  const DEMO_DISMISSED_KEY = 'dr_hegazy_analytics_no_demo_v1';
+  const SAMPLE_VISITS = [
+    { id: 'DEMO-01', date: '2026-12-28', time: '14:20', page: 'الموقع العام (الرئيسية)', section: '#booking', device: 'موبايل', os: 'iPhone (iOS)', browser: 'Safari', country: 'مصر', city: 'القاهرة', source: 'تيك توك', durationSec: 185, events: ['مشاهدة فيديو', 'إرسال حجز'], real: false },
+    { id: 'DEMO-02', date: '2026-12-28', time: '13:45', page: 'الموقع العام (الرئيسية)', section: '#videos', device: 'موبايل', os: 'Android', browser: 'Chrome', country: 'مصر', city: 'الجيزة', source: 'تيك توك', durationSec: 240, events: ['مشاهدة فيديو'], real: false },
+    { id: 'DEMO-03', date: '2026-12-28', time: '12:10', page: 'الموقع العام (الرئيسية)', section: '#services', device: 'كمبيوتر', os: 'Windows', browser: 'Chrome', country: 'الكويت', city: 'مدينة الكويت', source: 'فيزيتا', durationSec: 310, events: ['إرسال حجز'], real: false },
+    { id: 'DEMO-04', date: '2026-12-27', time: '21:15', page: 'الموقع العام (الرئيسية)', section: '#journey', device: 'موبايل', os: 'Android', browser: 'Samsung Internet', country: 'مصر', city: 'الإسكندرية', source: 'بحث جوجل', durationSec: 145, events: [], real: false },
+    { id: 'DEMO-05', date: '2026-12-27', time: '19:30', page: 'الموقع العام (الرئيسية)', section: '#clinics', device: 'موبايل', os: 'iPhone (iOS)', browser: 'Safari', country: 'السعودية', city: 'الرياض', source: 'واتساب', durationSec: 215, events: ['مشاهدة فيديو'], real: false },
+    { id: 'DEMO-06', date: '2026-12-27', time: '16:05', page: 'الموقع العام (الرئيسية)', section: '#testimonials', device: 'كمبيوتر', os: 'macOS', browser: 'Safari', country: 'مصر', city: 'القاهرة', source: 'مباشر', durationSec: 160, events: [], real: false }
+  ];
+
+  function getAnalyticsVisits() {
+    let realVisits = [];
+    try { realVisits = JSON.parse(localStorage.getItem(ANALYTICS_KEY) || '[]'); } catch {}
+    const hideDemo = localStorage.getItem(DEMO_DISMISSED_KEY) === '1';
+    return hideDemo ? realVisits : [...realVisits, ...SAMPLE_VISITS];
+  }
+
+  function formatDuration(sec) {
+    const s = Math.max(0, Number(sec || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return m > 0 ? `${m} د ${rem} ث` : `${rem} ثانية`;
+  }
+
+  function renderAnalytics() {
+    const kpiEl = document.getElementById('analyticsKpiGrid');
+    const brEl = document.getElementById('analyticsBreakdowns');
+    const body = document.getElementById('analyticsVisitsBody');
+    if (!kpiEl || !brEl || !body) return;
+
+    const visits = getAnalyticsVisits();
+    const total = visits.length;
+    const realCount = visits.filter((v) => v.real).length;
+    const mobileCount = visits.filter((v) => v.device === 'موبايل').length;
+    const avgSec = total ? Math.round(visits.reduce((s, v) => s + Number(v.durationSec || 0), 0) / total) : 0;
+    const videoEvents = visits.filter((v) => (v.events || []).includes('مشاهدة فيديو')).length;
+    const bookEvents = visits.filter((v) => (v.events || []).includes('إرسال حجز')).length;
+
+    kpiEl.innerHTML = [
+      { label: 'إجمالي الزيارات المرصودة', val: total, cls: 'teal' },
+      { label: 'زيارات حقيقية من جهازك', val: realCount, cls: 'gold' },
+      { label: 'نسبة استخدام الموبايل', val: total ? `${Math.round((mobileCount / total) * 100)}%` : '0%', cls: '' },
+      { label: 'متوسط مدة البقاء', val: formatDuration(avgSec), cls: 'teal' },
+      { label: 'تفاعل الفيديوهات / الحجز', val: `${videoEvents} / ${bookEvents}`, cls: '' }
+    ].map((k) => `<div class="kpi-card"><div class="kpi-label">${k.label}</div><div class="kpi-val ${k.cls}" style="font-size:1.25rem;">${k.val}</div></div>`).join('');
+
+    const countBy = (fn) => {
+      const map = {};
+      visits.forEach((v) => { const k = fn(v) || 'غير محدد'; map[k] = (map[k] || 0) + 1; });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    };
+
+    const renderBreakdownCard = (title, entries) => `
+      <div class="panel" style="padding:16px;">
+        <h4 class="guide-subhead" style="margin:0 0 10px;">${title}</h4>
+        <div style="display:grid; gap:7px; font-size:0.86rem;">
+          ${entries.length ? entries.map(([k, c]) => {
+            const pct = total ? Math.round((c / total) * 100) : 0;
+            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span>${k}</span>
+              <strong>${c} (${pct}%)</strong>
+            </div>`;
+          }).join('') : '<span style="color:var(--ink-500);">لا توجد بيانات بعد</span>'}
+        </div>
+      </div>`;
+
+    brEl.innerHTML =
+      renderBreakdownCard('📱 الأنظمة والأجهزة (Android / iPhone / PC)', countBy((v) => `${v.device} — ${v.os}`)) +
+      renderBreakdownCard('🌐 المتصفحات (Chrome / Safari / وغيرها)', countBy((v) => v.browser)) +
+      renderBreakdownCard('📍 الدول والمدن الأكثر زيارة', countBy((v) => `${v.country} — ${v.city}`));
+
+    body.innerHTML = visits.length ? visits.map((v) => `<tr>
+      <td>${v.date}<div style="font-size:0.75rem; color:var(--ink-500);">${v.time || ''}</div></td>
+      <td><span class="pill ${v.real ? 'pill-ok' : 'pill-muted'}">${v.real ? 'زيارة حقيقية ✓' : 'نموذج معاينة'}</span></td>
+      <td><strong>${v.device}</strong><div style="font-size:0.76rem; color:var(--ink-500);">${v.os}</div></td>
+      <td>${v.browser}</td>
+      <td><strong>${v.country}</strong><div style="font-size:0.76rem; color:var(--ink-500);">${v.city}</div></td>
+      <td>${v.page}<div style="font-size:0.76rem; color:var(--teal-700); direction:ltr; text-align:right;">${v.section || '#home'}</div></td>
+      <td><strong>${formatDuration(v.durationSec)}</strong></td>
+      <td><span class="pill pill-info">${v.source}</span>${(v.events || []).length ? `<div style="font-size:0.75rem; color:var(--ok-ink); margin-top:3px;">${v.events.join(' • ')}</div>` : ''}</td>
+    </tr>`).join('') : '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--ink-500);">لا توجد زيارات مسجلة بعد</td></tr>';
+  }
+
+  document.getElementById('analyticsClearDemoBtn')?.addEventListener('click', () => {
+    localStorage.setItem(DEMO_DISMISSED_KEY, '1');
+    renderAnalytics();
+  });
+
+  document.getElementById('analyticsExportBtn')?.addEventListener('click', () => {
+    const visits = getAnalyticsVisits();
+    const headers = ['التاريخ', 'الوقت', 'النوع', 'الجهاز', 'النظام', 'المتصفح', 'الدولة', 'المدينة', 'الصفحة', 'القسم', 'مدة البقاء (ثانية)', 'المصدر', 'التفاعلات'];
+    const rows = visits.map((v) => [v.date, v.time, v.real ? 'حقيقية' : 'معاينة', v.device, v.os, v.browser, v.country, v.city, v.page, v.section, v.durationSec, v.source, (v.events || []).join(' | ')]
+      .map((x) => `"${String(x ?? '').replace(/"/g, '""')}"`).join(','));
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `site-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  });
+
+  // =========================================================================
+  // Official Site Data Confirmation (Temporary Draft -> Confirmed Official)
+  // =========================================================================
+  const SITE_CFG_KEY = 'dr_hegazy_official_site_cfg_v1';
+  const DEFAULT_SITE_ITEMS = [
+    { key: 'clinicPhone', label: 'رقم الهاتف والواتساب الرسمي للحجوزات', value: '', placeholder: 'مثال: 010XXXXXXXX', confirmed: false },
+    { key: 'nasrHours', label: 'مواعيد عيادة مدينة نصر الحقيقية', value: 'الأحد والثلاثاء: 6:00 م – 9:30 م', placeholder: 'أدخل الأيام والمواعيد الرسمية', confirmed: false },
+    { key: 'nasrMaps', label: 'رابط خرائط جوجل الدقيق — مدينة نصر', value: '', placeholder: 'https://maps.app.goo.gl/...', confirmed: false },
+    { key: 'dokkiHours', label: 'مواعيد عيادة الدقي الحقيقية', value: 'السبت والاثنين والأربعاء: 6:00 م – 9:00 م', placeholder: 'أدخل الأيام والمواعيد الرسمية', confirmed: false },
+    { key: 'dokkiMaps', label: 'رابط خرائط جوجل الدقيق — الدقي', value: '', placeholder: 'https://maps.app.goo.gl/...', confirmed: false },
+    { key: 'onlineFeeHours', label: 'مواعيد وسعر الاستشارة الأونلاين', value: 'الخميس والجمعة — 30 دقيقة', placeholder: 'مثال: 2500 ج.م — الخميس والجمعة 7–10 م', confirmed: false },
+    { key: 'socialLinks', label: 'روابط السوشيال ميديا الرسمية (فيسبوك / إنستجرام / يوتيوب)', value: 'TikTok: @a.hegazy22 (مربوط)', placeholder: 'أضف الروابط الحقيقية عند جاهزيتها', confirmed: false },
+    { key: 'hospitalsPolicy', label: 'قائمة المستشفيات الحقيقية بالموقع العام', value: 'قيد المراجعة — نماذج تجريبية حالياً', placeholder: 'أسماء المستشفيات المعتمدة أو (إخفاء من الموقع العام)', confirmed: false }
+  ];
+
+  function loadSiteConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SITE_CFG_KEY) || 'null');
+      if (saved && Array.isArray(saved.items) && saved.items.length) return saved;
+    } catch {}
+    return { launched: false, items: JSON.parse(JSON.stringify(DEFAULT_SITE_ITEMS)) };
+  }
+  let siteConfigState = loadSiteConfig();
+  function saveSiteConfig() {
+    localStorage.setItem(SITE_CFG_KEY, JSON.stringify(siteConfigState));
+    renderSiteConfig();
+  }
+
+  function renderSiteConfig() {
+    const body = document.getElementById('siteConfigBody');
+    const prog = document.getElementById('siteConfigProgress');
+    const topAct = document.getElementById('siteConfigTopActions');
+    if (!body || !prog || !topAct) return;
+
+    const total = siteConfigState.items.length;
+    const done = siteConfigState.items.filter((i) => i.confirmed).length;
+    const allConfirmed = done === total;
+    if (allConfirmed && !siteConfigState.launched) {
+      siteConfigState.launched = true;
+      localStorage.setItem(SITE_CFG_KEY, JSON.stringify(siteConfigState));
+    }
+
+    prog.innerHTML = siteConfigState.launched
+      ? `<div class="alert-chip ok" style="background:var(--ok-bg); color:var(--ok-ink); border-color:rgba(4,120,87,0.3);"><span>✅</span><div><strong>الموقع معتمد رسمياً بالكامل (${done}/${total})</strong> — تم إخفاء أزرار «مؤكد» تلقائياً وأصبح متاحاً زر <strong>«✏️ تعديل»</strong> فقط لتحديث أي بيان مستقبلاً.</div></div>`
+      : `<div class="alert-chip warn" style="background:var(--warn-bg); color:var(--warn-ink); border-color:rgba(180,83,9,0.3);"><span>⏳</span><div>تم اعتماد <strong>${done} من ${total}</strong> بيانات رسمية — أدخل كل بيان حقيقي واضغط <strong>«✓ مؤكد»</strong> لتحويله من مؤقت إلى بيان رسمي.</div></div>`;
+
+    topAct.innerHTML = siteConfigState.launched
+      ? `<span class="pill pill-ok">✓ وضع التشغيل الرسمي (تعديل فقط)</span>`
+      : `<button type="button" class="btn btn-teal btn-sm" id="confirmAllSiteBtn" ${done === 0 ? '' : ''}>✓ اعتماد اكتمال كامل الموقع</button>`;
+
+    body.innerHTML = siteConfigState.items.map((item, idx) => `<tr>
+      <td><strong>${item.label}</strong></td>
+      <td><input type="text" class="input-sm js-sc-input" data-idx="${idx}" value="${String(item.value || '').replace(/"/g, '&quot;')}" placeholder="${item.placeholder || ''}" style="width:100%; min-width:220px;" ${item.confirmed ? 'readonly' : ''} /></td>
+      <td><span class="pill ${item.confirmed ? 'pill-ok' : 'pill-warn'}">${item.confirmed ? 'مؤكد رسمياً ✓' : 'مؤقت (نموذج)'}</span></td>
+      <td style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${!siteConfigState.launched && !item.confirmed ? `<button type="button" class="btn btn-teal btn-sm js-sc-confirm" data-idx="${idx}">✓ مؤكد</button>` : ''}
+        <button type="button" class="btn btn-outline btn-sm js-sc-edit" data-idx="${idx}">✏️ تعديل</button>
+      </td>
+    </tr>`).join('');
+
+    document.getElementById('confirmAllSiteBtn')?.addEventListener('click', () => {
+      if (confirm('هل تريد اعتماد جميع البيانات الحالية كبيانات رسمية نهائية وإخفاء أزرار «مؤكد» لإبقاء زر «تعديل» فقط؟')) {
+        siteConfigState.items.forEach((i) => { i.confirmed = true; });
+        siteConfigState.launched = true;
+        saveSiteConfig();
+      }
+    });
+  }
+
+  document.getElementById('siteConfigBody')?.addEventListener('input', (e) => {
+    if (e.target.classList.contains('js-sc-input')) {
+      const idx = Number(e.target.dataset.idx);
+      siteConfigState.items[idx].value = e.target.value;
+      localStorage.setItem(SITE_CFG_KEY, JSON.stringify(siteConfigState));
+    }
+  });
+  document.getElementById('siteConfigBody')?.addEventListener('click', (e) => {
+    if (e.target.classList.contains('js-sc-confirm')) {
+      const idx = Number(e.target.dataset.idx);
+      const val = (siteConfigState.items[idx].value || '').trim();
+      if (!val) { alert('يرجى إدخال البيان الحقيقي أولاً قبل الضغط على «مؤكد».'); return; }
+      siteConfigState.items[idx].confirmed = true;
+      saveSiteConfig();
+    }
+    if (e.target.classList.contains('js-sc-edit')) {
+      const idx = Number(e.target.dataset.idx);
+      const input = document.querySelector(`.js-sc-input[data-idx="${idx}"]`);
+      if (input) {
+        input.removeAttribute('readonly');
+        input.focus();
+        input.style.borderColor = 'var(--teal-600)';
+      }
+    }
   });
 
   // Auto-enter if already verified in current session

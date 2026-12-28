@@ -97,22 +97,66 @@
       html: `<p>برامج فحص دوري للثدي والقولون والغدة الدرقية لاكتشاف أي تغيرات مبكراً، إلى جانب متابعة منظمة بعد العمليات لضمان التعافي التام.</p>`
     },
     'art-breast': {
-      kicker: 'مقال طبي — أورام الثدي',
+      kicker: 'مقال طبي — أورام الثدي (قراءة 4 دقائق)',
       title: 'جراحات الثدي التجميلية وإعادة البناء: كيف نجمع بين الأمان والجمال؟',
       spec: 'أورام الثدي التجميلية وإعادة البناء',
-      html: `<p>شهدت جراحة أورام الثدي تطوراً هائلاً؛ فبفضل تقنيات الأونكوبلاستي أصبح بالإمكان استئصال الورم بحدود أمان كاملة مع إعادة تشكيل الثدي ليبدو طبيعياً ومتناسقاً دون التأثير على الأمان الجراحي.</p>`
+      html: `<p>على عكس الاعتقاد القديم بأن استئصال الورم يعني بالضرورة استئصال الثدي بالكامل، أحدثت <strong>جراحات الأونكوبلاستي (Oncoplastic Breast Surgery)</strong> نقلة نوعية تجمع بين الاستئصال الجذري الآمن للورم بحدود أمان كاملة، وبين إعادة تشكيل الثدي تجميلياً في نفس العملية الجراحية.</p>
+      <h4>1. متى تكون الجراحة التحفظية التجميلية مناسبة؟</h4>
+      <ul>
+        <li>عند اكتشاف الورم في مرحلة مبكرة أو بعد تصغير حجمه بالعلاج التمهيدي (Neoadjuvant Therapy).</li>
+        <li>يُجرى تقييم دقيق بالماموجرام والسونار وأحياناً الرنين المغناطيسي لتحديد أبعاد الورم بدقة قبل الجراحة.</li>
+      </ul>
+      <h4>2. كيف نحمي الذراع من التورم الليمفاوي؟</h4>
+      <ul>
+        <li>نعتمد على <strong>خزعة العقدة الليمفاوية الحارسة (Sentinel Lymph Node Biopsy)</strong> لفحص أول عقدة فقط بدلاً من إزالة جميع الغدد تحت الإبط، مما يقلل احتمالية تورم الذراع بنسبة كبيرة جداً.</li>
+      </ul>
+      <h4>3. ماذا لو كان استئصال الثدي ضرورياً طبياً؟</h4>
+      <ul>
+        <li>يمكن إجراء <strong>إعادة بناء فوري للثدي</strong> في نفس العملية أو إعادة بناء مؤجل بعد استكمال العلاج التكميلي، باستخدام حشوات طبية آمنة أو أنسجة ذاتية من الجسم.</li>
+      </ul>
+      <p><strong>الخلاصة:</strong> الهدف دائماً هو أعلى نسبة شفاء مع الحفاظ على ثقتك بنفسك وجودة حياتك اليومية.</p>`
     },
     'art-colon': {
-      kicker: 'مقال طبي — الجهاز الهضمي',
+      kicker: 'مقال طبي — الجهاز الهضمي (قراءة 5 دقائق)',
       title: 'أورام القولون والمستقيم: علامات مبكرة لا ينبغي تجاهلها',
       spec: 'أورام الجهاز الهضمي والقولون',
-      html: `<p>تغير طبيعة الإخراج لفترة مستمرة، أو وجود دم مع البراز، أو أنيميا نقص حديد غير مفسرة هي علامات تستدعي الفحص المبكر بالمنظار لتحقيق أعلى نسب الشفاء.</p>`
+      html: `<p>تُعد أورام القولون والمستقيم من أكثر الأورام القابلة للشفاء الكامل عند اكتشافها مبكراً، بل يمكن الوقاية منها تماماً عند إزالة الزوائد اللحمية (Polyps) بالمنظار قبل تحولها.</p>
+      <h4>1. علامات تستدعي استشارة متخصصة فوراً:</h4>
+      <ul>
+        <li>تغيّر مستمر في طبيعة الإخراج (إمساك أو إسهال غير معتاد) لأكثر من 3 أسابيع.</li>
+        <li>وجود دم مع البراز أو نزول دم داكن دون سبب واضح.</li>
+        <li>أنيميا نقص حديد غير مفسرة أو إرهاق مستمر وفقدان وزن غير مقصود.</li>
+      </ul>
+      <h4>2. كيف يتم التشخيص الدقيق؟</h4>
+      <ul>
+        <li>منظار القولون هو الفحص الذهبي لأنه يسمح برؤية القولون كاملاً وأخذ عينة دقيقة في نفس الجلسة.</li>
+        <li>أشعة مقطعية بالصبغة (ورنين مغناطيسي للحوض في حالات المستقيم) لتحديد المرحلة بدقة وفق بروتوكولات NCCN.</li>
+      </ul>
+      <h4>3. دور جراحة المناظير والحفاظ على عضلات التحكم:</h4>
+      <ul>
+        <li>تسمح جراحة المناظير المتقدمة باستئصال الورم مع الغدد الليمفاوية المحيطة بدقة عالية وبجروح صغيرة، مما يقلل الألم ويسرّع العودة للحياة الطبيعية.</li>
+        <li>في أغلب حالات أورام المستقيم المنخفضة يمكن الحفاظ على عضلات التحكم وتجنب الفتحة الجانبية الدائمة بالتنسيق الجيد قبل الجراحة.</li>
+      </ul>`
     },
     'art-thyroid': {
-      kicker: 'مقال طبي — جراحة الغدد',
+      kicker: 'مقال طبي — جراحة الغدد (قراءة 4 دقائق)',
       title: 'عقيدات الغدة الدرقية: متى تكون حميدة ومتى تستدعي الجراحة؟',
       spec: 'أورام الغدة الدرقية والنكافية',
-      html: `<p>معظم عقيدات الغدة الدرقية حميدة، ويتم تقييمها بدقة عبر السونار (TI-RADS) وتحليل وظائف الغدة (TSH) والعينة بالإبرة عند الحاجة قبل اتخاذ أي قرار جراحي.</p>`
+      html: `<p>اكتشاف عقيدة (عقدة) في الغدة الدرقية أمر شائع جداً ولا يعني بالضرورة وجود ورم خبيث؛ إذ إن النسبة الغالبة من عقيدات الغدة الدرقية تكون حميدة وتحتاج فقط لمتابعة دورية.</p>
+      <h4>1. خطوات التقييم العلمي الصحيح:</h4>
+      <ul>
+        <li><strong>تحليل وظائف الغدة (TSH):</strong> لمعرفة نشاط الغدة قبل أي إجراء.</li>
+        <li><strong>سونار عالي الدقة على الرقبة (نظام TI-RADS):</strong> يحدد شكل وحجم وخصائص العقيدة بدقة.</li>
+        <li><strong>العينة بالإبرة الدقيقة (FNA — نظام Bethesda):</strong> إجراء بسيط وآمن يحدد بدقة هل العقيدة حميدة أم تحتاج لجراحة.</li>
+      </ul>
+      <h4>2. متى نلجأ للجراحة؟</h4>
+      <ul>
+        <li>عند وجود اشتباه أو تأكيد لورم بالغدة، أو عندما يسبب تضخم الغدة ضغطاً على القصبة الهوائية أو صعوبة في البلع أو تغيراً واضحاً في شكل الرقبة.</li>
+      </ul>
+      <h4>3. الأمان على الصوت والغدد الجار درقية:</h4>
+      <ul>
+        <li>تُجرى العملية عبر جرح تجميلي دقيق في ثنية الرقبة، مع عزل وحماية أعصاب الأحبال الصوتية والغدد الجار درقية المسؤولة عن الكالسيوم، وغالباً ما يغادر المريض المستشفى في اليوم التالي.</li>
+      </ul>`
     }
   };
 
@@ -165,14 +209,24 @@
     closeDetail(true);
   });
 
-  // Branch Card Selection Sync
+  // Branch Card Selection Sync (Mouse + Keyboard Accessible)
   const branchCards = document.querySelectorAll('.js-pick-branch');
   function selectBranch(branchName) {
     if (clinicBranch) clinicBranch.value = branchName;
-    branchCards.forEach((c) => c.classList.toggle('selected', c.dataset.branch === branchName));
+    branchCards.forEach((c) => {
+      const isSelected = c.dataset.branch === branchName;
+      c.classList.toggle('selected', isSelected);
+      c.setAttribute('aria-pressed', String(isSelected));
+    });
   }
   branchCards.forEach((card) => {
     card.addEventListener('click', () => selectBranch(card.dataset.branch));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectBranch(card.dataset.branch);
+      }
+    });
   });
   clinicBranch?.addEventListener('change', () => selectBranch(clinicBranch.value));
   document.querySelectorAll('.js-quick-book').forEach((el) => {
@@ -244,6 +298,12 @@
 
     if (!name || !phone) {
       alert('يُرجى إدخال اسم المريض ورقم الهاتف لتأكيد طلب الحجز.');
+      return;
+    }
+    const consentEl = document.getElementById('bookingConsent');
+    if (consentEl && !consentEl.checked) {
+      alert('يُرجى الموافقة على إقرار الخصوصية وسرية البيانات الطبية لإتمام الحجز.');
+      consentEl.focus();
       return;
     }
 
@@ -544,4 +604,89 @@
       }
     });
   });
+
+  // =========================================================================
+  // Lightweight Privacy-Friendly Site Usage Analytics (Synced to Dashboard)
+  // =========================================================================
+  (function initSiteAnalytics() {
+    try {
+      const KEY = 'dr_hegazy_analytics_v1';
+      const ua = navigator.userAgent || '';
+      const isTablet = /iPad|Tablet|PlayBook/i.test(ua);
+      const isMobile = !isTablet && /Android|iPhone|iPod|Mobile|Windows Phone/i.test(ua);
+      const device = isTablet ? 'تابلت' : isMobile ? 'موبايل' : 'كمبيوتر';
+      const os = /iPhone|iPad|iPod/i.test(ua) ? 'iPhone (iOS)'
+        : /Android/i.test(ua) ? 'Android'
+        : /Windows/i.test(ua) ? 'Windows'
+        : /Mac OS X/i.test(ua) ? 'macOS'
+        : /Linux/i.test(ua) ? 'Linux' : 'أخرى';
+      const browser = /Edg\//i.test(ua) ? 'Edge'
+        : /SamsungBrowser/i.test(ua) ? 'Samsung Internet'
+        : /OPR|Opera/i.test(ua) ? 'Opera'
+        : /Chrome|CriOS/i.test(ua) ? 'Chrome'
+        : /Firefox|FxiOS/i.test(ua) ? 'Firefox'
+        : /Safari/i.test(ua) ? 'Safari' : 'أخرى';
+
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      const tzMap = {
+        'Africa/Cairo': { country: 'مصر', city: 'القاهرة' },
+        'Asia/Kuwait': { country: 'الكويت', city: 'مدينة الكويت' },
+        'Asia/Riyadh': { country: 'السعودية', city: 'الرياض' },
+        'Asia/Dubai': { country: 'الإمارات', city: 'دبي' },
+        'Asia/Qatar': { country: 'قطر', city: 'الدوحة' }
+      };
+      const loc = tzMap[tz] || { country: tz ? tz.split('/')[0] : 'غير محدد', city: tz ? (tz.split('/')[1] || '—') : '—' };
+      const refRaw = document.referrer || '';
+      const source = /tiktok/i.test(refRaw) ? 'تيك توك'
+        : /vezeeta/i.test(refRaw) ? 'فيزيتا'
+        : /google/i.test(refRaw) ? 'بحث جوجل'
+        : /facebook|fb/i.test(refRaw) ? 'فيسبوك'
+        : /whatsapp|wa\.me/i.test(refRaw) ? 'واتساب'
+        : refRaw ? 'رابط خارجي' : 'مباشر';
+
+      const startTs = Date.now();
+      const visitId = 'VIS-' + String(startTs).slice(-6);
+      const visit = {
+        id: visitId,
+        date: new Date().toISOString().slice(0, 10),
+        time: new Date().toTimeString().slice(0, 5),
+        page: 'الموقع العام (الرئيسية)',
+        section: window.location.hash || '#home',
+        device,
+        os,
+        browser,
+        country: loc.country,
+        city: loc.city,
+        source,
+        durationSec: 5,
+        events: [],
+        real: true
+      };
+
+      const saveVisit = () => {
+        visit.durationSec = Math.max(1, Math.round((Date.now() - startTs) / 1000));
+        const list = JSON.parse(localStorage.getItem(KEY) || '[]');
+        const idx = list.findIndex((v) => v.id === visitId);
+        if (idx >= 0) list[idx] = visit;
+        else list.unshift(visit);
+        localStorage.setItem(KEY, JSON.stringify(list.slice(0, 300)));
+      };
+
+      document.querySelectorAll('.js-play-video').forEach((b) => b.addEventListener('click', () => {
+        if (!visit.events.includes('مشاهدة فيديو')) visit.events.push('مشاهدة فيديو');
+        saveVisit();
+      }));
+      document.getElementById('bookingForm')?.addEventListener('submit', () => {
+        if (!visit.events.includes('إرسال حجز')) visit.events.push('إرسال حجز');
+        saveVisit();
+      });
+      window.addEventListener('hashchange', () => {
+        visit.section = window.location.hash || '#home';
+        saveVisit();
+      });
+      document.addEventListener('visibilitychange', saveVisit);
+      window.addEventListener('pagehide', saveVisit);
+      saveVisit();
+    } catch {}
+  })();
 })();

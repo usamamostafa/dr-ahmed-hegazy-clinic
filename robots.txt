@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /apps-script/
+
+Sitemap: https://usamamostafa.github.io/dr-ahmed-hegazy-clinic/sitemap.xml
