@@ -10,6 +10,34 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B203B'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23EAD7B0' font-family='sans-serif' font-size='28' font-weight='bold'>د.أ</text></svg>" />
   <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Physician",
+    "name": "د. أحمد حجازي",
+    "alternateName": "Dr. Ahmed Hegazy",
+    "medicalSpecialty": "Surgical Oncology",
+    "description": "استشاري ومدرس جراحة الأورام بالمعهد القومي للأورام — جامعة القاهرة، دكتوراه جراحة الأورام وعضو الجمعية المصرية لجراحة الأورام EGSSO.",
+    "url": "https://usamamostafa.github.io/dr-ahmed-hegazy-clinic/",
+    "sameAs": ["https://www.tiktok.com/@a.hegazy22"],
+    "address": [
+      {
+        "@type": "PostalAddress",
+        "streetAddress": "13 عمارات رابعة الاستثماري، ميدان الساعة، الدور الثاني",
+        "addressLocality": "مدينة نصر",
+        "addressRegion": "القاهرة",
+        "addressCountry": "EG"
+      },
+      {
+        "@type": "PostalAddress",
+        "streetAddress": "139 ب شارع التحرير، مركز كابيتال مصر للأورام",
+        "addressLocality": "الدقي",
+        "addressRegion": "الجيزة",
+        "addressCountry": "EG"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -172,15 +200,68 @@
       </div>
     </div>
 
+    <!-- International UX Upgrade 1: Interactive Patient Pathway Triage ("ابدأ من هنا") -->
+    <section class="section pathway-section" id="start-here">
+      <div class="container">
+        <div class="section-head centered" style="margin-bottom:32px;">
+          <span class="kicker">مسارك الواضح من أول خطوة</span>
+          <h2 class="section-title">كيف نساعدك اليوم؟ اختر وضعك الحالي</h2>
+          <p class="section-lead">
+            مستوحى من أفضل مراكز الأورام العالمية لتوجيه المريض وأسرته بهدوء نحو الخطوة الطبية الأنسب لحالتهم.
+          </p>
+        </div>
+
+        <div class="pathway-tabs" role="tablist" aria-label="اختر حالتك الحالية">
+          <button type="button" class="pathway-tab active" data-pathway="new" role="tab" aria-selected="true">
+            <span class="pathway-icon">🩺</span>
+            <span class="pathway-tab-title">تم تشخيصي حديثاً</span>
+            <span class="pathway-tab-sub">أحتاج خطة جراحية واضحة</span>
+          </button>
+          <button type="button" class="pathway-tab" data-pathway="second" role="tab" aria-selected="false">
+            <span class="pathway-icon">📋</span>
+            <span class="pathway-tab-title">أبحث عن رأي طبي ثانٍ</span>
+            <span class="pathway-tab-sub">لديّ تقارير أو موعد عملية</span>
+          </button>
+          <button type="button" class="pathway-tab" data-pathway="check" role="tab" aria-selected="false">
+            <span class="pathway-icon">🔍</span>
+            <span class="pathway-tab-title">أعراض أو كشف مبكر</span>
+            <span class="pathway-tab-sub">الاطمئنان شجاعة مش خوف</span>
+          </button>
+          <button type="button" class="pathway-tab" data-pathway="family" role="tab" aria-selected="false">
+            <span class="pathway-icon">🤝</span>
+            <span class="pathway-tab-title">أرافق مريضاً (للبطل الخفي)</span>
+            <span class="pathway-tab-sub">أرتّب الكشف والمتابعة</span>
+          </button>
+        </div>
+
+        <div class="pathway-panel" id="pathwayPanel" role="tabpanel">
+          <div class="pathway-panel-content">
+            <span class="pathway-badge" id="pathwayBadge">أولوية التقييم الدقيق</span>
+            <h3 id="pathwayTitle">نبدأ بمراجعة هادئة وشاملة لكل التقارير قبل اتخاذ أي قرار</h3>
+            <p id="pathwayDesc">في أول زيارة، يراجع د. أحمد حجازي الأشعة وتقارير الباثولوجي بالتفصيل ويشرح لك الخيارات الجراحية الآمنة والتجميلية المتاحة، وهل الجراحة هي الخطوة الأولى أم يُفضل التنسيق مع العلاج التكميلي أولاً.</p>
+            <ul class="pathway-points" id="pathwayPoints">
+              <li>تحديد المرحلة بدقة وفق البروتوكولات العالمية (NCCN / ESMO)</li>
+              <li>مناقشة الخيارات التحفظية والتجميلية للحفاظ على جودة الحياة</li>
+              <li>استشارة مجانية خلال 10 أيام لمتابعة الفحوصات المطلوبة</li>
+            </ul>
+          </div>
+          <div class="pathway-panel-actions">
+            <a href="#booking" id="pathwayCta" class="btn btn-navy">احجز كشف تقييم وخطة علاج</a>
+            <a href="#prep-checklist" class="btn btn-outline">تجهيز أوراق أول زيارة ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- About Section with Double-Photo Editorial Collage -->
     <section class="section section-white" id="about">
       <div class="container about-grid">
         <div class="collage">
           <div class="collage-main">
-            <img src="assets/clinic.jpg" alt="عيادة د. أحمد حجازي الهادئة والمجهزة بأعلى المعايير" />
+            <img loading="lazy" decoding="async" src="assets/clinic.jpg" alt="عيادة د. أحمد حجازي الهادئة والمجهزة بأعلى المعايير" />
           </div>
           <div class="collage-inset">
-            <img src="assets/surgery.jpg" alt="دقة جراحات الأورام والمناظير المتقدمة" />
+            <img loading="lazy" decoding="async" src="assets/surgery.jpg" alt="دقة جراحات الأورام والمناظير المتقدمة" />
             <div class="collage-inset-cap">أحدث تقنيات جراحة الأورام والمناظير الدقيقة</div>
           </div>
         </div>
@@ -235,7 +316,7 @@
         <div class="featured-specialties">
           <article class="feat-spec-card">
             <div class="feat-spec-media">
-              <img src="assets/early_care.jpg" alt="جراحات أورام الثدي التجميلية وإعادة البناء" />
+              <img loading="lazy" decoding="async" src="assets/early_care.jpg" alt="جراحات أورام الثدي التجميلية وإعادة البناء" />
               <span class="feat-spec-tag">التخصص الدقيق الأول</span>
             </div>
             <div class="feat-spec-body">
@@ -249,7 +330,7 @@
 
           <article class="feat-spec-card">
             <div class="feat-spec-media">
-              <img src="assets/surgery.jpg" alt="جراحات أورام الجهاز الهضمي والمناظير" />
+              <img loading="lazy" decoding="async" src="assets/surgery.jpg" alt="جراحات أورام الجهاز الهضمي والمناظير" />
               <span class="feat-spec-tag">جراحات المناظير المتقدمة</span>
             </div>
             <div class="feat-spec-body">
@@ -304,7 +385,7 @@
         <!-- Online Consultation Spotlight Banner -->
         <div class="online-spotlight">
           <div class="online-spotlight-media">
-            <img src="assets/online.jpg" alt="الاستشارة الطبية الأونلاين مع د. أحمد حجازي" />
+            <img loading="lazy" decoding="async" src="assets/online.jpg" alt="الاستشارة الطبية الأونلاين مع د. أحمد حجازي" />
           </div>
           <div class="online-spotlight-body">
             <span class="kicker">خدمة المرضى من المحافظات وخارج مصر</span>
@@ -375,7 +456,7 @@
         <div class="articles-grid">
           <article class="article-card">
             <div class="article-thumb">
-              <img src="assets/early_care.jpg" alt="جراحات الثدي التجميلية وإعادة البناء" />
+              <img loading="lazy" decoding="async" src="assets/early_care.jpg" alt="جراحات الثدي التجميلية وإعادة البناء" />
               <span class="article-pill">أورام الثدي</span>
             </div>
             <div class="article-body">
@@ -390,7 +471,7 @@
 
           <article class="article-card">
             <div class="article-thumb">
-              <img src="assets/surgery.jpg" alt="أورام القولون والمستقيم والمنظار الجراحي" />
+              <img loading="lazy" decoding="async" src="assets/surgery.jpg" alt="أورام القولون والمستقيم والمنظار الجراحي" />
               <span class="article-pill">الجهاز الهضمي</span>
             </div>
             <div class="article-body">
@@ -405,7 +486,7 @@
 
           <article class="article-card">
             <div class="article-thumb">
-              <img src="assets/clinic.jpg" alt="دليل عقيدات الغدة الدرقية" />
+              <img loading="lazy" decoding="async" src="assets/clinic.jpg" alt="دليل عقيدات الغدة الدرقية" />
               <span class="article-pill">جراحة الغدد</span>
             </div>
             <div class="article-body">
@@ -437,28 +518,28 @@
 
           <div class="reels-row">
             <button type="button" class="reel-card js-play-video" data-video="assets/videos/reel-1.mp4" data-poster="assets/videos/poster-1.jpg" data-title="ليه بنزنّ على موضوع التشخيص المبكر؟">
-              <img src="assets/videos/poster-1.jpg" alt="ليه بنزنّ على موضوع التشخيص المبكر؟ — د. أحمد حجازي" />
+              <img loading="lazy" decoding="async" src="assets/videos/poster-1.jpg" alt="ليه بنزنّ على موضوع التشخيص المبكر؟ — د. أحمد حجازي" />
               <span class="reel-duration">0:35</span>
               <span class="reel-play" aria-hidden="true">▶</span>
               <span class="reel-title">ليه بنزنّ على موضوع التشخيص المبكر؟</span>
             </button>
 
             <button type="button" class="reel-card js-play-video" data-video="assets/videos/reel-2.mp4" data-poster="assets/videos/poster-2.jpg" data-title="3 حاجات بتزود مناعتك فعلاً ومن غير خرافات">
-              <img src="assets/videos/poster-2.jpg" alt="3 حاجات بتزود مناعتك فعلاً — د. أحمد حجازي" />
+              <img loading="lazy" decoding="async" src="assets/videos/poster-2.jpg" alt="3 حاجات بتزود مناعتك فعلاً — د. أحمد حجازي" />
               <span class="reel-duration">0:41</span>
               <span class="reel-play" aria-hidden="true">▶</span>
               <span class="reel-title">3 حاجات بتزود مناعتك فعلاً ومن غير خرافات</span>
             </button>
 
             <button type="button" class="reel-card js-play-video" data-video="assets/videos/reel-3.mp4" data-poster="assets/videos/poster-3.jpg" data-title="هل فعلاً لو قطعنا السكر تماماً بنقضي على الورم؟">
-              <img src="assets/videos/poster-3.jpg" alt="حقيقة قطع السكر والأورام — د. أحمد حجازي" />
+              <img loading="lazy" decoding="async" src="assets/videos/poster-3.jpg" alt="حقيقة قطع السكر والأورام — د. أحمد حجازي" />
               <span class="reel-duration">0:31</span>
               <span class="reel-play" aria-hidden="true">▶</span>
               <span class="reel-title">هل فعلاً لو قطعنا السكر تماماً بنقضي على الورم؟</span>
             </button>
 
             <button type="button" class="reel-card js-play-video" data-video="assets/videos/reel-4.mp4" data-poster="assets/videos/poster-4.jpg" data-title="للبطل الخفي.. اللي واقف جنب المريض خطوة بخطوة">
-              <img src="assets/videos/poster-4.jpg" alt="الدعم النفسي للمريض وأسرته — د. أحمد حجازي" />
+              <img loading="lazy" decoding="async" src="assets/videos/poster-4.jpg" alt="الدعم النفسي للمريض وأسرته — د. أحمد حجازي" />
               <span class="reel-duration">0:38</span>
               <span class="reel-play" aria-hidden="true">▶</span>
               <span class="reel-title">للبطل الخفي.. اللي واقف جنب المريض خطوة بخطوة</span>
@@ -466,7 +547,7 @@
           </div>
 
           <div style="margin-top:8px; border-radius:18px; overflow:hidden; border:1px solid rgba(255,255,255,0.16); background:#FFFFFF;">
-            <img src="assets/awareness-infographic.jpg" alt="ملخص التوعية: مناعة أقوى، دعم نفسي أقوى، التشخيص المبكر" style="width:100%; height:auto; display:block;" />
+            <img loading="lazy" decoding="async" src="assets/awareness-infographic.jpg" alt="ملخص التوعية: مناعة أقوى، دعم نفسي أقوى، التشخيص المبكر" style="width:100%; height:auto; display:block;" />
           </div>
         </div>
       </div>
@@ -606,7 +687,7 @@
                 </div>
                 <div class="field">
                   <label for="patientPhone">رقم الهاتف / واتساب *</label>
-                  <input type="tel" id="patientPhone" placeholder="010XXXXXXXX" required />
+                  <input type="tel" id="patientPhone" inputmode="tel" autocomplete="tel" placeholder="010XXXXXXXX" required />
                 </div>
                 <div class="field">
                   <label for="clinicBranch">الفرع أو نوع الاستشارة *</label>
@@ -647,6 +728,62 @@
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <a id="waConfirmLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">إرسال الطلب عبر واتساب</a>
                 <button type="button" id="resetBookingBtn" class="btn btn-outline btn-sm">حجز موعد آخر</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- International UX Upgrade 2: Oncology Myths vs. Facts + First-Visit Checklist -->
+    <section class="section section-white" id="prep-checklist">
+      <div class="container">
+        <div class="intl-two-col">
+          <!-- First-Visit Preparation Checklist -->
+          <div class="checklist-card">
+            <div class="checklist-head">
+              <div>
+                <span class="kicker" style="margin-bottom:4px;">جهّز ملفك قبل الكشف</span>
+                <h3>قائمة تجهيز أول زيارة للعيادة</h3>
+              </div>
+              <span class="checklist-progress" id="checklistProgress">0 / 6 جاهز</span>
+            </div>
+            <p style="font-size:0.9rem; color:var(--ink-600); margin-bottom:16px;">
+              علّم على الأوراق الجاهزة معك الآن لتوفير وقت الكشف وضمان أدق تقييم لحالتك (ويمكنك نسخها لمشاركتها على واتساب الأسرة):
+            </p>
+            <ul class="checklist-items" id="prepChecklist">
+              <li><label><input type="checkbox" /><span>تقارير الأشعة مع الأفلام أو الـ CD (سونار / ماموجرام / مقطعية / رنين)</span></label></li>
+              <li><label><input type="checkbox" /><span>تقرير تحليل الأنسجة (الباثولوجي) والصبغات المناعية إن وُجدت</span></label></li>
+              <li><label><input type="checkbox" /><span>أحدث تحاليل الدم (صورة دم، وظائف كبد وكلى، ودلالات أورام إن طُلبت)</span></label></li>
+              <li><label><input type="checkbox" /><span>قائمة بالأدوية الحالية أو الأمراض المزمنة (الضغط، السكر، أدوية السيولة)</span></label></li>
+              <li><label><input type="checkbox" /><span>ملخص أي عمليات سابقة أو جلسات علاج كيميائي / إشعاعي</span></label></li>
+              <li><label><input type="checkbox" /><span>كتابة أهم 3 أسئلة تشغل بالك لطرحها على د. أحمد بهدوء أثناء الزيارة</span></label></li>
+            </ul>
+            <div class="checklist-footer">
+              <button type="button" id="copyChecklistBtn" class="btn btn-teal btn-sm">نسخ القائمة لواتساب الأسرة</button>
+              <span id="copyFeedback" style="font-size:0.84rem; color:var(--teal-700); font-weight:700;"></span>
+            </div>
+          </div>
+
+          <!-- Myths vs Facts -->
+          <div class="myths-card">
+            <span class="kicker" style="margin-bottom:4px;">تصحيح المفاهيم الشائعة</span>
+            <h3>خرافات شائعة عن الأورام.. والحقيقة العلمية</h3>
+            <p style="font-size:0.9rem; color:var(--ink-600); margin-bottom:18px;">
+              الخوف غالباً يأتي من المعلومة غير الدقيقة. إليك الحقائق الطبية الموثوقة كما يشرحها د. أحمد حجازي:
+            </p>
+            <div class="myths-list">
+              <div class="myth-item">
+                <div class="myth-label">✗ الشائع: «لو قطعنا السكر تماماً بنموت الورم»</div>
+                <div class="fact-label">✓ الحقيقة: كل خلايا الجسم تحتاج طاقة؛ الاعتدال وتجنب السمنة والسكريات المصنعة هو المطلوب وليس الحرمان العشوائي. <button type="button" class="inline-watch-btn js-play-video" data-video="assets/videos/reel-3.mp4" data-poster="assets/videos/poster-3.jpg" data-title="هل فعلاً لو قطعنا السكر تماماً بنقضي على الورم؟">شاهد الفيديو ▶</button></div>
+              </div>
+              <div class="myth-item">
+                <div class="myth-label">✗ الشائع: «أخذ العينة بالإبرة بيخلي الورم ينتشر»</div>
+                <div class="fact-label">✓ الحقيقة: العينة بالإبرة الدقيقة إجراء عالمي آمن تماماً ولا تسبب انتشار الورم، بل هي الخطوة الأهم لوضع خطة علاج صحيحة.</div>
+              </div>
+              <div class="myth-item">
+                <div class="myth-label">✗ الشائع: «جراحة أورام الثدي تعني الاستئصال الكلي دائماً»</div>
+                <div class="fact-label">✓ الحقيقة: بفضل الكشف المبكر وجراحات الأونكوبلاستي التجميلية، أغلب الحالات يمكن علاجها جراحياً مع الحفاظ على الثدي أو إعادة بنائه.</div>
               </div>
             </div>
           </div>

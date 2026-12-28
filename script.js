@@ -243,4 +243,119 @@
   document.getElementById('videoModalClose')?.addEventListener('click', closeVideo);
   videoModal?.addEventListener('click', (e) => { if (e.target === videoModal) closeVideo(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVideo(); });
+
+  // Interactive Patient Pathway Triage ("ابدأ من هنا")
+  const PATHWAYS = {
+    new: {
+      badge: 'أولوية التقييم الدقيق',
+      title: 'نبدأ بمراجعة هادئة وشاملة لكل التقارير قبل اتخاذ أي قرار',
+      desc: 'في أول زيارة، يراجع د. أحمد حجازي الأشعة وتقارير الباثولوجي بالتفصيل ويشرح لك الخيارات الجراحية الآمنة والتجميلية المتاحة، وهل الجراحة هي الخطوة الأولى أم يُفضل التنسيق مع العلاج التكميلي أولاً.',
+      points: [
+        'تحديد المرحلة بدقة وفق البروتوكولات العالمية (NCCN / ESMO)',
+        'مناقشة الخيارات التحفظية والتجميلية للحفاظ على جودة الحياة',
+        'استشارة مجانية خلال 10 أيام لمتابعة الفحوصات المطلوبة'
+      ],
+      ctaText: 'احجز كشف تقييم وخطة علاج',
+      branch: 'عيادة مدينة نصر (ميدان الساعة)',
+      spec: 'أورام الثدي التجميلية وإعادة البناء'
+    },
+    second: {
+      badge: 'رأي طبي ثانٍ موثوق (Second Opinion)',
+      title: 'مراجعة استشارية دقيقة قبل اتخاذ قرار العملية أو تغيير الخطة',
+      desc: 'الحصول على رأي طبي ثانٍ حق أصيل للمريض ومعمول به في أكبر مراكز الأورام العالمية. يمكنك حجز زيارة عاجلة في العيادة أو استشارة أونلاين (30 دقيقة) لمراجعة الأشعة والتقارير قبل موعد عمليتك.',
+      points: [
+        'تقييم ما إذا كانت الجراحة التحفظية أو المنظار بديلاً آمناً لحالتك',
+        'مراجعة شاملة لتقارير الباثولوجي والأشعة قبل السفر أو الجراحة',
+        'متاح حضورياً في القاهرة أو أونلاين من أي محافظة أو دولة عربية'
+      ],
+      ctaText: 'احجز جلسة رأي طبي ثانٍ',
+      branch: 'استشارة أونلاين (30 دقيقة)',
+      spec: 'الكشف المبكر أو رأي طبي ثانٍ'
+    },
+    check: {
+      badge: 'التشخيص المبكر = شجاعة واطمئنان',
+      title: 'فحص مبكر مطمئن.. لأن أغلب الأعراض تكون حميدة تماماً',
+      desc: 'لا تترك القلق يسيطر عليك؛ الفحص الإكلينيكي السريع وطلب السونار أو الماموجرام المناسب يمنحك راحة بال فورية، وفي حال وجود أي تغير مبكر يكون العلاج أبسط وأسرع بكثير.',
+      points: [
+        'تقييم فوري للكتل أو الأعراض المقلقة بدون فحوصات غير ضرورية',
+        'وضع جدول متابعة وقائي مناسب لعمرك وتاريخك العائلي',
+        'متوسط انتظار قصير (15–20 دقيقة) وخصوصية تامة'
+      ],
+      ctaText: 'احجز موعد كشف مبكر للاطمئنان',
+      branch: 'عيادة مدينة نصر (ميدان الساعة)',
+      spec: 'الكشف المبكر أو رأي طبي ثانٍ'
+    },
+    family: {
+      badge: 'للبطل الخفي — دعم أسرة المريض',
+      title: 'نسهّل عليك تنسيق ملف والدك أو قريبك خطوة بخطوة',
+      desc: 'نقدّر الدور الكبير الذي يقوم به المرافق وأسرة المريض. يمكنك تجهيز الأوراق مسبقاً من قائمة التجهيز بالأسفل، وحجز موعد مسبق بالعيادة أو أونلاين لتجنب إرهاق المريض في الانتظار.',
+      points: [
+        'قائمة تجهيز جاهزة للمشاركة على واتساب الأسرة',
+        'شرح واضح ومكتوب للخطوات التالية لمساعدة الأسرة في التنسيق',
+        'إمكانية البدء باستشارة أونلاين لمراجعة التقارير قبل إحضار المريض'
+      ],
+      ctaText: 'احجز موعداً لمرافق / أسرة مريض',
+      branch: 'عيادة الدقي (مركز كابيتال مصر للأورام)',
+      spec: 'الكشف المبكر أو رأي طبي ثانٍ'
+    }
+  };
+
+  const pathwayTabs = document.querySelectorAll('.pathway-tab');
+  const pathwayBadge = document.getElementById('pathwayBadge');
+  const pathwayTitle = document.getElementById('pathwayTitle');
+  const pathwayDesc = document.getElementById('pathwayDesc');
+  const pathwayPoints = document.getElementById('pathwayPoints');
+  const pathwayCta = document.getElementById('pathwayCta');
+
+  pathwayTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const data = PATHWAYS[tab.dataset.pathway];
+      if (!data) return;
+      pathwayTabs.forEach((t) => {
+        t.classList.toggle('active', t === tab);
+        t.setAttribute('aria-selected', String(t === tab));
+      });
+      pathwayBadge.textContent = data.badge;
+      pathwayTitle.textContent = data.title;
+      pathwayDesc.textContent = data.desc;
+      pathwayPoints.innerHTML = data.points.map((pt) => `<li>${pt}</li>`).join('');
+      pathwayCta.textContent = data.ctaText;
+      pathwayCta.dataset.branch = data.branch;
+      pathwayCta.dataset.spec = data.spec;
+    });
+  });
+
+  pathwayCta?.addEventListener('click', () => {
+    if (pathwayCta.dataset.branch) selectBranch(pathwayCta.dataset.branch);
+    if (specialtySelect && pathwayCta.dataset.spec) specialtySelect.value = pathwayCta.dataset.spec;
+  });
+
+  // Interactive First-Visit Preparation Checklist
+  const checklistEl = document.getElementById('prepChecklist');
+  const progressEl = document.getElementById('checklistProgress');
+  const copyBtn = document.getElementById('copyChecklistBtn');
+  const copyFeedback = document.getElementById('copyFeedback');
+
+  if (checklistEl && progressEl) {
+    const boxes = Array.from(checklistEl.querySelectorAll('input[type="checkbox"]'));
+    const updateProgress = () => {
+      const done = boxes.filter((b) => b.checked).length;
+      progressEl.textContent = `${done} / ${boxes.length} جاهز`;
+      boxes.forEach((b) => b.closest('label')?.classList.toggle('checked', b.checked));
+    };
+    boxes.forEach((b) => b.addEventListener('change', updateProgress));
+
+    copyBtn?.addEventListener('click', () => {
+      const lines = [
+        '📋 قائمة تجهيز أول زيارة لعيادة د. أحمد حجازي (جراحة الأورام):',
+        ...boxes.map((b) => `${b.checked ? '✅' : '⬜'} ${b.nextElementSibling?.textContent || ''}`)
+      ].join('\n');
+      navigator.clipboard?.writeText(lines).then(() => {
+        if (copyFeedback) {
+          copyFeedback.textContent = '✓ تم نسخ القائمة — جاهزة للّصق في واتساب';
+          setTimeout(() => { copyFeedback.textContent = ''; }, 3500);
+        }
+      }).catch(() => {});
+    });
+  }
 })();
