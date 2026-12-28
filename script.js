@@ -435,6 +435,8 @@
   const pathwayPoints = document.getElementById('pathwayPoints');
   const pathwayCta = document.getElementById('pathwayCta');
 
+  const pathwayPanel = document.getElementById('pathwayPanel');
+
   pathwayTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const data = PATHWAYS[tab.dataset.pathway];
@@ -450,6 +452,13 @@
       pathwayCta.textContent = data.ctaText;
       pathwayCta.dataset.branch = data.branch;
       pathwayCta.dataset.spec = data.spec;
+
+      if (pathwayPanel) {
+        const top = pathwayPanel.getBoundingClientRect().top + window.scrollY - 92;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        pathwayPanel.style.boxShadow = '0 0 0 3px rgba(15, 118, 110, 0.35)';
+        setTimeout(() => { pathwayPanel.style.boxShadow = ''; }, 900);
+      }
     });
   });
 
