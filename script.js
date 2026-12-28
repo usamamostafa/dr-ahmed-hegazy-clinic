@@ -124,6 +124,8 @@
   const specialtySelect = document.getElementById('specialtySelect');
   const clinicBranch = document.getElementById('clinicBranch');
 
+  let detailHistoryPushed = false;
+
   function openDetail(key) {
     const item = DETAILS[key];
     if (!item || !modal) return;
@@ -133,24 +135,34 @@
     modalBookBtn.dataset.spec = item.spec || '';
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
+    if (!detailHistoryPushed) {
+      history.pushState({ hegazyModal: 'detail' }, '');
+      detailHistoryPushed = true;
+    }
   }
 
-  function closeDetail() {
-    if (!modal) return;
+  function closeDetail(fromPopState = false) {
+    if (!modal || !modal.classList.contains('open')) return;
     modal.classList.remove('open');
     document.body.style.overflow = '';
+    if (detailHistoryPushed) {
+      detailHistoryPushed = false;
+      if (!fromPopState && history.state && history.state.hegazyModal === 'detail') {
+        history.back();
+      }
+    }
   }
 
   document.querySelectorAll('.js-open-detail').forEach((el) => {
     el.addEventListener('click', () => openDetail(el.dataset.key));
   });
-  document.getElementById('modalClose')?.addEventListener('click', closeDetail);
-  document.getElementById('modalDismissBtn')?.addEventListener('click', closeDetail);
-  modal?.addEventListener('click', (e) => { if (e.target === modal) closeDetail(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+  document.getElementById('modalClose')?.addEventListener('click', () => closeDetail(false));
+  document.getElementById('modalDismissBtn')?.addEventListener('click', () => closeDetail(false));
+  modal?.addEventListener('click', (e) => { if (e.target === modal) closeDetail(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(false); });
   modalBookBtn?.addEventListener('click', () => {
     if (specialtySelect && modalBookBtn.dataset.spec) specialtySelect.value = modalBookBtn.dataset.spec;
-    closeDetail();
+    closeDetail(true);
   });
 
   // Branch Card Selection Sync
@@ -345,6 +357,7 @@
   const videoModal = document.getElementById('videoModal');
   const videoPlayer = document.getElementById('videoPlayer');
   const videoModalTitle = document.getElementById('videoModalTitle');
+  let videoHistoryPushed = false;
 
   function openVideo(src, poster, title) {
     if (!videoModal || !videoPlayer) return;
@@ -353,24 +366,39 @@
     videoPlayer.src = src;
     videoModal.classList.add('open');
     document.body.style.overflow = 'hidden';
+    if (!videoHistoryPushed) {
+      history.pushState({ hegazyModal: 'video' }, '');
+      videoHistoryPushed = true;
+    }
     videoPlayer.play().catch(() => {});
   }
 
-  function closeVideo() {
-    if (!videoModal || !videoPlayer) return;
+  function closeVideo(fromPopState = false) {
+    if (!videoModal || !videoPlayer || !videoModal.classList.contains('open')) return;
     videoPlayer.pause();
     videoPlayer.removeAttribute('src');
     videoPlayer.load();
     videoModal.classList.remove('open');
     document.body.style.overflow = '';
+    if (videoHistoryPushed) {
+      videoHistoryPushed = false;
+      if (!fromPopState && history.state && history.state.hegazyModal === 'video') {
+        history.back();
+      }
+    }
   }
+
+  window.addEventListener('popstate', () => {
+    if (videoModal?.classList.contains('open')) closeVideo(true);
+    if (modal?.classList.contains('open')) closeDetail(true);
+  });
 
   document.querySelectorAll('.js-play-video').forEach((btn) => {
     btn.addEventListener('click', () => openVideo(btn.dataset.video, btn.dataset.poster, btn.dataset.title));
   });
-  document.getElementById('videoModalClose')?.addEventListener('click', closeVideo);
-  videoModal?.addEventListener('click', (e) => { if (e.target === videoModal) closeVideo(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVideo(); });
+  document.getElementById('videoModalClose')?.addEventListener('click', () => closeVideo(false));
+  videoModal?.addEventListener('click', (e) => { if (e.target === videoModal) closeVideo(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVideo(false); });
 
   // Interactive Patient Pathway Triage ("ابدأ من هنا")
   const PATHWAYS = {
