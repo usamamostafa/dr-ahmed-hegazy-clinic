@@ -383,6 +383,50 @@ button, input, select, textarea {
   font-size: 0.86rem;
 }
 
+.social-icon-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.social-icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  transition: transform 0.2s var(--ease), background 0.2s ease, border-color 0.2s ease;
+}
+
+.social-icon-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(194, 150, 75, 0.28);
+  border-color: var(--gold-200);
+}
+
+.social-icon-btn.pending {
+  opacity: 0.62;
+}
+
+.social-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.topbar .social-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-width: 1px;
+}
+
+.topbar .social-icon-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* ==========================================================================
    Full-Bleed Architectural Luxury Hero
    ========================================================================== */
