@@ -718,3 +718,42 @@ tr:hover td { background: #FAFBFD; }
   .emr-summary-grid { grid-template-columns: 1fr 1fr; }
 }
 
+/* Hospital Price Lists Matrix */
+.pl-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.pl-range-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pl-num {
+  width: 82px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(11, 32, 59, 0.18);
+  background: #fff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--navy-900);
+  text-align: center;
+}
+.pl-num:focus {
+  outline: none;
+  border-color: var(--teal-600);
+}
+@media (max-width: 900px) {
+  .pl-controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .pl-controls-grid { grid-template-columns: 1fr; }
+}
+
+

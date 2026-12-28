@@ -9,7 +9,10 @@
   const menuToggle = document.getElementById('menuToggle');
   const navAnchors = Array.from(document.querySelectorAll('.nav-links a'));
   const sections = navAnchors
-    .map((a) => document.querySelector(a.getAttribute('href')))
+    .map((a) => {
+      const href = a.getAttribute('href') || '';
+      return href.startsWith('#') ? document.querySelector(href) : null;
+    })
     .filter(Boolean);
 
   window.addEventListener('scroll', () => {
@@ -23,11 +26,24 @@
   });
 
   if (menuToggle && navLinks) {
-    menuToggle.addEventListener('click', () => {
+    const closeMobileMenu = () => {
+      navLinks.classList.remove('mobile-open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    };
+    menuToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
       const open = navLinks.classList.toggle('mobile-open');
       menuToggle.setAttribute('aria-expanded', String(open));
     });
-    navAnchors.forEach((a) => a.addEventListener('click', () => navLinks.classList.remove('mobile-open')));
+    navAnchors.forEach((a) => a.addEventListener('click', closeMobileMenu));
+    document.addEventListener('click', (e) => {
+      if (navLinks.classList.contains('mobile-open') && !navLinks.contains(e.target) && !menuToggle.contains(e.target)) {
+        closeMobileMenu();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navLinks.classList.contains('mobile-open')) closeMobileMenu();
+    });
   }
 
   // Details Repository (Services + Articles)

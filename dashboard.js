@@ -27,17 +27,18 @@
     'manageOperations',
     'manageChecklist',
     'viewFinancials',
+    'applyDiscount',
     'manageCatalogs',
     'manageUsers'
   ];
 
   const ROLE_PRESETS = {
-    doctor:     { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: true,  manageCatalogs: true,  manageUsers: true  },
-    admin:      { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: true,  manageCatalogs: true,  manageUsers: true  },
-    supervisor: { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: false, manageCatalogs: true,  manageUsers: false },
-    manager:    { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: false, manageCatalogs: true,  manageUsers: false },
-    secretary:  { viewDashboard: true, manageAppointments: true,  manageOperations: false, manageChecklist: true,  viewFinancials: false, manageCatalogs: true,  manageUsers: false },
-    accountant: { viewDashboard: true, manageAppointments: false, manageOperations: false, manageChecklist: false, viewFinancials: true,  manageCatalogs: false, manageUsers: false }
+    doctor:     { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: true,  applyDiscount: true,  manageCatalogs: true,  manageUsers: true  },
+    admin:      { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: true,  applyDiscount: true,  manageCatalogs: true,  manageUsers: true  },
+    supervisor: { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: false, applyDiscount: false, manageCatalogs: true,  manageUsers: false },
+    manager:    { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: false, applyDiscount: false, manageCatalogs: true,  manageUsers: false },
+    secretary:  { viewDashboard: true, manageAppointments: true,  manageOperations: false, manageChecklist: true,  viewFinancials: false, applyDiscount: false, manageCatalogs: true,  manageUsers: false },
+    accountant: { viewDashboard: true, manageAppointments: false, manageOperations: false, manageChecklist: false, viewFinancials: true,  applyDiscount: false, manageCatalogs: false, manageUsers: false }
   };
 
   const DEFAULT_CONFIG = { sheetApiUrl: '' };
@@ -485,8 +486,57 @@
       { caseId: 'CASE-008', patient: 'مريض 8 (نموذج تجريبي)', date: '2027-01-07', labs: 'ناقص', imaging: 'تم', anesthesia: 'ناقص', bloodIcu: 'ناقص', insurance: 'تم', followUpDate: '2027-01-15' },
       { caseId: 'CASE-009', patient: 'مريض 9 (نموذج تجريبي)', date: '2027-01-09', labs: 'تم', imaging: 'تم', anesthesia: 'ناقص', bloodIcu: 'ناقص', insurance: 'غير مطلوب', followUpDate: '2027-01-16' },
       { caseId: 'CASE-010', patient: 'مريض 10 (نموذج تجريبي)', date: '2027-01-11', labs: 'تم', imaging: 'تم', anesthesia: 'تم', bloodIcu: 'غير مطلوب', insurance: 'تم', followUpDate: '2027-01-18' }
+    ],
+    priceLists: {},
+    revenues: [
+      { id: 'REV-001', date: '2026-12-28', branch: 'عيادة مدينة نصر', desc: 'حصيلة 9 كشوفات واستشارات (يوم الأحد)', amount: 4500, collectMethod: 'كاش', handoverStatus: 'تم التسليم', handoverMethod: 'تحويل إنستاباي للدكتور', docSrc: 'assets/samples/doc-handover-receipt.svg', docTitle: 'إيصال تحويل إنستاباي — عيادة مدينة نصر' },
+      { id: 'REV-002', date: '2026-12-28', branch: 'استشارة أونلاين', desc: 'استشارتان مرئيتان (30 دقيقة)', amount: 5000, collectMethod: 'إنستاباي (InstaPay)', handoverStatus: 'تم التسليم', handoverMethod: 'تحويل إنستاباي للدكتور', docSrc: 'assets/samples/doc-handover-receipt.svg', docTitle: 'إشعار إنستاباي مباشر لحساب الدكتور' },
+      { id: 'REV-003', date: '2026-12-26', branch: 'عيادة الدقي', desc: 'حصيلة 7 كشوفات (يوم السبت)', amount: 3500, collectMethod: 'فيزا / ماكينة POS', handoverStatus: 'تم التسليم', handoverMethod: 'تحويل بنكي لحساب الدكتور', docSrc: 'assets/samples/doc-handover-receipt.svg', docTitle: 'كشف تسوية ماكينة POS وتحويل بنكي' },
+      { id: 'REV-004', date: '2026-12-26', branch: 'عمليات المستشفيات', desc: 'تحصيل أتعاب عملية مريض 2 — دار الفؤاد (نموذج)', amount: 30000, collectMethod: 'تحويل بنكي', handoverStatus: 'تم التسليم', handoverMethod: 'تحويل بنكي لحساب الدكتور', docSrc: 'assets/samples/doc-handover-receipt.svg', docTitle: 'إشعار تحويل أتعاب جراحية' },
+      { id: 'REV-005', date: '2026-12-24', branch: 'عمليات المستشفيات', desc: 'تحصيل أتعاب عملية مريض 1 — كليوباترا (نموذج)', amount: 28000, collectMethod: 'تحويل بنكي', handoverStatus: 'تم التسليم', handoverMethod: 'تحويل بنكي لحساب الدكتور', docSrc: 'assets/samples/doc-handover-receipt.svg', docTitle: 'إشعار تحويل بنكي — مستشفى كليوباترا' },
+      { id: 'REV-006', date: '2026-12-22', branch: 'عيادة مدينة نصر', desc: 'حصيلة 11 كشفاً (يوم الثلاثاء)', amount: 5500, collectMethod: 'كاش', handoverStatus: 'قيد التسليم', handoverMethod: 'نقدي باليد مع سند استلام', docSrc: '', docTitle: '' },
+      { id: 'REV-007', date: '2026-12-15', branch: 'عيادة الدقي', desc: 'حصيلة أسبوع منتصف الشهر (14 كشفاً)', amount: 7000, collectMethod: 'كاش', handoverStatus: 'تم التسليم', handoverMethod: 'نقدي باليد مع سند استلام', docSrc: 'assets/samples/doc-handover-receipt.svg', docTitle: 'سند استلام نقدي موقع' }
+    ],
+    expenses: [
+      { id: 'EXP-001', date: '2026-12-01', branch: 'عيادة مدينة نصر', category: 'إيجار العيادة', desc: 'إيجار شهر ديسمبر — فرع مدينة نصر (نموذج)', method: 'تحويل بنكي / إنستاباي', amount: 14000, docSrc: 'assets/samples/doc-expense-invoice.svg', docTitle: 'إيصال إيجار عيادة مدينة نصر' },
+      { id: 'EXP-002', date: '2026-12-01', branch: 'عيادة الدقي', category: 'إيجار العيادة', desc: 'حصة إيجار وخدمات — فرع الدقي (نموذج)', method: 'تحويل بنكي / إنستاباي', amount: 11000, docSrc: 'assets/samples/doc-expense-invoice.svg', docTitle: 'إيصال إيجار عيادة الدقي' },
+      { id: 'EXP-003', date: '2026-12-25', branch: 'مشترك / إدارة عامة', category: 'رواتب ومكافآت', desc: 'رواتب السكرتارية ومنسق الحجوزات لشهر ديسمبر (نموذج)', method: 'تحويل بنكي / إنستاباي', amount: 12500, docSrc: 'assets/samples/doc-expense-invoice.svg', docTitle: 'كشف رواتب الطاقم الشهري' },
+      { id: 'EXP-004', date: '2026-12-20', branch: 'عيادة مدينة نصر', category: 'كهرباء ومياه وإنترنت', desc: 'فواتير الكهرباء والإنترنت والهاتف الأرضي (نموذج)', method: 'كاش من الخزينة', amount: 2400, docSrc: 'assets/samples/doc-expense-invoice.svg', docTitle: 'فواتير المرافق والإنترنت' },
+      { id: 'EXP-005', date: '2026-12-24', branch: 'عيادة مدينة نصر', category: 'مستلزمات طبية وتعقيم', desc: 'أدوات غيار معقمة وقفازات ومستلزمات فحص (نموذج)', method: 'كاش من الخزينة', amount: 3100, docSrc: 'assets/samples/doc-expense-invoice.svg', docTitle: 'فاتورة مستلزمات طبية وتعقيم' },
+      { id: 'EXP-006', date: '2026-12-27', branch: 'مشترك / إدارة عامة', category: 'تسويق وإعلانات', desc: 'حملة توعية سوشيال ميديا ومحتوى طبي (نموذج)', method: 'فيزا / كارت', amount: 4000, docSrc: 'assets/samples/doc-expense-invoice.svg', docTitle: 'فاتورة التسويق الرقمي' }
     ]
   };
+
+  function buildDefaultPriceListForHospital(hosp) {
+    const mult = hosp.tier === 'فندقي' ? 1.15 : 1.0;
+    const basePrices = {
+      'OP-01': [48000, 62000, 36000, 46000, 26000, 34000],
+      'OP-02': [58000, 74000, 44000, 56000, 32000, 42000],
+      'OP-03': [72000, 95000, 55000, 70000, 42000, 54000],
+      'OP-04': [42000, 55000, 32000, 42000, 24000, 31000],
+      'OP-05': [46000, 60000, 35000, 45000, 26000, 34000],
+      'OP-06': [62000, 82000, 48000, 62000, 36000, 46000],
+      'OP-07': [68000, 88000, 52000, 66000, 38000, 49000],
+      'OP-08': [82000, 110000, 64000, 82000, 48000, 62000],
+      'OP-09': [75000, 98000, 58000, 74000, 44000, 56000]
+    };
+    const r = (v) => Math.round((v * mult) / 500) * 500;
+    const items = {};
+    DEFAULT_DB.procedures.forEach((p) => {
+      const b = basePrices[p.id] || [45000, 60000, 35000, 45000, 25000, 33000];
+      items[p.id] = {
+        vipMin: r(b[0]), vipMax: r(b[1]),
+        firstMin: r(b[2]), firstMax: r(b[3]),
+        econMin: r(b[4]), econMax: r(b[5])
+      };
+    });
+    return {
+      dateFrom: '2026-12-28',
+      dateTo: '2027-03-31',
+      email: '',
+      items
+    };
+  }
 
   let config = loadConfig();
   let db = loadDB();
@@ -511,9 +561,16 @@
         if (Array.isArray(saved.hospitals) && saved.hospitals.length) base.hospitals = saved.hospitals;
         if (Array.isArray(saved.operations) && saved.operations.length) base.operations = saved.operations;
         if (Array.isArray(saved.checklists) && saved.checklists.length) base.checklists = saved.checklists;
-        if (Array.isArray(saved.users) && saved.users.length) base.users = saved.users;
+        if (Array.isArray(saved.users) && saved.users.length) {
+          base.users = saved.users.map((u) => ({
+            ...u,
+            permissions: Object.assign({ applyDiscount: u.role === 'doctor' || u.role === 'admin' }, u.permissions || {})
+          }));
+        }
+        if (saved.priceLists && typeof saved.priceLists === 'object') base.priceLists = saved.priceLists;
+        if (Array.isArray(saved.revenues) && saved.revenues.length) base.revenues = saved.revenues;
+        if (Array.isArray(saved.expenses) && saved.expenses.length) base.expenses = saved.expenses;
       } else {
-        // Carry over any real bookings saved in v2 before upgrading to v3
         const prev = JSON.parse(localStorage.getItem('dr_hegazy_clinic_db_v2') || 'null');
         if (prev && Array.isArray(prev.appointments)) {
           const customAppts = prev.appointments.filter((a) => !String(a.name || '').includes('حالة تجريبية'));
@@ -521,7 +578,27 @@
         }
       }
     } catch {}
+    base.hospitals.forEach((h) => {
+      if (!base.priceLists[h.id]) base.priceLists[h.id] = buildDefaultPriceListForHospital(h);
+    });
     return base;
+  }
+
+  function calcNetFee(op) {
+    const gross = Number(op.surgeonFee || 0);
+    const type = op.discountType || 'none';
+    const val = Math.max(0, Number(op.discountValue || 0));
+    let discountAmount = 0;
+    let label = '';
+    if (type === 'percent' && val > 0) {
+      const pct = Math.min(100, val);
+      discountAmount = Math.round((gross * pct) / 100);
+      label = `خصم ${pct}% (-${fmt(discountAmount)} ج.م)`;
+    } else if (type === 'amount' && val > 0) {
+      discountAmount = Math.min(gross, val);
+      label = `خصم قيمة (-${fmt(discountAmount)} ج.م)`;
+    }
+    return { gross, discountAmount, net: Math.max(0, gross - discountAmount), label };
   }
   function saveDB(pushCloud = true) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -719,6 +796,9 @@
     document.querySelectorAll('.doctor-only').forEach((el) => {
       el.style.display = hasPerm('viewFinancials') ? '' : 'none';
     });
+    document.querySelectorAll('.discount-only').forEach((el) => {
+      el.style.display = hasPerm('applyDiscount') ? '' : 'none';
+    });
     const exportBtn = document.getElementById('exportCsvBtn');
     if (exportBtn) exportBtn.style.display = hasPerm('viewFinancials') ? '' : 'none';
     const quickAdd = document.getElementById('quickAddOpBtn');
@@ -733,6 +813,8 @@
     checklist: 'تجهيزات ما قبل العملية والمتابعة',
     procedures: 'دليل العمليات الجراحية وتعليمات المرضى',
     hospitals: 'دليل المستشفيات المتعاقد معها',
+    pricelists: 'قوائم الأسعار التقديرية للعمليات حسب المستشفى',
+    finance: 'المالية — دخل العيادات وتسليم العوائد والمصروفات',
     users: 'المستخدمون ومصفوفة الصلاحيات'
   };
 
@@ -768,6 +850,8 @@
     renderChecklist();
     renderProcedures();
     renderHospitals();
+    renderPriceLists();
+    renderFinance();
     renderUsersMatrix();
     updateBadges();
     applyPermissions();
@@ -786,9 +870,9 @@
     const activeOps = db.operations.filter((o) => o.status !== 'ملغى');
     const confirmedOps = db.operations.filter((o) => o.status === 'مؤكد').length;
     const doneOps = db.operations.filter((o) => o.status === 'تمت').length;
-    const totalFee = activeOps.reduce((s, o) => s + Number(o.surgeonFee || 0), 0);
+    const totalFee = activeOps.reduce((s, o) => s + calcNetFee(o).net, 0);
     const totalPaid = activeOps.reduce((s, o) => s + Number(o.paid || 0), 0);
-    const totalRem = activeOps.reduce((s, o) => s + Math.max(0, Number(o.surgeonFee || 0) - Number(o.paid || 0)), 0);
+    const totalRem = activeOps.reduce((s, o) => s + Math.max(0, calcNetFee(o).net - Number(o.paid || 0)), 0);
     const newAppts = db.appointments.filter((a) => a.status === 'جديد').length;
     const showFin = hasPerm('viewFinancials');
 
@@ -797,7 +881,7 @@
       { label: 'عمليات مؤكدة قادمة', val: confirmedOps, cls: '' },
       { label: 'عمليات مكتملة (تمت)', val: doneOps, cls: 'teal' },
       ...(showFin ? [
-        { label: 'إجمالي أتعاب الجراح (ج.م)', val: fmt(totalFee), cls: 'gold' },
+        { label: 'صافي أتعاب الجراح (ج.م)', val: fmt(totalFee), cls: 'gold' },
         { label: 'إجمالي المحصّل (ج.م)', val: fmt(totalPaid), cls: 'teal' },
         { label: 'إجمالي المتبقي (ج.م)', val: fmt(totalRem), cls: totalRem > 0 ? 'danger' : '' }
       ] : [])
@@ -835,7 +919,7 @@
     document.getElementById('specialtySummaryBody').innerHTML = specs.map((sp) => {
       const pCount = db.procedures.filter((p) => p.specialty === sp).length;
       const ops = db.operations.filter((o) => o.specialty === sp && o.status !== 'ملغى');
-      const fee = ops.reduce((s, o) => s + Number(o.surgeonFee || 0), 0);
+      const fee = ops.reduce((s, o) => s + calcNetFee(o).net, 0);
       const paid = ops.reduce((s, o) => s + Number(o.paid || 0), 0);
       return `<tr>
         <td><strong>${sp}</strong></td>
@@ -850,10 +934,18 @@
 
   function renderAppointments() {
     const filter = document.getElementById('apptStatusFilter').value;
-    const list = db.appointments.filter((a) => filter === 'all' || a.status === filter);
+    const q = (document.getElementById('apptSearch')?.value || '').trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, '');
+    const list = db.appointments.filter((a) => {
+      if (filter !== 'all' && a.status !== filter) return false;
+      if (!q) return true;
+      const hay = `${a.id || ''} ${a.caseId || ''} ${a.name || ''} ${a.phone || ''} ${a.branch || ''} ${a.specialty || ''}`.toLowerCase();
+      const phoneDigits = String(a.phone || '').replace(/\D/g, '');
+      return hay.includes(q) || (qDigits.length >= 3 && phoneDigits.includes(qDigits));
+    });
     const body = document.getElementById('appointmentsBody');
     if (!list.length) {
-      body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--ink-500); padding:28px;">لا توجد حجوزات مطابقة حالياً</td></tr>';
+      body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--ink-500); padding:28px;">لا توجد حجوزات مطابقة للبحث حالياً</td></tr>';
       return;
     }
     body.innerHTML = list.map((a) => {
@@ -875,7 +967,7 @@
         `4) الحضور قبل الموعد بـ 15 دقيقة`
       );
       return `<tr>
-        <td>${a.preferredDate || a.createdAt || '—'}</td>
+        <td><strong>${a.id}</strong><div style="font-size:0.76rem; color:var(--ink-500);">${a.preferredDate || a.createdAt || '—'}</div></td>
         <td><strong>${a.name}</strong><div style="font-size:0.78rem; color:var(--ink-500);">${a.notes || ''}</div></td>
         <td>${a.phone}</td>
         <td>${a.branch}</td>
@@ -896,16 +988,24 @@
 
   function renderOperations() {
     const q = (document.getElementById('opsSearch').value || '').trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, '');
     const st = document.getElementById('opsStatusFilter').value;
-    const list = db.operations.filter((o) => (st === 'all' || o.status === st) && (!q || `${o.patient} ${o.diagnosis} ${o.caseId} ${o.procedure}`.toLowerCase().includes(q)));
+    const list = db.operations.filter((o) => {
+      if (st !== 'all' && o.status !== st) return false;
+      if (!q) return true;
+      const hay = `${o.caseId || ''} ${o.patient || ''} ${o.phone || ''} ${o.diagnosis || ''} ${o.procedure || ''} ${o.hospital || ''}`.toLowerCase();
+      const phoneDigits = String(o.phone || '').replace(/\D/g, '');
+      return hay.includes(q) || (qDigits.length >= 3 && phoneDigits.includes(qDigits));
+    });
     const body = document.getElementById('operationsBody');
     if (!list.length) {
-      body.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--ink-500); padding:28px;">لا توجد عمليات مسجلة</td></tr>';
+      body.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--ink-500); padding:28px;">لا توجد عمليات مطابقة للبحث</td></tr>';
       return;
     }
     body.innerHTML = list.map((o) => {
       const idx = db.operations.indexOf(o);
-      const rem = Math.max(0, Number(o.surgeonFee || 0) - Number(o.paid || 0));
+      const feeInfo = calcNetFee(o);
+      const rem = Math.max(0, feeInfo.net - Number(o.paid || 0));
       const pillCls = o.status === 'مؤكد' ? 'pill-info' : o.status === 'تمت' ? 'pill-ok' : o.status === 'ملغى' ? 'pill-danger' : 'pill-warn';
       const proc = db.procedures.find((p) => p.name === o.procedure);
       const prepText = encodeURIComponent(
@@ -913,12 +1013,16 @@
         (proc ? `• التحاليل المطلوبة: ${proc.labs}\n• التعليمات: ${proc.instructions}` : '• يرجى الصيام 8 ساعات وإحضار كافة الأشعة والتحاليل.')
       );
       return `<tr>
-        <td><strong>${o.caseId}</strong></td>
+        <td><strong>${o.caseId}</strong><div style="font-size:0.74rem; color:var(--ink-500);">${o.phone || ''}</div></td>
         <td><strong>${o.patient}</strong><div style="font-size:0.78rem; color:var(--ink-500);">${o.diagnosis}</div></td>
         <td>${o.procedure}<div style="font-size:0.78rem; color:var(--teal-700);">${o.hospital}</div></td>
         <td>${o.date || '—'} • ${o.time || ''}<div style="font-size:0.78rem; color:var(--ink-500);">تخدير: ${o.anesthesia}</div></td>
         <td><span class="pill ${pillCls}">${o.status}</span></td>
-        <td class="doctor-only"><strong>${fmt(o.surgeonFee)} ج.م</strong><div style="font-size:0.76rem; color:var(--ink-500);">المستشفى: ${fmt(o.hospitalEst)}</div></td>
+        <td class="doctor-only">
+          <strong>${fmt(feeInfo.net)} ج.م</strong>
+          ${feeInfo.discountAmount > 0 ? `<div style="font-size:0.74rem; color:var(--teal-700); font-weight:700;">${feeInfo.label}</div>` : ''}
+          <div style="font-size:0.74rem; color:var(--ink-500);">المستشفى: ${fmt(o.hospitalEst)}</div>
+        </td>
         <td class="doctor-only"><span style="color:var(--ok-ink); font-weight:700;">${fmt(o.paid)}</span> / <span style="color:${rem > 0 ? 'var(--danger-ink)' : 'var(--ok-ink)'}; font-weight:700;">${fmt(rem)}</span></td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn btn-teal btn-sm js-open-emr" data-case="${o.caseId}">📁 الملف الطبي (${(o.radiology?.length || 0) + (o.prescriptions?.length || 0)})</button>
@@ -1155,8 +1259,319 @@
   bindEmrUpload('emrUploadRx', 'prescriptions', 'روشتة جديدة');
 
   document.getElementById('apptStatusFilter').addEventListener('change', renderAppointments);
+  document.getElementById('apptSearch')?.addEventListener('input', renderAppointments);
   document.getElementById('opsStatusFilter').addEventListener('change', renderOperations);
   document.getElementById('opsSearch').addEventListener('input', renderOperations);
+
+  // =========================================================================
+  // Hospital Procedure Price Lists (Min-Max by Room Tier + Excel/PDF/WA/Email)
+  // =========================================================================
+  function getSelectedPriceListHospital() {
+    const sel = document.getElementById('plHospitalSelect');
+    if (!sel || !db.hospitals.length) return null;
+    const hId = sel.value || db.hospitals[0].id;
+    const hosp = db.hospitals.find((h) => h.id === hId) || db.hospitals[0];
+    if (!db.priceLists[hosp.id]) db.priceLists[hosp.id] = buildDefaultPriceListForHospital(hosp);
+    return { hosp, pl: db.priceLists[hosp.id] };
+  }
+
+  function renderPriceLists() {
+    const sel = document.getElementById('plHospitalSelect');
+    const body = document.getElementById('priceListBody');
+    if (!sel || !body) return;
+    const prevVal = sel.value;
+    sel.innerHTML = db.hospitals.map((h) => `<option value="${h.id}">${h.name} — ${h.location}</option>`).join('');
+    if (prevVal && db.hospitals.some((h) => h.id === prevVal)) sel.value = prevVal;
+
+    const ctx = getSelectedPriceListHospital();
+    if (!ctx) return;
+    const { hosp, pl } = ctx;
+    document.getElementById('plDateFrom').value = pl.dateFrom || '2026-12-28';
+    document.getElementById('plDateTo').value = pl.dateTo || '2027-03-31';
+    document.getElementById('plHospitalEmail').value = pl.email || '';
+
+    body.innerHTML = db.procedures.map((p) => {
+      if (!pl.items[p.id]) pl.items[p.id] = { vipMin: 45000, vipMax: 60000, firstMin: 35000, firstMax: 45000, econMin: 25000, econMax: 33000 };
+      const it = pl.items[p.id];
+      const pair = (minKey, maxKey) => `
+        <div class="pl-range-pair">
+          <input type="number" class="pl-num js-pl-edit" data-hosp="${hosp.id}" data-proc="${p.id}" data-key="${minKey}" value="${it[minKey]}" step="500" min="0" title="الحد الأدنى" />
+          <span>–</span>
+          <input type="number" class="pl-num js-pl-edit" data-hosp="${hosp.id}" data-proc="${p.id}" data-key="${maxKey}" value="${it[maxKey]}" step="500" min="0" title="الحد الأقصى" />
+        </div>`;
+      return `<tr>
+        <td><strong>${p.id} — ${p.name}</strong><div style="font-size:0.76rem; color:var(--ink-500);">${p.specialty} • إقامة: ${p.stay}</div></td>
+        <td>${pair('vipMin', 'vipMax')}</td>
+        <td>${pair('firstMin', 'firstMax')}</td>
+        <td>${pair('econMin', 'econMax')}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('plHospitalSelect')?.addEventListener('change', renderPriceLists);
+  ['plDateFrom', 'plDateTo', 'plHospitalEmail'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('change', () => {
+      const ctx = getSelectedPriceListHospital();
+      if (!ctx) return;
+      ctx.pl.dateFrom = document.getElementById('plDateFrom').value;
+      ctx.pl.dateTo = document.getElementById('plDateTo').value;
+      ctx.pl.email = document.getElementById('plHospitalEmail').value.trim();
+      saveDB(false);
+    });
+  });
+
+  document.getElementById('priceListBody')?.addEventListener('change', (e) => {
+    if (!e.target.classList.contains('js-pl-edit')) return;
+    const { hosp, proc, key } = e.target.dataset;
+    if (db.priceLists[hosp]?.items?.[proc]) {
+      db.priceLists[hosp].items[proc][key] = Number(e.target.value || 0);
+      saveDB(false);
+    }
+  });
+
+  document.getElementById('plExportCsvBtn')?.addEventListener('click', () => {
+    const ctx = getSelectedPriceListHospital();
+    if (!ctx) return;
+    const { hosp, pl } = ctx;
+    const headers = ['المستشفى', 'سارية من', 'حتى تاريخ', 'كود العملية', 'اسم العملية', 'جناح/فندقي (من)', 'جناح/فندقي (إلى)', 'درجة أولى (من)', 'درجة أولى (إلى)', 'اقتصادية (من)', 'اقتصادية (إلى)'];
+    const rows = db.procedures.map((p) => {
+      const it = pl.items[p.id] || {};
+      return [hosp.name, pl.dateFrom, pl.dateTo, p.id, p.name, it.vipMin, it.vipMax, it.firstMin, it.firstMax, it.econMin, it.econMax]
+        .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+    });
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `price-list-${hosp.id}-${pl.dateFrom || 'current'}.csv`;
+    a.click();
+  });
+
+  document.getElementById('plExportPdfBtn')?.addEventListener('click', () => {
+    const ctx = getSelectedPriceListHospital();
+    if (!ctx) return;
+    const { hosp, pl } = ctx;
+    const rowsHtml = db.procedures.map((p) => {
+      const it = pl.items[p.id] || {};
+      return `<tr>
+        <td><strong>${p.id} — ${p.name}</strong><br><small style="color:#64748b;">${p.specialty} (${p.stay})</small></td>
+        <td>${fmt(it.vipMin)} – ${fmt(it.vipMax)} ج.م</td>
+        <td>${fmt(it.firstMin)} – ${fmt(it.firstMax)} ج.م</td>
+        <td>${fmt(it.econMin)} – ${fmt(it.econMax)} ج.م</td>
+      </tr>`;
+    }).join('');
+    const w = window.open('', '_blank', 'width=960,height=780');
+    if (!w) { alert('يرجى السماح بالنوافذ المنبثقة لطباعة / حفظ ملف PDF.'); return; }
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>قائمة أسعار العمليات — ${hosp.name}</title>
+      <style>body{font-family:Tahoma,Cairo,sans-serif;padding:28px;color:#0b203b;}h1{margin:0 0 6px;font-size:20px;}p{margin:4px 0;color:#334155;font-size:13px;}
+      .meta{background:#f1f5f9;border-right:4px solid #0f766e;padding:12px 16px;border-radius:8px;margin:14px 0 18px;}
+      table{width:100%;border-collapse:collapse;font-size:13px;}th,td{border:1px solid #cbd5e1;padding:9px 10px;text-align:right;}
+      th{background:#0b203b;color:#fff;}tr:nth-child(even){background:#f8fafc;}@media print{.no-print{display:none;}}</style></head><body>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b203b;padding-bottom:12px;">
+        <div><h1>عيادة د. أحمد حجازي — استشاري ومدرس جراحة الأورام</h1><p>المعهد القومي للأورام — جامعة القاهرة</p></div>
+        <button class="no-print" onclick="window.print()" style="padding:8px 16px;background:#0f766e;color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:bold;">🖨️ طباعة / حفظ PDF</button>
+      </div>
+      <div class="meta">
+        <strong>قائمة الأسعار التقديرية للعمليات — ${hosp.name}</strong><br>
+        <span>العنوان: ${hosp.location} | الفئة: ${hosp.tier} | المنسق: ${hosp.coordinator || '—'}</span><br>
+        <strong>فترة سريان القائمة: من ${pl.dateFrom || '—'} إلى ${pl.dateTo || '—'}</strong>
+      </div>
+      <table><thead><tr><th>العملية الجراحية</th><th>جناح / فندقي (تقديري)</th><th>درجة أولى ممتازة (تقديري)</th><th>درجة اقتصادية / متوسطة (تقديري)</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <p style="margin-top:16px;font-size:12px;color:#64748b;">* الأسعار تقديرية وقد تتغير حسب مدة الإقامة والرعاية المركزة أو المستلزمات الإضافية لكل حالة.</p>
+      <script>setTimeout(()=>window.print(), 350);</script></body></html>`);
+    w.document.close();
+  });
+
+  function buildPriceListText(hosp, pl) {
+    const lines = db.procedures.map((p) => {
+      const it = pl.items[p.id] || {};
+      return `• ${p.id} ${p.name}:\n  - فندقي: ${fmt(it.vipMin)}–${fmt(it.vipMax)} ج.م | أولى: ${fmt(it.firstMin)}–${fmt(it.firstMax)} ج.م | اقتصادية: ${fmt(it.econMin)}–${fmt(it.econMax)} ج.م`;
+    }).join('\n');
+    return `قائمة الأسعار التقديرية للعمليات — عيادة د. أحمد حجازي (جراحة الأورام)\nالمستشفى: ${hosp.name}\nفترة السريان: من ${pl.dateFrom || '—'} إلى ${pl.dateTo || '—'}\n\n${lines}\n\n* القيم تقديرية لحين التأكيد النهائي لكل حالة.`;
+  }
+
+  document.getElementById('plSendWaBtn')?.addEventListener('click', () => {
+    const ctx = getSelectedPriceListHospital();
+    if (!ctx) return;
+    const msg = encodeURIComponent(buildPriceListText(ctx.hosp, ctx.pl));
+    const phone = cleanPhone(ctx.hosp.phone || '');
+    window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+  });
+
+  document.getElementById('plSendEmailBtn')?.addEventListener('click', () => {
+    const ctx = getSelectedPriceListHospital();
+    if (!ctx) return;
+    const email = (document.getElementById('plHospitalEmail').value || ctx.pl.email || '').trim();
+    const subject = encodeURIComponent(`قائمة الأسعار التقديرية للعمليات — ${ctx.hosp.name} (${ctx.pl.dateFrom} إلى ${ctx.pl.dateTo})`);
+    const body = encodeURIComponent(buildPriceListText(ctx.hosp, ctx.pl) + '\n\n(مرفق نسخة Excel / PDF من القائمة)');
+    window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
+  });
+
+  // =========================================================================
+  // Finance: Daily / Biweekly / Monthly Income, Doctor Handover & Expenses
+  // =========================================================================
+  function isWithinPeriod(dateStr, period) {
+    if (period === 'all' || !dateStr) return true;
+    const d = new Date(dateStr + 'T00:00:00');
+    if (isNaN(d.getTime())) return true;
+    // Anchor to latest record date or today so sample data always displays meaningfully
+    const refDates = [...db.revenues, ...db.expenses].map((x) => x.date).filter(Boolean).sort();
+    const anchorStr = refDates.length ? refDates[refDates.length - 1] : new Date().toISOString().slice(0, 10);
+    const anchor = new Date(anchorStr + 'T23:59:59');
+    const diffDays = (anchor - d) / (1000 * 60 * 60 * 24);
+    if (period === 'daily') return diffDays >= -1 && diffDays <= 1.5;
+    if (period === 'biweekly') return diffDays >= -1 && diffDays <= 14;
+    if (period === 'monthly') return diffDays >= -1 && diffDays <= 31;
+    return true;
+  }
+
+  function renderFinance() {
+    const kpiGrid = document.getElementById('finKpiGrid');
+    const revBody = document.getElementById('revenuesBody');
+    const expBody = document.getElementById('expensesBody');
+    if (!kpiGrid || !revBody || !expBody) return;
+
+    const period = document.getElementById('finPeriodFilter')?.value || 'monthly';
+    const branch = document.getElementById('finBranchFilter')?.value || 'all';
+
+    const revs = (db.revenues || []).filter((r) => isWithinPeriod(r.date, period) && (branch === 'all' || r.branch === branch));
+    const exps = (db.expenses || []).filter((e) => isWithinPeriod(e.date, period) && (branch === 'all' || e.branch === branch || e.branch === 'مشترك / إدارة عامة'));
+
+    const totalRev = revs.reduce((s, r) => s + Number(r.amount || 0), 0);
+    const totalExp = exps.reduce((s, e) => s + Number(e.amount || 0), 0);
+    const netIncome = totalRev - totalExp;
+    const handedOver = revs.filter((r) => r.handoverStatus === 'تم التسليم').reduce((s, r) => s + Number(r.amount || 0), 0);
+    const pendingHandover = revs.filter((r) => r.handoverStatus !== 'تم التسليم').reduce((s, r) => s + Number(r.amount || 0), 0);
+
+    kpiGrid.innerHTML = [
+      { label: 'إجمالي الدخل (الفترة المختارة)', val: `${fmt(totalRev)} ج.م`, cls: 'teal' },
+      { label: 'إجمالي مصروفات العيادة', val: `${fmt(totalExp)} ج.م`, cls: 'danger' },
+      { label: 'صافي الدخل بعد المصروفات', val: `${fmt(netIncome)} ج.م`, cls: netIncome >= 0 ? 'gold' : 'danger' },
+      { label: 'تم تسليمه للدكتور', val: `${fmt(handedOver)} ج.م`, cls: 'teal' },
+      { label: 'قيد التسليم للدكتور', val: `${fmt(pendingHandover)} ج.م`, cls: pendingHandover > 0 ? 'danger' : '' }
+    ].map((k) => `<div class="kpi-card"><div class="kpi-label">${k.label}</div><div class="kpi-val ${k.cls}" style="font-size:1.25rem;">${k.val}</div></div>`).join('');
+
+    revBody.innerHTML = revs.length ? revs.map((r) => {
+      const idx = db.revenues.indexOf(r);
+      const isDone = r.handoverStatus === 'تم التسليم';
+      return `<tr>
+        <td>${r.date}</td>
+        <td><strong>${r.branch}</strong></td>
+        <td style="font-size:0.84rem;">${r.desc}</td>
+        <td><strong style="color:var(--ok-ink);">${fmt(r.amount)} ج.م</strong></td>
+        <td><span class="pill pill-info">${r.collectMethod}</span></td>
+        <td>
+          <button type="button" class="pill pill-click ${isDone ? 'pill-ok' : 'pill-warn'} js-toggle-handover" data-idx="${idx}">${r.handoverStatus}</button>
+          <div style="font-size:0.75rem; color:var(--ink-500); margin-top:3px;">${r.handoverMethod}</div>
+        </td>
+        <td>
+          ${r.docSrc ? `<button type="button" class="btn btn-outline btn-sm emr-media-card" style="display:inline-flex; padding:5px 10px;" data-src="${r.docSrc}" data-title="${r.docTitle || 'مستند تسليم عائد'}" data-note="${r.branch} — ${fmt(r.amount)} ج.م (${r.handoverMethod})">📄 عرض المستند</button>` : '<span style="font-size:0.78rem; color:var(--ink-500);">بدون مستند</span>'}
+        </td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="7" style="text-align:center; color:var(--ink-500); padding:22px;">لا توجد إيرادات مسجلة في هذه الفترة</td></tr>';
+
+    expBody.innerHTML = exps.length ? exps.map((e) => `<tr>
+      <td>${e.date}</td>
+      <td><strong>${e.branch}</strong></td>
+      <td><span class="pill pill-muted">${e.category}</span></td>
+      <td style="font-size:0.84rem;">${e.desc}</td>
+      <td>${e.method}</td>
+      <td><strong style="color:var(--danger-ink);">${fmt(e.amount)} ج.م</strong></td>
+      <td>
+        ${e.docSrc ? `<button type="button" class="btn btn-outline btn-sm emr-media-card" style="display:inline-flex; padding:5px 10px;" data-src="${e.docSrc}" data-title="${e.docTitle || 'فاتورة مصروف'}" data-note="${e.category} — ${fmt(e.amount)} ج.م (${e.branch})">🧾 عرض الفاتورة</button>` : '<span style="font-size:0.78rem; color:var(--ink-500);">بدون فاتورة</span>'}
+      </td>
+    </tr>`).join('') : '<tr><td colspan="7" style="text-align:center; color:var(--ink-500); padding:22px;">لا توجد مصروفات مسجلة في هذه الفترة</td></tr>';
+  }
+
+  document.getElementById('finPeriodFilter')?.addEventListener('change', renderFinance);
+  document.getElementById('finBranchFilter')?.addEventListener('change', renderFinance);
+  document.getElementById('revenuesBody')?.addEventListener('click', (e) => {
+    if (e.target.classList.contains('js-toggle-handover')) {
+      const idx = Number(e.target.dataset.idx);
+      const r = db.revenues[idx];
+      r.handoverStatus = r.handoverStatus === 'تم التسليم' ? 'قيد التسليم' : 'تم التسليم';
+      saveDB(false);
+    }
+  });
+
+  document.getElementById('addRevBtn')?.addEventListener('click', () => {
+    document.getElementById('rDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('revModal').classList.add('open');
+  });
+  document.getElementById('revForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const saveRev = (docSrc, docTitle) => {
+      db.revenues.unshift({
+        id: `REV-${String(db.revenues.length + 1).padStart(3, '0')}`,
+        date: document.getElementById('rDate').value,
+        branch: document.getElementById('rBranch').value,
+        amount: Number(document.getElementById('rAmount').value || 0),
+        collectMethod: document.getElementById('rCollectMethod').value,
+        handoverStatus: document.getElementById('rHandoverStatus').value,
+        handoverMethod: document.getElementById('rHandoverMethod').value,
+        desc: document.getElementById('rDesc').value.trim(),
+        docSrc, docTitle
+      });
+      document.getElementById('revForm').reset();
+      document.getElementById('revModal').classList.remove('open');
+      saveDB(false);
+    };
+    const file = document.getElementById('rDocFile').files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => saveRev(reader.result, file.name);
+      reader.readAsDataURL(file);
+    } else {
+      saveRev('', '');
+    }
+  });
+
+  document.getElementById('addExpBtn')?.addEventListener('click', () => {
+    document.getElementById('eDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('expModal').classList.add('open');
+  });
+  document.getElementById('expForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const saveExp = (docSrc, docTitle) => {
+      db.expenses.unshift({
+        id: `EXP-${String(db.expenses.length + 1).padStart(3, '0')}`,
+        date: document.getElementById('eDate').value,
+        branch: document.getElementById('eBranch').value,
+        category: document.getElementById('eCategory').value,
+        amount: Number(document.getElementById('eAmount').value || 0),
+        method: document.getElementById('eMethod').value,
+        desc: document.getElementById('eDesc').value.trim(),
+        docSrc, docTitle
+      });
+      document.getElementById('expForm').reset();
+      document.getElementById('expModal').classList.remove('open');
+      saveDB(false);
+    };
+    const file = document.getElementById('eDocFile').files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => saveExp(reader.result, file.name);
+      reader.readAsDataURL(file);
+    } else {
+      saveExp('', '');
+    }
+  });
+
+  document.getElementById('finExportCsvBtn')?.addEventListener('click', () => {
+    const period = document.getElementById('finPeriodFilter')?.value || 'monthly';
+    const branch = document.getElementById('finBranchFilter')?.value || 'all';
+    const revs = (db.revenues || []).filter((r) => isWithinPeriod(r.date, period) && (branch === 'all' || r.branch === branch));
+    const exps = (db.expenses || []).filter((e) => isWithinPeriod(e.date, period) && (branch === 'all' || e.branch === branch || e.branch === 'مشترك / إدارة عامة'));
+    const headers = ['النوع', 'التاريخ', 'الفرع', 'البند / وسيلة التحصيل', 'التفاصيل', 'طريقة التسليم / الدفع', 'حالة التسليم', 'القيمة (ج.م)'];
+    const rows = [
+      ...revs.map((r) => ['إيراد', r.date, r.branch, r.collectMethod, r.desc, r.handoverMethod, r.handoverStatus, r.amount]),
+      ...exps.map((e) => ['مصروف', e.date, e.branch, e.category, e.desc, e.method, 'مصروف مسدد', -Number(e.amount || 0)])
+    ].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `clinic-finance-${period}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  });
 
   // Add User Modal
   document.getElementById('addUserBtn')?.addEventListener('click', () => document.getElementById('userModal').classList.add('open'));
@@ -1180,11 +1595,32 @@
     saveDB();
   });
 
-  // Operation Add / Edit Modal
+  // Operation Add / Edit Modal + Doctor Discount Live Calculation
   function populateOpSelects() {
     document.getElementById('opProcedure').innerHTML = db.procedures.map((p) => `<option value="${p.name}" data-spec="${p.specialty}">${p.name} (${p.specialty})</option>`).join('');
     document.getElementById('opHospital').innerHTML = db.hospitals.map((h) => `<option value="${h.name}">${h.name} — ${h.location}</option>`).join('');
   }
+
+  function updateOpNetPreview() {
+    const box = document.getElementById('opNetPreviewBox');
+    if (!box || !hasPerm('applyDiscount')) return;
+    const info = calcNetFee({
+      surgeonFee: Number(document.getElementById('opSurgeonFee').value || 0),
+      discountType: document.getElementById('opDiscountType').value,
+      discountValue: Number(document.getElementById('opDiscountVal').value || 0)
+    });
+    const paid = Number(document.getElementById('opPaid').value || 0);
+    if (info.discountAmount > 0) {
+      box.style.display = 'block';
+      box.innerHTML = `<strong>ملخص الأتعاب بعد خصم الدكتور:</strong> قبل الخصم: ${fmt(info.gross)} ج.م | <strong>${info.label}</strong> | <strong>الصافي المستحق: ${fmt(info.net)} ج.م</strong> | المتبقي: ${fmt(Math.max(0, info.net - paid))} ج.م`;
+    } else {
+      box.style.display = 'none';
+    }
+  }
+  ['opSurgeonFee', 'opDiscountType', 'opDiscountVal', 'opPaid'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', updateOpNetPreview);
+    document.getElementById(id)?.addEventListener('change', updateOpNetPreview);
+  });
 
   function openOpModal(editIdx = -1, prefill = null) {
     populateOpSelects();
@@ -1204,6 +1640,8 @@
       document.getElementById('opStatus').value = o.status || 'قيد التجهيز';
       document.getElementById('opSurgeonFee').value = o.surgeonFee || 0;
       document.getElementById('opHospitalEst').value = o.hospitalEst || 0;
+      document.getElementById('opDiscountType').value = o.discountType || 'none';
+      document.getElementById('opDiscountVal').value = o.discountValue || 0;
       document.getElementById('opPaid').value = o.paid || 0;
       document.getElementById('opNotes').value = o.notes || '';
       const chk = db.checklists.find((c) => c.caseId === o.caseId);
@@ -1212,6 +1650,8 @@
       document.getElementById('opForm').reset();
       document.getElementById('opModalTitle').textContent = 'تسجيل حالة / عملية جديدة';
       document.getElementById('opCaseId').value = `CASE-${String(db.operations.length + 1).padStart(3, '0')}`;
+      document.getElementById('opDiscountType').value = 'none';
+      document.getElementById('opDiscountVal').value = 0;
       if (prefill) {
         document.getElementById('opPatient').value = prefill.patient || '';
         document.getElementById('opPhone').value = prefill.phone || '';
@@ -1219,6 +1659,8 @@
         document.getElementById('opNotes').value = prefill.notes || '';
       }
     }
+    applyPermissions();
+    updateOpNetPreview();
     document.getElementById('opModal').classList.add('open');
   }
 
@@ -1229,6 +1671,8 @@
     e.preventDefault();
     const editIdx = Number(document.getElementById('opEditIndex').value);
     const procSel = document.getElementById('opProcedure');
+    const canDiscount = hasPerm('applyDiscount');
+    const existing = editIdx >= 0 ? db.operations[editIdx] : null;
     const rec = {
       caseId: document.getElementById('opCaseId').value.trim(),
       patient: document.getElementById('opPatient').value.trim(),
@@ -1243,6 +1687,8 @@
       status: document.getElementById('opStatus').value,
       surgeonFee: Number(document.getElementById('opSurgeonFee').value || 0),
       hospitalEst: Number(document.getElementById('opHospitalEst').value || 0),
+      discountType: canDiscount ? document.getElementById('opDiscountType').value : (existing?.discountType || 'none'),
+      discountValue: canDiscount ? Number(document.getElementById('opDiscountVal').value || 0) : (existing?.discountValue || 0),
       paid: Number(document.getElementById('opPaid').value || 0),
       notes: document.getElementById('opNotes').value.trim()
     };

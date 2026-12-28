@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B203B'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23EAD7B0' font-family='sans-serif' font-size='28' font-weight='bold'>د.أ</text></svg>" />
-  <link rel="stylesheet" href="dashboard.css?v=5" />
+  <link rel="stylesheet" href="dashboard.css?v=6" />
 </head>
 <body>
 
@@ -90,6 +90,8 @@
         <li><button type="button" data-tab="checklist" data-perm="manageChecklist"><span>✅ تجهيزات ما قبل العملية</span><span class="nav-badge" id="badgeCheck">0</span></button></li>
         <li><button type="button" data-tab="procedures" data-perm="manageCatalogs"><span>📋 دليل العمليات (9)</span></button></li>
         <li><button type="button" data-tab="hospitals" data-perm="manageCatalogs"><span>🏨 دليل المستشفيات</span></button></li>
+        <li><button type="button" data-tab="pricelists" data-perm="manageCatalogs"><span>💰 قوائم أسعار العمليات</span></button></li>
+        <li><button type="button" data-tab="finance" data-perm="viewFinancials"><span>💵 المالية والإيرادات والمصروفات</span></button></li>
         <li><button type="button" data-tab="users" data-perm="manageUsers"><span>👥 المستخدمون والصلاحيات</span><span class="nav-badge" id="badgeUsers">0</span></button></li>
       </ul>
 
@@ -155,6 +157,7 @@
             <div class="panel-head">
               <h3>حجوزات الكشف والاستشارات الأونلاين</h3>
               <div class="toolbar">
+                <input type="search" id="apptSearch" class="input-sm" placeholder="بحث بالكود أو الاسم أو رقم التليفون..." />
                 <select id="apptStatusFilter" class="input-sm">
                   <option value="all">كل الحالات</option>
                   <option value="جديد">جديد</option>
@@ -190,7 +193,7 @@
             <div class="panel-head">
               <h3>جدول العمليات والملف الطبي والمالية (`Operations`)</h3>
               <div class="toolbar">
-                <input type="search" id="opsSearch" class="input-sm" placeholder="بحث باسم المريض أو التشخيص..." />
+                <input type="search" id="opsSearch" class="input-sm" placeholder="بحث بالكود أو الاسم أو رقم التليفون..." />
                 <select id="opsStatusFilter" class="input-sm">
                   <option value="all">كل الحالات</option>
                   <option value="قيد التجهيز">قيد التجهيز</option>
@@ -300,7 +303,141 @@
             </div>
           </div>
         </section>
-        <!-- TAB 7: USERS & PERMISSIONS MATRIX -->
+        <!-- TAB 7: HOSPITAL PROCEDURE PRICE LISTS -->
+        <section class="tab-view" id="tab-pricelists">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>💰 قوائم الأسعار التقديرية للعمليات حسب المستشفى والدرجة</h3>
+                <p style="font-size:0.84rem; color:var(--ink-500); margin-top:2px;">حدد المستشفى وفترة سريان القائمة (من تاريخ – إلى تاريخ)، عدّل القيم التقديرية مباشرة ثم صدّرها Excel أو PDF أو أرسلها للمستشفى عبر الإيميل أو الواتساب.</p>
+              </div>
+            </div>
+
+            <div class="pl-controls-grid">
+              <div class="field">
+                <label for="plHospitalSelect">المستشفى *</label>
+                <select id="plHospitalSelect"></select>
+              </div>
+              <div class="field">
+                <label for="plDateFrom">سارية من تاريخ *</label>
+                <input type="date" id="plDateFrom" />
+              </div>
+              <div class="field">
+                <label for="plDateTo">حتى تاريخ *</label>
+                <input type="date" id="plDateTo" />
+              </div>
+              <div class="field">
+                <label for="plHospitalEmail">إيميل إدارة المستشفى (للإرسال)</label>
+                <input type="email" id="plHospitalEmail" placeholder="contracts@hospital.eg" style="direction:ltr; text-align:left;" />
+              </div>
+            </div>
+
+            <div class="toolbar" style="margin-bottom:16px;">
+              <button type="button" class="btn btn-navy btn-sm" id="plExportCsvBtn">⬇ تصدير Excel (CSV)</button>
+              <button type="button" class="btn btn-teal btn-sm" id="plExportPdfBtn">📄 تصدير / طباعة PDF</button>
+              <button type="button" class="btn btn-wa btn-sm" id="plSendWaBtn">💬 إرسال للمستشفى واتساب</button>
+              <button type="button" class="btn btn-outline btn-sm" id="plSendEmailBtn">✉️ إرسال للمستشفى إيميل</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الكود والعملية</th>
+                    <th>جناح / فندقي (من – إلى ج.م)</th>
+                    <th>درجة أولى ممتازة (من – إلى ج.م)</th>
+                    <th>درجة اقتصادية / متوسطة (من – إلى ج.م)</th>
+                  </tr>
+                </thead>
+                <tbody id="priceListBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 8: FINANCE (DAILY/BIWEEKLY/MONTHLY INCOME, HANDOVER & EXPENSES) -->
+        <section class="tab-view" id="tab-finance">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>💵 الملخص المالي للعيادة (يومي / كل أسبوعين / شهري)</h3>
+                <p style="font-size:0.84rem; color:var(--ink-500); margin-top:2px;">متابعة دخل كل عيادة ووسائل التحصيل وطرق ومستندات تسليم العوائد للدكتور، وقائمة مصروفات العيادة بالتفصيل.</p>
+              </div>
+              <div class="toolbar">
+                <select id="finPeriodFilter" class="input-sm">
+                  <option value="daily">ملخص يومي (آخر 24 ساعة)</option>
+                  <option value="biweekly">ملخص كل أسبوعين (14 يوم)</option>
+                  <option value="monthly" selected>ملخص شهري (30 يوم)</option>
+                  <option value="all">كل الفترات</option>
+                </select>
+                <select id="finBranchFilter" class="input-sm">
+                  <option value="all">كل العيادات والفروع</option>
+                  <option value="عيادة مدينة نصر">عيادة مدينة نصر</option>
+                  <option value="عيادة الدقي">عيادة الدقي</option>
+                  <option value="استشارة أونلاين">استشارة أونلاين</option>
+                  <option value="عمليات المستشفيات">عمليات المستشفيات</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" id="finExportCsvBtn">⬇ تصدير التقرير المالي Excel</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="finKpiGrid" style="grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); margin-bottom:6px;"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>📥 تفاصيل الدخل والتحصيل وتسليم العوائد للدكتور</h3>
+                <p style="font-size:0.82rem; color:var(--ink-500); margin-top:2px;">توثيق وسيلة التحصيل وطريقة التسليم للدكتور وإرفاق صورة إيصال التحويل أو سند التسليم.</p>
+              </div>
+              <button type="button" class="btn btn-teal btn-sm" id="addRevBtn">+ تسجيل دخل / تسليم عائد</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>العيادة / المصدر</th>
+                    <th>التفاصيل</th>
+                    <th>المبلغ (ج.م)</th>
+                    <th>وسيلة التحصيل</th>
+                    <th>تسليم العائد للدكتور</th>
+                    <th>مستند التسليم</th>
+                  </tr>
+                </thead>
+                <tbody id="revenuesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>📤 قائمة مصروفات العيادة (إيجار، رواتب، خدمات، مستلزمات)</h3>
+                <p style="font-size:0.82rem; color:var(--ink-500); margin-top:2px;">تسجيل كامل لمصروفات كل فرع مع إرفاق الفواتير والمستندات.</p>
+              </div>
+              <button type="button" class="btn btn-navy btn-sm" id="addExpBtn">+ تسجيل مصروف جديد</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>الفرع</th>
+                    <th>بند المصروف</th>
+                    <th>التفاصيل</th>
+                    <th>وسيلة الدفع</th>
+                    <th>القيمة (ج.م)</th>
+                    <th>المستند / الفاتورة</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 9: USERS & PERMISSIONS MATRIX -->
         <section class="tab-view" id="tab-users">
           <div class="panel">
             <div class="panel-head">
@@ -322,7 +459,8 @@
                     <th class="perm-cell">العمليات والملف</th>
                     <th class="perm-cell">التجهيزات</th>
                     <th class="perm-cell">المالية والتصدير</th>
-                    <th class="perm-cell">الأدلة</th>
+                    <th class="perm-cell">خصم الأتعاب</th>
+                    <th class="perm-cell">الأدلة والأسعار</th>
                     <th class="perm-cell">إدارة الصلاحيات</th>
                     <th>إجراء</th>
                   </tr>
@@ -345,8 +483,10 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td><strong>الطبيب الاستشاري (مدير النظام)</strong></td><td>صلاحية كاملة على جميع أقسام العيادة، المالية، العمليات، وإدارة المستخدمين والصلاحيات.</td></tr>
-                  <tr><td><strong>مدير العيادة / مساعد طبيب</strong></td><td>إدارة الحجوزات، العمليات، تجهيزات ما قبل العملية، ودليل العمليات والمستشفيات (بدون تعديل الصلاحيات أو المالية الكلية).</td></tr>
+                  <tr><td><strong>الطبيب الاستشاري (مدير النظام)</strong></td><td>صلاحية كاملة على جميع أقسام العيادة، تطبيق خصم للمريض (نسبة أو قيمة)، المالية، العمليات، وقوائم الأسعار وإدارة الصلاحيات.</td></tr>
+                  <tr><td><strong>أدمن — إدارة النظام (Admin)</strong></td><td>صلاحية إدارية كاملة على كافة التبويبات وقوائم الأسعار وإدارة المستخدمين.</td></tr>
+                  <tr><td><strong>سوبرفايزر — إشراف ومتابعة (Supervisor)</strong></td><td>إشراف كامل على الحجوزات والعمليات والتجهيزات والأدلة وقوائم الأسعار (بدون المالية أو الخصم إلا بإذن الدكتور).</td></tr>
+                  <tr><td><strong>مدير العيادة / مساعد طبيب</strong></td><td>إدارة الحجوزات، العمليات، تجهيزات ما قبل العملية، ودليل العمليات والمستشفيات.</td></tr>
                   <tr><td><strong>سكرتارية / منسق حجوزات</strong></td><td>إدارة حجوزات الموقع، متابعة تجهيزات ما قبل العملية (`Checklist`)، والتواصل مع المستشفيات (بدون إظهار أتعاب الجراح).</td></tr>
                   <tr><td><strong>محاسب / مسؤول مالي</strong></td><td>عرض لوحة التحكم، متابعة المحصّل والمتبقي، وتصدير التقارير المالية (بدون تعديل التشخيص أو التجهيزات الطبية).</td></tr>
                 </tbody>
@@ -432,6 +572,19 @@
           </div>
           <div class="field"><label>أتعاب الجراح (ج.م)</label><input type="number" id="opSurgeonFee" min="0" value="0" /></div>
           <div class="field"><label>تقدير المستشفى (ج.م)</label><input type="number" id="opHospitalEst" min="0" value="0" /></div>
+          <div class="field discount-only">
+            <label>خصم الدكتور (صلاحية خاصة)</label>
+            <select id="opDiscountType">
+              <option value="none">بدون خصم</option>
+              <option value="percent">نسبة مئوية من الأتعاب (%)</option>
+              <option value="amount">قيمة ثابتة (ج.م)</option>
+            </select>
+          </div>
+          <div class="field discount-only">
+            <label>قيمة / نسبة الخصم</label>
+            <input type="number" id="opDiscountVal" min="0" value="0" placeholder="مثال: 10 أو 3000" />
+          </div>
+          <div class="field full discount-only" id="opNetPreviewBox" style="display:none; background:#F0FDF9; border:1px solid rgba(15,118,110,0.25); border-radius:10px; padding:10px 14px; font-size:0.88rem; color:#0B5E58;"></div>
           <div class="field"><label>المبلغ المحصّل (ج.م)</label><input type="number" id="opPaid" min="0" value="0" /></div>
           <div class="field"><label>موعد المتابعة بعد العملية</label><input type="date" id="opFollowUp" /></div>
           <div class="field full"><label>ملاحظات طبية / تاريخ مرضي / طلبات خاصة</label><textarea id="opNotes" rows="2"></textarea></div>
@@ -561,6 +714,113 @@
     </div>
   </div>
 
-  <script src="dashboard.js?v=5"></script>
+  <!-- Add Revenue & Doctor Handover Modal -->
+  <div class="modal-bg" id="revModal">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <h3>📥 تسجيل دخل وتوثيق تسليم العائد للدكتور</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close="revModal">✕</button>
+      </div>
+      <form id="revForm">
+        <div class="form-grid">
+          <div class="field"><label>التاريخ *</label><input type="date" id="rDate" required /></div>
+          <div class="field">
+            <label>العيادة / الفرع *</label>
+            <select id="rBranch">
+              <option value="عيادة مدينة نصر">عيادة مدينة نصر</option>
+              <option value="عيادة الدقي">عيادة الدقي</option>
+              <option value="استشارة أونلاين">استشارة أونلاين</option>
+              <option value="عمليات المستشفيات">عمليات المستشفيات</option>
+            </select>
+          </div>
+          <div class="field"><label>المبلغ (ج.م) *</label><input type="number" id="rAmount" min="0" required /></div>
+          <div class="field">
+            <label>وسيلة التحصيل من المريض *</label>
+            <select id="rCollectMethod">
+              <option value="كاش">كاش (نقدي)</option>
+              <option value="إنستاباي (InstaPay)">إنستاباي (InstaPay)</option>
+              <option value="فيزا / ماكينة POS">فيزا / ماكينة POS</option>
+              <option value="تحويل بنكي">تحويل بنكي</option>
+              <option value="فودافون كاش">فودافون كاش</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>حالة التسليم للدكتور *</label>
+            <select id="rHandoverStatus">
+              <option value="تم التسليم">تم التسليم للدكتور</option>
+              <option value="قيد التسليم">قيد التسليم (بالخزينة)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>طريقة التسليم للدكتور *</label>
+            <select id="rHandoverMethod">
+              <option value="تحويل إنستاباي للدكتور">تحويل إنستاباي للدكتور</option>
+              <option value="تحويل بنكي لحساب الدكتور">تحويل بنكي لحساب الدكتور</option>
+              <option value="نقدي باليد مع سند استلام">نقدي باليد مع سند استلام</option>
+              <option value="إيداع ATM">إيداع ATM</option>
+            </select>
+          </div>
+          <div class="field full"><label>التفاصيل (عدد الكشوفات / اسم الحالة / مرجع التحويل) *</label><input id="rDesc" placeholder="مثال: حصيلة 8 كشوفات يوم الأحد + تحويل مرجع #4421" required /></div>
+          <div class="field full"><label>إرفاق مستند / إيصال التسليم (صورة اختيارية)</label><input type="file" id="rDocFile" accept="image/*" /></div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close="revModal">إلغاء</button>
+          <button type="submit" class="btn btn-teal">حفظ البند</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Clinic Expense Modal -->
+  <div class="modal-bg" id="expModal">
+    <div class="modal-box" style="max-width:580px;">
+      <div class="modal-head">
+        <h3>📤 تسجيل مصروف جديد للعيادة</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close="expModal">✕</button>
+      </div>
+      <form id="expForm">
+        <div class="form-grid">
+          <div class="field"><label>التاريخ *</label><input type="date" id="eDate" required /></div>
+          <div class="field">
+            <label>الفرع *</label>
+            <select id="eBranch">
+              <option value="عيادة مدينة نصر">عيادة مدينة نصر</option>
+              <option value="عيادة الدقي">عيادة الدقي</option>
+              <option value="مشترك / إدارة عامة">مشترك / إدارة عامة</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>بند المصروف *</label>
+            <select id="eCategory">
+              <option value="إيجار العيادة">إيجار العيادة</option>
+              <option value="رواتب ومكافآت">رواتب ومكافآت</option>
+              <option value="كهرباء ومياه وإنترنت">كهرباء ومياه وإنترنت</option>
+              <option value="مستلزمات طبية وتعقيم">مستلزمات طبية وتعقيم</option>
+              <option value="تسويق وإعلانات">تسويق وإعلانات</option>
+              <option value="صيانة ونظافة وضيافة">صيانة ونظافة وضيافة</option>
+              <option value="مصروفات أخرى">مصروفات أخرى</option>
+            </select>
+          </div>
+          <div class="field"><label>القيمة (ج.م) *</label><input type="number" id="eAmount" min="0" required /></div>
+          <div class="field">
+            <label>وسيلة الدفع</label>
+            <select id="eMethod">
+              <option value="كاش من الخزينة">كاش من الخزينة</option>
+              <option value="تحويل بنكي / إنستاباي">تحويل بنكي / إنستاباي</option>
+              <option value="فيزا / كارت">فيزا / كارت</option>
+            </select>
+          </div>
+          <div class="field"><label>إرفاق الفاتورة / الإيصال (صورة)</label><input type="file" id="eDocFile" accept="image/*" /></div>
+          <div class="field full"><label>تفاصيل المصروف *</label><input id="eDesc" placeholder="مثال: إيجار شهر ديسمبر — عيادة مدينة نصر" required /></div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close="expModal">إلغاء</button>
+          <button type="submit" class="btn btn-navy">حفظ المصروف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="dashboard.js?v=6"></script>
 </body>
 </html>
