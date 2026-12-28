@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B203B'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23EAD7B0' font-family='sans-serif' font-size='28' font-weight='bold'>د.أ</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -61,7 +61,9 @@
       <div class="topbar-group">
         <span class="topbar-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          عيادة مدينة نصر (ميدان الساعة) • عيادة الدقي (شارع التحرير)
+          <a href="#clinics" class="topbar-clinic-link js-quick-book" data-select-branch="عيادة مدينة نصر (ميدان الساعة)" style="color:inherit; text-decoration:underline; text-underline-offset:3px;">عيادة مدينة نصر (ميدان الساعة)</a>
+          <span aria-hidden="true">•</span>
+          <a href="#clinics" class="topbar-clinic-link js-quick-book" data-select-branch="عيادة الدقي (مركز كابيتال مصر للأورام)" style="color:inherit; text-decoration:underline; text-underline-offset:3px;">عيادة الدقي (شارع التحرير)</a>
         </span>
         <span class="topbar-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -1135,7 +1137,7 @@
                   <h3>ملفاتي المرفوعة وحالة المراجعة</h3>
                   <span class="field-hint" id="reportsCountHint">0 / 5 ملفات لهذا الحجز</span>
                 </div>
-                <span class="portal-soon-pill">الصفحة الخاصة المؤمّنة: المرحلة القادمة</span>
+                <a href="patient.html" class="btn btn-teal btn-sm">فتح صفحتي الخاصة المؤمّنة</a>
               </div>
               <div id="patientReportsList" class="patient-reports-list">
                 <div class="reports-empty-state">
@@ -1314,7 +1316,7 @@
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
       <span class="rail-label">واتساب</span>
     </a>
-    <a href="#patient-reports" class="rail-btn" aria-label="صفحتي وتقاريري قبل الكشف">
+    <a href="patient.html" class="rail-btn" aria-label="صفحتي الخاصة المؤمّنة">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       <span class="rail-label">صفحتي</span>
     </a>
@@ -1348,6 +1350,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>

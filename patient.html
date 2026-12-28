@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحتي الخاصة المؤمّنة | عيادة د. أحمد حجازي لجراحة الأورام</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B203B'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23EAD7B0' font-family='sans-serif' font-size='28' font-weight='bold'>د.أ</text></svg>" />
+  <link rel="stylesheet" href="patient.css?v=1" />
+</head>
+<body>
+  <!-- Portal Header -->
+  <header class="portal-header">
+    <div class="portal-container portal-header-inner">
+      <a href="index.html" class="portal-brand">
+        <span class="portal-brand-mark" aria-hidden="true">د.أ</span>
+        <span class="portal-brand-text">
+          <strong>صفحتي الخاصة المؤمّنة</strong>
+          <span>عيادة د. أحمد حجازي — جراحة الأورام</span>
+        </span>
+      </a>
+      <div class="portal-header-actions">
+        <a href="index.html" class="pbtn pbtn-outline pbtn-sm">العودة للموقع العام</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <div class="portal-container">
+      <!-- AUTH & ACCESS GATE SCREEN -->
+      <section id="portalAuthScreen" class="auth-shell">
+        <div class="auth-card">
+          <div class="auth-head">
+            <span class="portal-kicker">بوابة المريض المحمية</span>
+            <h1>الدخول إلى صفحتك الطبية الخاصة</h1>
+            <p>تُفعّل الصفحة الخاصة بموافقة إدارة العيادة لحماية خصوصية ملفك الطبي. لا تُرسل أي تفاصيل طبية حساسة في روابط أو رسائل مكشوفة.</p>
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" id="tabLoginBtn" role="tab" aria-selected="true">تسجيل الدخول</button>
+            <button type="button" class="auth-tab" id="tabRegisterBtn" role="tab" aria-selected="false">طلب تفعيل صفحة جديدة</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="patientLoginForm" class="portal-form" novalidate>
+            <div class="pfield">
+              <label for="loginIdentifier">رقم الموبايل أو كود المريض *</label>
+              <input type="text" id="loginIdentifier" placeholder="مثال: 01011110001 أو CASE-01" autocomplete="username" required />
+              <span class="pfield-err" id="err-loginIdentifier" role="alert"></span>
+            </div>
+            <div class="pfield">
+              <label for="loginPassword">كلمة المرور *</label>
+              <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" autocomplete="current-password" required />
+              <span class="pfield-err" id="err-loginPassword" role="alert"></span>
+            </div>
+            <button type="submit" class="pbtn pbtn-navy" style="width:100%;">دخول آمن إلى صفحتي</button>
+            <div id="authStatusBanner" class="auth-status-banner" role="alert" style="display:none;"></div>
+          </form>
+
+          <!-- OTP Extra Verification Step -->
+          <form id="patientOtpForm" class="portal-form" style="display:none;" novalidate>
+            <div class="otp-info-box" id="otpInfoBox"></div>
+            <div class="pfield">
+              <label for="otpCodeInput">كود التحقق المرسل على موبايل المريض (6 أرقام) *</label>
+              <input type="text" id="otpCodeInput" inputmode="numeric" maxlength="6" placeholder="أدخل الكود المكون من 6 أرقام" style="direction:ltr; text-align:center; letter-spacing:4px; font-weight:800; font-size:1.1rem;" />
+              <span class="pfield-err" id="err-otpCodeInput" role="alert"></span>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="pbtn pbtn-teal" style="flex:1;">تأكيد الكود والدخول</button>
+              <button type="button" id="cancelOtpBtn" class="pbtn pbtn-outline">رجوع</button>
+            </div>
+          </form>
+
+          <!-- New Portal Account Request Form -->
+          <form id="patientRegisterForm" class="portal-form" style="display:none;" novalidate>
+            <div class="pfield">
+              <label for="regName">اسم المريض بالكامل *</label>
+              <input type="text" id="regName" placeholder="مثال: أ. محمود حسن علي" required />
+              <span class="pfield-err" id="err-regName" role="alert"></span>
+            </div>
+            <div class="pfield">
+              <label for="regPhone">رقم موبايل المريض (واتساب) *</label>
+              <input type="tel" id="regPhone" inputmode="tel" placeholder="010XXXXXXXX" required />
+              <span class="pfield-err" id="err-regPhone" role="alert"></span>
+            </div>
+            <div class="pfield">
+              <label for="regBookingRef">رقم الحجز أو كود الملف (إن وُجد)</label>
+              <input type="text" id="regBookingRef" placeholder="مثال: HGY-4821 أو CASE-01" />
+            </div>
+            <div class="pfield">
+              <label for="regPassword">اختر كلمة مرور لحسابك (6 أحرف على الأقل) *</label>
+              <input type="password" id="regPassword" placeholder="كلمة مرور خاصة بك" required />
+              <span class="pfield-err" id="err-regPassword" role="alert"></span>
+            </div>
+            <div class="pfield">
+              <label class="pconsent-label">
+                <input type="checkbox" id="regPortalConsent" required />
+                <span>أوافق صراحةً على إنشاء صفحة خاصة مؤمّنة لعرض مواعيدي وتقاريري الطبية وخطة علاجي، وأعلم أن تفعيلها يتطلب موافقة إدارة عيادة د. أحمد حجازي.</span>
+              </label>
+              <span class="pfield-err" id="err-regPortalConsent" role="alert"></span>
+            </div>
+            <button type="submit" class="pbtn pbtn-navy" style="width:100%;">إرسال طلب تفعيل صفحتي الخاصة</button>
+            <div id="regFeedbackBanner" class="auth-status-banner" role="status" style="display:none;"></div>
+          </form>
+
+          <!-- Practical Demo Accounts Bar -->
+          <div class="demo-accounts-box">
+            <strong>حسابات نموذجية للتجربة الفورية (اختبار حالات التفعيل والإيقاف):</strong>
+            <div class="demo-accounts-grid">
+              <button type="button" class="demo-pill js-fill-demo" data-id="01011110001" data-pw="123456">مريض 1 (مفعّل + OTP)</button>
+              <button type="button" class="demo-pill js-fill-demo" data-id="01022220002" data-pw="123456">مريض 2 (قيد موافقة الإدارة)</button>
+              <button type="button" class="demo-pill js-fill-demo" data-id="01033330003" data-pw="123456">مريض 3 (موقوف مع السبب)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTHENTICATED PATIENT PORTAL APP -->
+      <section id="portalAppScreen" style="display:none;">
+        <!-- Security & Session Timeout Strip -->
+        <div class="session-bar">
+          <div>
+            <div class="session-patient-title" id="portalPatientName">—</div>
+            <div class="session-patient-meta" id="portalPatientMeta">—</div>
+          </div>
+          <div class="session-controls">
+            <span class="session-timer-pill" id="sessionTimerPill" title="تنتهي الجلسة تلقائياً عند الخمول لحماية خصوصيتك">انتهاء الجلسة بعد خمول: 15:00</span>
+            <button type="button" id="portalLogoutBtn" class="pbtn pbtn-outline pbtn-sm">تسجيل خروج آمن</button>
+          </div>
+        </div>
+
+        <div class="portal-privacy-strip">
+          بياناتك محمية داخل صفحتك الخاصة فقط — جميع التنبيهات والروابط لا تحتوي على أي تفاصيل طبية حساسة.
+        </div>
+
+        <!-- Portal Navigation Tabs -->
+        <nav class="portal-nav-tabs" aria-label="أقسام صفحة المريض">
+          <button type="button" class="pnav-btn active" data-ptab="ptab-appointments">المواعيد</button>
+          <button type="button" class="pnav-btn" data-ptab="ptab-reports">التقارير والأشعات</button>
+          <button type="button" class="pnav-btn" data-ptab="ptab-plan">خطة العلاج والعمليات</button>
+          <button type="button" class="pnav-btn" data-ptab="ptab-prep">تعليمات ما قبل الكشف/العملية</button>
+          <button type="button" class="pnav-btn" data-ptab="ptab-notifs">التنبيهات المرسلة</button>
+          <button type="button" class="pnav-btn" data-ptab="ptab-activity">سجل نشاط الملف</button>
+        </nav>
+
+        <!-- TAB 1: Appointments -->
+        <section class="ptab-panel active" id="ptab-appointments">
+          <div class="pcard">
+            <div class="pcard-head">
+              <h2>المواعيد القادمة والسابقة</h2>
+              <a href="index.html#booking" class="pbtn pbtn-teal pbtn-sm">حجز موعد جديد</a>
+            </div>
+            <div id="portalAppointmentsList" class="plist"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Reports & Radiology -->
+        <section class="ptab-panel" id="ptab-reports">
+          <div class="pcard">
+            <div class="pcard-head">
+              <h2>التقارير والأشعات وحالة المراجعة</h2>
+              <a href="index.html#patient-reports" class="pbtn pbtn-navy pbtn-sm">رفع تقرير أو أشعة جديدة</a>
+            </div>
+            <div id="portalReportsList" class="plist"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Treatment & Surgery Plan -->
+        <section class="ptab-panel" id="ptab-plan">
+          <div class="pcard">
+            <div class="pcard-head">
+              <h2>خطوات خطة العلاج والعمليات</h2>
+            </div>
+            <div id="portalPlanBody" class="plist"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Pre-Visit / Pre-Op Instructions -->
+        <section class="ptab-panel" id="ptab-prep">
+          <div class="pcard">
+            <div class="pcard-head">
+              <h2>تعليمات ما قبل الكشف أو العملية</h2>
+            </div>
+            <div id="portalPrepBody" class="plist"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Sent Notifications -->
+        <section class="ptab-panel" id="ptab-notifs">
+          <div class="pcard">
+            <div class="pcard-head">
+              <h2>التنبيهات المرسلة</h2>
+            </div>
+            <div id="portalNotifsList" class="plist"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: Activity & Access Audit Log -->
+        <section class="ptab-panel" id="ptab-activity">
+          <div class="pcard">
+            <div class="pcard-head">
+              <h2>سجل نشاط الملف والاطلاع</h2>
+              <span style="font-size:0.82rem; color:var(--ink-500);">يُسجّل كل دخول أو اطلاع أو تحديث لحماية خصوصيتك</span>
+            </div>
+            <div id="portalActivityList" class="plist"></div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <script src="patient.js?v=1"></script>
+</body>
+</html>

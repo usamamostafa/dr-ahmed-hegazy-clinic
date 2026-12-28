@@ -857,6 +857,7 @@
     renderFinance();
     renderAnalytics();
     renderSiteConfig();
+    renderPatientPortalAdmin();
     renderUsersMatrix();
     updateBadges();
     applyPermissions();
@@ -868,6 +869,13 @@
     document.getElementById('badgeOps').textContent = db.operations.filter((o) => o.status === 'مؤكد' || o.status === 'قيد التجهيز').length;
     const incompleteChecks = db.checklists.filter((c) => [c.labs, c.imaging, c.anesthesia, c.bloodIcu, c.insurance].includes('ناقص')).length;
     document.getElementById('badgeCheck').textContent = incompleteChecks;
+    const badgePortalEl = document.getElementById('badgePortal');
+    if (badgePortalEl) {
+      try {
+        const pList = JSON.parse(localStorage.getItem('dr_hegazy_patient_portal_v1') || '[]') || [];
+        badgePortalEl.textContent = pList.filter((p) => p.status === 'قيد انتظار موافقة الإدارة').length;
+      } catch { badgePortalEl.textContent = '0'; }
+    }
     document.getElementById('badgeUsers').textContent = db.users.length;
   }
 
@@ -2107,6 +2115,105 @@
         input.focus();
         input.style.borderColor = 'var(--teal-600)';
       }
+    }
+  });
+
+  // =========================================================================
+  // Stage 3: Patient Portal Administration (Approve / Reject / Suspend / OTP)
+  // =========================================================================
+  const PORTAL_STORAGE_KEY = 'dr_hegazy_patient_portal_v1';
+  function getPortalAccounts() {
+    try {
+      const list = JSON.parse(localStorage.getItem(PORTAL_STORAGE_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch { return []; }
+  }
+  function savePortalAccounts(list) {
+    try { localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(list)); } catch {}
+    renderPatientPortalAdmin();
+    updateBadges();
+  }
+
+  function renderPatientPortalAdmin() {
+    const body = document.getElementById('portalAdminBody');
+    if (!body) return;
+    const list = getPortalAccounts();
+    if (!list.length) {
+      body.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--ink-500); padding:24px;">لا توجد حسابات أو طلبات صفحات خاصة حالياً — افتح <a href="patient.html" target="_blank" style="color:var(--teal-700); text-decoration:underline;">بوابة المريض</a> لتجربة الحسابات النموذجية أو تسجيل طلب جديد.</td></tr>';
+      return;
+    }
+    body.innerHTML = list.map((p) => {
+      const stColor = p.status === 'مفعّل' ? '#0F766E' : p.status === 'قيد انتظار موافقة الإدارة' ? '#92400E' : '#B91C1C';
+      return `<tr>
+        <td><strong>${p.name}</strong><div style="font-size:0.76rem; color:var(--ink-500);">كود: ${p.caseId || p.id} • موافقة: ${p.consentAt || '—'}</div></td>
+        <td>${p.phone}</td>
+        <td><strong style="color:${stColor};">${p.status}</strong></td>
+        <td>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; cursor:pointer;">
+            <input type="checkbox" class="js-portal-otp" data-id="${p.id}" ${p.requireOtp ? 'checked' : ''} />
+            <span>كود OTP</span>
+          </label>
+        </td>
+        <td style="font-size:0.82rem; color:var(--ink-600); max-width:220px;">${p.statusReason || '—'}</td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${p.status !== 'مفعّل' ? `<button type="button" class="btn btn-teal btn-sm js-portal-approve" data-id="${p.id}">موافقة وتفعيل</button>` : ''}
+          ${p.status === 'قيد انتظار موافقة الإدارة' ? `<button type="button" class="btn btn-outline btn-sm js-portal-reject" data-id="${p.id}">رفض مع سبب</button>` : ''}
+          ${p.status === 'مفعّل' ? `<button type="button" class="btn btn-outline btn-sm js-portal-suspend" data-id="${p.id}" style="color:#B91C1C; border-color:#FECACA;">إيقاف الصفحة</button>` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('js-portal-approve')) {
+      const id = e.target.dataset.id;
+      const list = getPortalAccounts();
+      const acc = list.find((p) => p.id === id);
+      if (!acc) return;
+      acc.status = 'مفعّل';
+      acc.statusReason = '';
+      acc.approvedBy = currentUser?.name || 'إدارة العيادة';
+      acc.approvedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      if (!Array.isArray(acc.activityLog)) acc.activityLog = [];
+      acc.activityLog.unshift({ time: acc.approvedAt, actor: acc.approvedBy, action: 'اعتماد وتفعيل الصفحة الخاصة للمريض' });
+      savePortalAccounts(list);
+    }
+    if (e.target.classList.contains('js-portal-reject')) {
+      const id = e.target.dataset.id;
+      const reason = prompt('أدخل سبب رفض تفعيل الصفحة الخاصة (سيظهر للمريض مع طريقة التواصل):', 'يُرجى تأكيد بيانات الملف مع منسق العيادة أولاً.');
+      if (reason === null) return;
+      const list = getPortalAccounts();
+      const acc = list.find((p) => p.id === id);
+      if (!acc) return;
+      acc.status = 'مرفوض';
+      acc.statusReason = reason.trim() || 'يُرجى التواصل مع إدارة العيادة.';
+      if (!Array.isArray(acc.activityLog)) acc.activityLog = [];
+      acc.activityLog.unshift({ time: new Date().toISOString().slice(0, 16).replace('T', ' '), actor: currentUser?.name || 'إدارة العيادة', action: `رفض طلب التفعيل — السبب: ${acc.statusReason}` });
+      savePortalAccounts(list);
+    }
+    if (e.target.classList.contains('js-portal-suspend')) {
+      const id = e.target.dataset.id;
+      const reason = prompt('أدخل سبب إيقاف الصفحة الخاصة مؤقتاً (سيظهر للمريض):', 'إيقاف مؤقت لحين تحديث بيانات التواصل مع إدارة العيادة.');
+      if (reason === null) return;
+      const list = getPortalAccounts();
+      const acc = list.find((p) => p.id === id);
+      if (!acc) return;
+      acc.status = 'موقوف';
+      acc.statusReason = reason.trim() || 'إيقاف مؤقت من إدارة العيادة.';
+      if (!Array.isArray(acc.activityLog)) acc.activityLog = [];
+      acc.activityLog.unshift({ time: new Date().toISOString().slice(0, 16).replace('T', ' '), actor: currentUser?.name || 'إدارة العيادة', action: `إيقاف الصفحة الخاصة — السبب: ${acc.statusReason}` });
+      savePortalAccounts(list);
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.classList.contains('js-portal-otp')) {
+      const id = e.target.dataset.id;
+      const list = getPortalAccounts();
+      const acc = list.find((p) => p.id === id);
+      if (!acc) return;
+      acc.requireOtp = e.target.checked;
+      savePortalAccounts(list);
     }
   });
 

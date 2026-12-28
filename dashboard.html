@@ -93,6 +93,7 @@
         <li><button type="button" data-tab="pricelists" data-perm="manageCatalogs"><span>💰 قوائم أسعار العمليات</span></button></li>
         <li><button type="button" data-tab="finance" data-perm="viewFinancials"><span>💵 المالية والإيرادات والمصروفات</span></button></li>
         <li><button type="button" data-tab="analytics" data-perm="viewDashboard"><span>📈 تحليلات واستخدام الموقع</span></button></li>
+        <li><button type="button" data-tab="portal" data-perm="manageUsers"><span>🔐 بوابة المرضى (الصفحات الخاصة)</span><span class="nav-badge" id="badgePortal">0</span></button></li>
         <li><button type="button" data-tab="siteconfig" data-perm="manageUsers"><span>✅ اعتماد البيانات الرسمية</span></button></li>
         <li><button type="button" data-tab="users" data-perm="manageUsers"><span>👥 المستخدمون والصلاحيات</span><span class="nav-badge" id="badgeUsers">0</span></button></li>
         <li><button type="button" data-tab="guide"><span>📖 دليل استخدام النظام</span></button></li>
@@ -625,6 +626,36 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 13: PATIENT PORTAL APPROVALS & SUSPENSION -->
+        <section class="tab-view" id="tab-portal">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>🔐 إدارة الصفحات الخاصة للمرضى (الموافقة والتفعيل والإيقاف)</h3>
+                <p style="font-size:0.84rem; color:var(--ink-500); margin-top:2px;">لا تُتاح الصفحة الخاصة لأي مريض إلا بعد موافقة إدارة العيادة. يمكنك الموافقة أو الرفض مع السبب أو إيقاف الصفحة في أي وقت.</p>
+              </div>
+              <div class="toolbar">
+                <a href="patient.html" target="_blank" rel="noopener noreferrer" class="btn btn-teal btn-sm">فتح بوابة المريض للمعاينة</a>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>المريض والملف</th>
+                    <th>الهاتف</th>
+                    <th>حالة الصفحة الخاصة</th>
+                    <th>التحقق الإضافي (OTP)</th>
+                    <th>سبب الرفض / الإيقاف</th>
+                    <th>إجراءات الإدارة</th>
+                  </tr>
+                </thead>
+                <tbody id="portalAdminBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -966,6 +997,6 @@
     </div>
   </div>
 
-  <script src="dashboard.js?v=9"></script>
+  <script src="dashboard.js?v=10"></script>
 </body>
 </html>
