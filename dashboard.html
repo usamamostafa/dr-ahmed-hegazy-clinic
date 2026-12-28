@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم والمساعد الذكي | د. أحمد حجازي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B203B'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23EAD7B0' font-family='sans-serif' font-size='28' font-weight='bold'>د.أ</text></svg>" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+
+  <!-- Staff Access Lock Screen -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-emblem">أح</div>
+      <h1>بوابة عيادة د. أحمد حجازي</h1>
+      <p>نظام إدارة الحجوزات، العمليات، المالية، والمتابعة — مربوط بـ Google Sheets</p>
+      <div class="role-switch">
+        <button type="button" class="role-btn active" data-role="doctor">دخول الدكتور (كامل)</button>
+        <button type="button" class="role-btn" data-role="secretary">دخول السكرتارية</button>
+      </div>
+      <form id="loginForm">
+        <input type="password" id="pinInput" class="pin-input" inputmode="numeric" placeholder="••••" autocomplete="off" required />
+        <button type="submit" class="btn btn-navy" style="width:100%; padding:13px;">دخول للنظام</button>
+      </form>
+      <p class="pin-hint" id="loginError" style="color:#B91C1C; font-weight:700; display:none;">الرمز غير صحيح — حاول مرة أخرى</p>
+      <p class="pin-hint">الرمز الافتراضي للتجربة: الدكتور <strong>2026</strong> • السكرتارية <strong>1234</strong> (يمكن تغييره من الإعدادات)</p>
+      <div style="margin-top:14px;">
+        <a href="index.html" style="font-size:0.84rem; color:var(--teal-700); font-weight:700;">← العودة للموقع العام</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Shell -->
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand">
+        <div class="side-mark">أح</div>
+        <div>
+          <strong>د. أحمد حجازي</strong>
+          <span id="roleLabel">لوحة الدكتور</span>
+        </div>
+      </div>
+
+      <ul class="side-nav" id="sideNav">
+        <li><button type="button" class="active" data-tab="overview"><span>📊 لوحة التحكم والمالية</span></button></li>
+        <li><button type="button" data-tab="appointments"><span>📅 حجوزات الموقع</span><span class="nav-badge" id="badgeAppts">0</span></button></li>
+        <li><button type="button" data-tab="operations"><span>🏥 العمليات والملف الطبي</span><span class="nav-badge" id="badgeOps">0</span></button></li>
+        <li><button type="button" data-tab="checklist"><span>✅ تجهيزات ما قبل العملية</span><span class="nav-badge" id="badgeCheck">0</span></button></li>
+        <li><button type="button" data-tab="procedures"><span>📋 دليل العمليات (9)</span></button></li>
+        <li><button type="button" data-tab="hospitals"><span>🏨 دليل المستشفيات</span></button></li>
+      </ul>
+
+      <div class="side-footer">
+        <button type="button" class="btn btn-teal btn-sm" id="openSyncBtn">🔗 ربط Google Sheet</button>
+        <a href="index.html" class="btn btn-ghost btn-sm">🌐 فتح الموقع العام</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">🔒 قفل اللوحة</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="top-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" id="mobileMenuBtn">☰</button>
+          <div>
+            <h2 id="pageTitle">لوحة التحكم والمؤشرات</h2>
+            <div class="top-header-meta">نظام العمليات والتجهيزات والمتابعة — د. أحمد حجازي</div>
+          </div>
+        </div>
+        <div class="header-tools">
+          <button type="button" class="sync-pill" id="syncStatusPill">⚡ وضع محلي (اضغط للربط بـ Google Sheet)</button>
+          <button type="button" class="btn btn-outline btn-sm" id="syncNowBtn">↻ مزامنة الآن</button>
+          <button type="button" class="btn btn-navy btn-sm" id="quickAddOpBtn">+ تسجيل حالة / عملية</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- TAB 1: OVERVIEW & FINANCIALS -->
+        <section class="tab-view active" id="tab-overview">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="assistant-box">
+            <h3>🤖 المساعد الذكي للعيادة — تنبيهات اليوم</h3>
+            <div class="alerts-list" id="smartAlerts"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>ملخص التخصصات الجراحية (مطابق لجدول Dashboard في Google Sheet)</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">⬇ تصدير العمليات Excel / CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التخصص / الفئة</th>
+                    <th>عدد العمليات بالدليل</th>
+                    <th>الحالات المسجلة</th>
+                    <th>إجمالي الأتعاب (ج.م)</th>
+                    <th>المحصّل (ج.م)</th>
+                    <th>المتبقي (ج.م)</th>
+                  </tr>
+                </thead>
+                <tbody id="specialtySummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: WEBSITE APPOINTMENTS -->
+        <section class="tab-view" id="tab-appointments">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>حجوزات الكشف والاستشارات الأونلاين</h3>
+              <div class="toolbar">
+                <select id="apptStatusFilter" class="input-sm">
+                  <option value="all">كل الحالات</option>
+                  <option value="جديد">جديد</option>
+                  <option value="مؤكد">مؤكد</option>
+                  <option value="تم الكشف">تم الكشف</option>
+                  <option value="ملغى">ملغى</option>
+                </select>
+                <button type="button" class="btn btn-navy btn-sm" id="addApptBtn">+ إضافة حجز يدوي</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>اسم المريض</th>
+                    <th>الهاتف</th>
+                    <th>الفرع / النوع</th>
+                    <th>التخصص</th>
+                    <th>الحالة</th>
+                    <th>إجراءات سريعة</th>
+                  </tr>
+                </thead>
+                <tbody id="appointmentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: OPERATIONS & EMR & FINANCIALS -->
+        <section class="tab-view" id="tab-operations">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>جدول العمليات والملف الطبي والمالية (`Operations`)</h3>
+              <div class="toolbar">
+                <input type="search" id="opsSearch" class="input-sm" placeholder="بحث باسم المريض أو التشخيص..." />
+                <select id="opsStatusFilter" class="input-sm">
+                  <option value="all">كل الحالات</option>
+                  <option value="قيد التجهيز">قيد التجهيز</option>
+                  <option value="مؤكد">مؤكد</option>
+                  <option value="تمت">تمت</option>
+                  <option value="ملغى">ملغى</option>
+                </select>
+                <button type="button" class="btn btn-navy btn-sm" id="addOpBtn">+ حالة عملية جديدة</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الكود</th>
+                    <th>المريض والتشخيص</th>
+                    <th>العملية والمستشفى</th>
+                    <th>الموعد والتخدير</th>
+                    <th>الحالة</th>
+                    <th class="doctor-only">أتعاب الجراح</th>
+                    <th class="doctor-only">المحصّل / المتبقي</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="operationsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PRE-OP CHECKLIST & FOLLOW-UP -->
+        <section class="tab-view" id="tab-checklist">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>تجهيزات ما قبل العملية والمتابعة (`Checklist`)</h3>
+              <span style="font-size:0.84rem; color:var(--ink-500);">اضغط على أي حالة لتغييرها فوراً بين (تم / ناقص / غير مطلوب)</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الكود والمريض</th>
+                    <th>تاريخ العملية</th>
+                    <th>التحاليل</th>
+                    <th>الأشعة</th>
+                    <th>كشف التخدير</th>
+                    <th>دم / رعاية</th>
+                    <th>موافقة التأمين</th>
+                    <th>موعد المتابعة</th>
+                    <th>الجاهزية</th>
+                  </tr>
+                </thead>
+                <tbody id="checklistBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PROCEDURES CATALOG -->
+        <section class="tab-view" id="tab-procedures">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>دليل العمليات الجراحية (`Procedures` — محمّل من ملف د. أحمد حجازي)</h3>
+              <button type="button" class="btn btn-navy btn-sm" id="addProcBtn">+ إضافة إجراء جديد</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الكود</th>
+                    <th>التخصص</th>
+                    <th>اسم العملية</th>
+                    <th>مدة الإقامة</th>
+                    <th>التحاليل المطلوبة</th>
+                    <th>تعليمات المريض</th>
+                  </tr>
+                </thead>
+                <tbody id="proceduresBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: HOSPITALS DIRECTORY -->
+        <section class="tab-view" id="tab-hospitals">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>دليل المستشفيات المتعاقد معها (`Hospitals`)</h3>
+              <button type="button" class="btn btn-navy btn-sm" id="addHospBtn">+ إضافة مستشفى</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الكود</th>
+                    <th>اسم المستشفى</th>
+                    <th>الموقع</th>
+                    <th>الفئة</th>
+                    <th>اسم المنسق</th>
+                    <th>واتساب / تواصل</th>
+                    <th>ملاحظات التأمين</th>
+                  </tr>
+                </thead>
+                <tbody id="hospitalsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Operation Add/Edit Modal -->
+  <div class="modal-bg" id="opModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="opModalTitle">تسجيل حالة / عملية جديدة</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close="opModal">✕</button>
+      </div>
+      <form id="opForm">
+        <input type="hidden" id="opEditIndex" value="-1" />
+        <div class="form-grid">
+          <div class="field"><label>كود الحالة (Case ID)</label><input id="opCaseId" required /></div>
+          <div class="field"><label>اسم المريض *</label><input id="opPatient" required /></div>
+          <div class="field"><label>رقم الهاتف / واتساب *</label><input id="opPhone" inputmode="tel" required /></div>
+          <div class="field"><label>التشخيص والتاريخ المرضي *</label><input id="opDiagnosis" required /></div>
+          <div class="field">
+            <label>العملية من الدليل *</label>
+            <select id="opProcedure"></select>
+          </div>
+          <div class="field">
+            <label>المستشفى *</label>
+            <select id="opHospital"></select>
+          </div>
+          <div class="field"><label>تاريخ العملية</label><input type="date" id="opDate" /></div>
+          <div class="field"><label>التوقيت</label><input type="time" id="opTime" value="10:00" /></div>
+          <div class="field">
+            <label>نوع التخدير</label>
+            <select id="opAnesthesia">
+              <option value="كلي">كلي</option>
+              <option value="نصفي">نصفي</option>
+              <option value="موضعي">موضعي</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>حالة العملية</label>
+            <select id="opStatus">
+              <option value="قيد التجهيز">قيد التجهيز</option>
+              <option value="مؤكد">مؤكد</option>
+              <option value="تمت">تمت</option>
+              <option value="ملغى">ملغى</option>
+            </select>
+          </div>
+          <div class="field"><label>أتعاب الجراح (ج.م)</label><input type="number" id="opSurgeonFee" min="0" value="0" /></div>
+          <div class="field"><label>تقدير المستشفى (ج.م)</label><input type="number" id="opHospitalEst" min="0" value="0" /></div>
+          <div class="field"><label>المبلغ المحصّل (ج.م)</label><input type="number" id="opPaid" min="0" value="0" /></div>
+          <div class="field"><label>موعد المتابعة بعد العملية</label><input type="date" id="opFollowUp" /></div>
+          <div class="field full"><label>ملاحظات طبية / تاريخ مرضي / طلبات خاصة</label><textarea id="opNotes" rows="2"></textarea></div>
+        </div>
+        <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close="opModal">إلغاء</button>
+          <button type="submit" class="btn btn-navy">حفظ الحالة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hospital Add Modal -->
+  <div class="modal-bg" id="hospModal">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>إضافة مستشفى للدليل</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close="hospModal">✕</button>
+      </div>
+      <form id="hospForm">
+        <div class="form-grid">
+          <div class="field"><label>اسم المستشفى *</label><input id="hName" required /></div>
+          <div class="field"><label>الموقع *</label><input id="hLoc" required /></div>
+          <div class="field">
+            <label>الفئة</label>
+            <select id="hTier"><option value="فندقي">فندقي</option><option value="درجة أولى">درجة أولى</option><option value="اقتصادي / متوسط">اقتصادي / متوسط</option></select>
+          </div>
+          <div class="field"><label>اسم المنسق</label><input id="hCoord" /></div>
+          <div class="field"><label>رقم الهاتف / واتساب</label><input id="hPhone" inputmode="tel" /></div>
+          <div class="field full"><label>ملاحظات التأمين والحجز</label><input id="hNotes" /></div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close="hospModal">إلغاء</button>
+          <button type="submit" class="btn btn-navy">حفظ المستشفى</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google Sheets Sync Settings Modal -->
+  <div class="modal-bg" id="syncModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🔗 الربط المجاني المباشر مع Google Sheet (`Dr Ahmed Hegazy`)</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close="syncModal">✕</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--ink-700); margin-bottom:14px;">
+        يعمل النظام الآن محلياً فوراً. ولجعل <strong>ملف Google Sheet الخاص بالدكتور</strong> هو قاعدة البيانات السحابية المشتركة مجاناً مدى الحياة (بين الدكتور والسكرتارية والموقع العام):
+      </p>
+      <ol style="padding-right:20px; font-size:0.86rem; color:var(--ink-700); display:grid; gap:6px; margin-bottom:16px;">
+        <li>افتح ملف Google Sheet (<strong>Dr Ahmed Hegazy</strong>) واضغط <strong>Extensions → Apps Script</strong>.</li>
+        <li>انسخ كود الربط من الملف <code>apps-script/Code.gs</code> في المستودع (أو بالزر بالأسفل) والصقه هناك ثم اضغط <strong>Deploy → New deployment → Web app</strong> (اختر <em>Execute as: Me</em> و<em>Who has access: Anyone</em>).</li>
+        <li>انسخ رابط الـ <strong>Web App URL</strong> الناتج والصقه في الخانة بالأسفل واضغط <strong>حفظ ومزامنة</strong>.</li>
+      </ol>
+      <form id="syncForm">
+        <div class="field full" style="margin-bottom:12px;">
+          <label>رابط Google Apps Script Web App URL</label>
+          <input type="url" id="sheetApiUrl" placeholder="https://script.google.com/macros/s/.../exec" style="direction:ltr;" />
+        </div>
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="field"><label>رمز دخول الدكتور (PIN)</label><input type="text" id="setDoctorPin" /></div>
+          <div class="field"><label>رمز دخول السكرتارية (PIN)</label><input type="text" id="setSecPin" /></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between;">
+          <a href="apps-script/Code.gs" target="_blank" class="btn btn-outline btn-sm">📄 عرض كود Apps Script</a>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" data-close="syncModal">إغلاق</button>
+            <button type="submit" class="btn btn-teal btn-sm">حفظ الإعدادات ومزامنة</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

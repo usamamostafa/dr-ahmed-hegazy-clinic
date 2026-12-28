@@ -192,7 +192,39 @@
       return;
     }
 
-    confirmSummary.textContent = `شكراً لك (${name}). تم تجهيز طلب الحجز في ${branch} — تخصص: ${spec} (${date ? `بتاريخ مفضل ${date}` : 'أقرب موعد متاح'}).`;
+    confirmSummary.textContent = `شكراً لك (${name}). تم تسجيل طلب الحجز في نظام العيادة (${branch} — تخصص: ${spec} — ${date ? `بتاريخ مفضل ${date}` : 'أقرب موعد متاح'}).`;
+
+    // Save booking directly into the Clinic Dashboard DB + optional Google Sheet API
+    try {
+      const STORAGE_KEY = 'dr_hegazy_clinic_db_v1';
+      const CONFIG_KEY = 'dr_hegazy_clinic_cfg_v1';
+      const newAppt = {
+        id: 'APT-' + String(Date.now()).slice(-4),
+        createdAt: new Date().toISOString().slice(0, 10),
+        name,
+        phone,
+        branch,
+        specialty: spec,
+        preferredDate: date || '',
+        notes: notes || 'حجز من الموقع الإلكتروني',
+        status: 'جديد'
+      };
+      const existingDb = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (existingDb && Array.isArray(existingDb.appointments)) {
+        existingDb.appointments.unshift(newAppt);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(existingDb));
+      }
+      const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+      if (cfg.sheetApiUrl) {
+        fetch(cfg.sheetApiUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'addAppointment', appointment: newAppt })
+        }).catch(() => {});
+      }
+    } catch {}
+
     const msg = [
       'السلام عليكم، أرغب في حجز موعد مع د. أحمد حجازي:',
       `• الاسم: ${name}`,
