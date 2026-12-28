@@ -2928,9 +2928,372 @@ button, input, select, textarea {
 .review-author span,
 .branch-tags span,
 .article-foot span {
-  font-size: 0.86rem !important;
-  color: #475569;
+  font-size: 0.88rem !important;
+  color: #334155;
 }
 
+/* ==========================================
+   v10 Unified Spec — Stage 1 Enhancements
+   ========================================== */
+:root {
+  --gold-600: #7A5418;
+  --ink-500: #475569;
+  --ink-600: #334155;
+}
 
+/* Senior Mode Button & High-Contrast Large-Text Mode */
+.senior-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--navy-900);
+  background: var(--white);
+  color: var(--navy-900);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
 
+.senior-toggle-btn:hover,
+.senior-toggle-btn[aria-pressed="true"] {
+  background: var(--navy-900);
+  color: #FFFFFF;
+}
+
+html.senior-mode {
+  font-size: 19px;
+}
+
+html.senior-mode body {
+  color: #060F1C;
+}
+
+html.senior-mode .section-lead,
+html.senior-mode p,
+html.senior-mode .branch-addr,
+html.senior-mode .field-hint,
+html.senior-mode .review-text {
+  color: #0F172A;
+  line-height: 1.9;
+}
+
+html.senior-mode .hero p,
+html.senior-mode .hero .hero-subtitle,
+html.senior-mode .hero .hero-lead,
+html.senior-mode .site-footer p,
+html.senior-mode .cta-banner p {
+  color: #F8FAFC !important;
+}
+
+html.senior-mode .kicker {
+  color: #6B470D !important;
+  font-weight: 800;
+}
+
+html.senior-mode .hero .kicker,
+html.senior-mode .site-footer .kicker,
+html.senior-mode .video-modal-header .kicker {
+  color: #FDE68A !important;
+}
+
+html.senior-mode .btn,
+html.senior-mode input,
+html.senior-mode select,
+html.senior-mode textarea {
+  min-height: 50px;
+}
+
+/* Single-Photo Clinic Slider */
+.clinic-single-slider {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.clinic-slide {
+  display: none;
+  background: var(--white);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+.clinic-slide.active {
+  display: block;
+}
+
+.clinic-slide img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+.clinic-slide figcaption {
+  padding: 14px 18px;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--navy-900);
+  text-align: center;
+  background: var(--canvas);
+  border-top: 1px solid var(--border);
+}
+
+.carousel-counter {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  padding-inline: 6px;
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.carousel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(11, 32, 59, 0.24);
+  cursor: pointer;
+  transition: width 0.2s, background 0.2s;
+}
+
+.carousel-dot.active {
+  width: 26px;
+  border-radius: 999px;
+  background: var(--teal-600);
+}
+
+/* Branch Card Actions & Booking Validation */
+.branch-card-actions {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.field-hint {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--teal-700);
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.field-error {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #B91C1C;
+  margin-top: 4px;
+  min-height: 0;
+}
+
+.field.has-error input,
+.field.has-error select,
+.field.has-error textarea {
+  border-color: #DC2626 !important;
+  background: #FEF2F2 !important;
+}
+
+.booking-policy-box {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--ink-700);
+}
+
+.booking-policy-box strong {
+  color: var(--navy-900);
+}
+
+.booking-policy-box ul {
+  margin-top: 8px;
+  padding-right: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+/* Slim Fixed Side Rail (Slides in after scroll, hides at booking, never covers text) */
+.floating-dock.side-rail {
+  position: fixed;
+  left: 10px;
+  top: 50%;
+  bottom: auto;
+  transform: translate(-120%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  flex-direction: column;
+  padding: 7px 6px;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgba(11, 32, 59, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 32px rgba(6, 19, 37, 0.34);
+  z-index: 95;
+  transition: transform 0.35s var(--ease), opacity 0.3s ease;
+}
+
+.floating-dock.side-rail.rail-visible {
+  transform: translate(0, -50%);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.floating-dock.side-rail.rail-hidden {
+  transform: translate(-120%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rail-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s var(--ease), background 0.2s ease;
+}
+
+.rail-btn.rail-wa {
+  background: var(--teal-600);
+}
+
+.rail-btn:hover,
+.rail-btn:focus-visible,
+.rail-btn.rail-tapped {
+  transform: scale(1.1);
+  background: var(--teal-600);
+}
+
+.rail-label {
+  position: absolute;
+  left: 46px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px);
+  background: var(--navy-900);
+  color: #FFFFFF;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.rail-btn:hover .rail-label,
+.rail-btn:focus-visible .rail-label,
+.rail-btn.rail-tapped .rail-label {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+.rail-btn.rail-peek .rail-label {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+@media (max-width: 960px) {
+  body {
+    padding-bottom: 0 !important;
+  }
+  .site-header .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .nav-bar {
+    gap: 8px;
+    padding: 10px 0;
+  }
+  .brand {
+    min-width: 0;
+    flex: 1 1 0%;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .brand-name {
+    font-size: 14.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-role {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .senior-toggle-btn {
+    padding: 0 9px;
+    min-height: 36px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .menu-toggle {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+  html.senior-mode .brand-name {
+    font-size: 14px;
+  }
+  html.senior-mode .brand-role {
+    display: none;
+  }
+  html.senior-mode .senior-toggle-btn {
+    font-size: 11px;
+    padding: 0 8px;
+    min-height: 36px;
+  }
+  /* Reserve safe left gutter on mobile so the slim 48px side rail NEVER overlaps any text */
+  main .container {
+    padding-left: 56px;
+    padding-right: 16px;
+  }
+  .floating-dock.side-rail {
+    left: 6px;
+    padding: 6px 5px;
+    gap: 7px;
+  }
+  .rail-btn {
+    width: 36px;
+    height: 36px;
+  }
+}

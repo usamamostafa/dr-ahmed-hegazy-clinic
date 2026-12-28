@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B203B'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23EAD7B0' font-family='sans-serif' font-size='28' font-weight='bold'>د.أ</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -106,6 +106,7 @@
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="senior-toggle-btn" id="seniorModeBtn" aria-pressed="false" title="تفعيل وضع كبار السن: تكبير الخط وزيادة التباين">أ+ كبار السن</button>
         <a href="#booking" class="btn btn-navy btn-sm">احجز موعدك</a>
         <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة" aria-expanded="false">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -240,22 +241,22 @@
 
         <div class="pathway-tabs" role="tablist" aria-label="اختر حالتك الحالية">
           <button type="button" class="pathway-tab active" data-pathway="new" role="tab" aria-selected="true">
-            <span class="pathway-icon">🩺</span>
+            <span class="pathway-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg></span>
             <span class="pathway-tab-title">تم تشخيصي حديثاً</span>
             <span class="pathway-tab-sub">أحتاج خطة جراحية واضحة</span>
           </button>
           <button type="button" class="pathway-tab" data-pathway="second" role="tab" aria-selected="false">
-            <span class="pathway-icon">📋</span>
+            <span class="pathway-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
             <span class="pathway-tab-title">أبحث عن رأي طبي ثانٍ</span>
             <span class="pathway-tab-sub">لديّ تقارير أو موعد عملية</span>
           </button>
           <button type="button" class="pathway-tab" data-pathway="check" role="tab" aria-selected="false">
-            <span class="pathway-icon">🔍</span>
+            <span class="pathway-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
             <span class="pathway-tab-title">أعراض أو كشف مبكر</span>
             <span class="pathway-tab-sub">الاطمئنان شجاعة مش خوف</span>
           </button>
           <button type="button" class="pathway-tab" data-pathway="family" role="tab" aria-selected="false">
-            <span class="pathway-icon">🤝</span>
+            <span class="pathway-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
             <span class="pathway-tab-title">أرافق مريضاً (للبطل الخفي)</span>
             <span class="pathway-tab-sub">أرتّب الكشف والمتابعة</span>
           </button>
@@ -841,34 +842,40 @@
           </p>
         </div>
 
-        <!-- Real Clinic Photos Horizontal Swipeable Carousel -->
+        <!-- Real Clinic Photos Single-Photo Slider -->
         <div class="clinic-carousel-wrap" aria-label="معرض صور حقيقية من عيادة د. أحمد حجازي">
           <div class="clinic-carousel-head">
-            <span class="kicker" style="margin:0;">جولة داخل العيادة (اسحب أو استخدم الأسهم للتنقل)</span>
+            <span class="kicker" style="margin:0;">جولة داخل العيادة</span>
             <div class="clinic-carousel-nav">
+              <span class="carousel-counter" id="clinicCounter">1 / 3</span>
               <button type="button" class="carousel-arrow" id="clinicPrevBtn" aria-label="الصورة السابقة">→</button>
               <button type="button" class="carousel-arrow" id="clinicNextBtn" aria-label="الصورة التالية">←</button>
             </div>
           </div>
-          <div class="clinic-gallery" id="clinicCarousel">
-            <figure class="clinic-photo-card">
+          <div class="clinic-single-slider" id="clinicCarousel">
+            <figure class="clinic-slide active">
               <img loading="lazy" decoding="async" src="assets/clinic.jpg?v=2" alt="صالة انتظار المرضى في عيادة د. أحمد حجازي" />
               <figcaption>صالة الانتظار الهادئة والمريحة للمرضى وأسرهم</figcaption>
             </figure>
-            <figure class="clinic-photo-card">
+            <figure class="clinic-slide">
               <img loading="lazy" decoding="async" src="assets/clinic-lounge-2.jpg" alt="منطقة الاستقبال في عيادة د. أحمد حجازي" />
               <figcaption>منطقة الاستقبال والانتظار بالعيادة</figcaption>
             </figure>
-            <figure class="clinic-photo-card">
+            <figure class="clinic-slide">
               <img loading="lazy" decoding="async" src="assets/clinic-room.jpg" alt="غرفة الكشف والاستشارة الطبية — د. أحمد حجازي" />
               <figcaption>غرفة الكشف ومراجعة الأشعة والخطة العلاجية</figcaption>
             </figure>
+          </div>
+          <div class="carousel-dots" id="clinicDots" role="tablist" aria-label="اختيار صورة العيادة">
+            <button type="button" class="carousel-dot active" data-slide="0" aria-label="صورة 1"></button>
+            <button type="button" class="carousel-dot" data-slide="1" aria-label="صورة 2"></button>
+            <button type="button" class="carousel-dot" data-slide="2" aria-label="صورة 3"></button>
           </div>
         </div>
 
         <div class="booking-grid" id="booking">
           <div class="branches-list">
-            <div class="branch-card selected js-pick-branch" role="button" tabindex="0" aria-pressed="true" data-branch="عيادة مدينة نصر (ميدان الساعة)">
+            <div class="branch-card selected" data-branch="عيادة مدينة نصر (ميدان الساعة)">
               <div class="branch-top">
                 <h3>عيادة مدينة نصر</h3>
                 <span class="branch-badge">القاهرة • 500 ج.م</span>
@@ -879,14 +886,14 @@
               <div class="branch-tags">
                 <span>الأحد والثلاثاء: 6:00 م – 9:30 م (مواعيد نموذجية)</span>
                 <span>قيمة الكشف: 500 ج.م</span>
-                <span>تقييم 5.0 على فيزيتا</span>
               </div>
-              <div style="margin-top:12px;">
+              <div class="branch-card-actions">
+                <button type="button" class="btn btn-navy btn-sm js-pick-branch" data-branch="عيادة مدينة نصر (ميدان الساعة)" aria-pressed="true">اختيار هذا الفرع</button>
                 <a href="https://www.google.com/maps/search/?api=1&query=13+%D8%B9%D9%85%D8%A7%D8%B1%D8%A7%D8%AA+%D8%B1%D8%A7%D8%A8%D8%B9%D8%A9+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A+%D9%85%D9%8A%D8%AF%D8%A7%D9%86+%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%A9+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1+%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">الموقع على خرائط جوجل</a>
               </div>
             </div>
 
-            <div class="branch-card js-pick-branch" role="button" tabindex="0" aria-pressed="false" data-branch="عيادة الدقي (مركز كابيتال مصر للأورام)">
+            <div class="branch-card" data-branch="عيادة الدقي (مركز كابيتال مصر للأورام)">
               <div class="branch-top">
                 <h3>عيادة الدقي / المهندسين</h3>
                 <span class="branch-badge">الجيزة • 500 ج.م</span>
@@ -897,32 +904,34 @@
               <div class="branch-tags">
                 <span>السبت والاثنين والأربعاء: 6:00 م – 9:00 م (مواعيد نموذجية)</span>
                 <span>قيمة الكشف: 500 ج.م</span>
-                <span>الكشف بموعد مسبق</span>
               </div>
-              <div style="margin-top:12px;">
+              <div class="branch-card-actions">
+                <button type="button" class="btn btn-outline btn-sm js-pick-branch" data-branch="عيادة الدقي (مركز كابيتال مصر للأورام)" aria-pressed="false">اختيار هذا الفرع</button>
                 <a href="https://www.google.com/maps/search/?api=1&query=139+%D8%B4%D8%A7%D8%B1%D8%B9+%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1+%D8%A7%D9%84%D8%AF%D9%82%D9%8A+%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">الموقع على خرائط جوجل</a>
               </div>
             </div>
 
-            <div class="branch-card js-pick-branch" role="button" tabindex="0" aria-pressed="false" data-branch="استشارة أونلاين (30 دقيقة)">
+            <div class="branch-card" data-branch="استشارة أونلاين (30 دقيقة)">
               <div class="branch-top">
                 <h3>الاستشارة الأونلاين (رأي طبي ثانٍ)</h3>
-                <span class="branch-badge">عن بُعد • 30 دقيقة</span>
+                <span class="branch-badge" id="onlineFeeBadge">يُحدد عند تأكيد الحجز</span>
               </div>
               <p class="branch-addr">
-                جلسة فيديو مباشرة لمراجعة الأشعة وتقارير الباثولوجي ووضع خطة علاجية واضحة لمرضى المحافظات والدول العربية.
+                جلسة فيديو مباشرة (30 دقيقة) لمراجعة الأشعة وتقارير الباثولوجي ووضع خطة علاجية واضحة لمرضى المحافظات والدول العربية.
               </p>
               <div class="branch-tags">
                 <span>الخميس والجمعة: 7:00 م – 10:00 م (مواعيد نموذجية)</span>
-                <span>داخل وخارج مصر</span>
                 <span>ملخص طبي بالخطوات التالية</span>
+              </div>
+              <div class="branch-card-actions">
+                <button type="button" class="btn btn-outline btn-sm js-pick-branch" data-branch="استشارة أونلاين (30 دقيقة)" aria-pressed="false">اختيار الاستشارة الأونلاين</button>
               </div>
             </div>
 
             <div class="branch-card" style="cursor:default; background:var(--canvas);">
               <div class="branch-top">
                 <h3>المستشفيات المعتمدة لإجراء الجراحات</h3>
-                <span class="branch-badge">نماذج قابلة للتعديل من قاعدة البيانات</span>
+                <span class="branch-badge">نماذج قابلة للتعديل من الإدارة</span>
               </div>
               <div style="display:grid; gap:10px; font-size:0.88rem;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -943,17 +952,40 @@
 
           <div class="booking-panel">
             <h3>تأكيد طلب حجز موعد</h3>
-            <p class="booking-panel-sub">أدخل بياناتك وسيتواصل معك منسق العيادة لتأكيد الموعد المناسب فوراً.</p>
+            <p class="booking-panel-sub">اختر الفرع واليوم المتاح وسيتواصل معك منسق العيادة لتأكيد الموعد وإرسال التعليمات.</p>
 
             <form id="bookingForm" novalidate>
               <div class="form-grid">
                 <div class="field">
                   <label for="patientName">اسم المريض بالكامل *</label>
                   <input type="text" id="patientName" placeholder="مثال: أ. محمد عبد الله" required />
+                  <span class="field-error" id="err-patientName" role="alert"></span>
                 </div>
                 <div class="field">
                   <label for="patientPhone">رقم الهاتف / واتساب *</label>
                   <input type="tel" id="patientPhone" inputmode="tel" autocomplete="tel" placeholder="010XXXXXXXX" required />
+                  <span class="field-error" id="err-patientPhone" role="alert"></span>
+                </div>
+                <div class="field full">
+                  <label class="privacy-consent-label" style="background:#fff;">
+                    <input type="checkbox" id="isCompanionBooking" />
+                    <span>أحجز لمريض آخر (أنا مرافق من الأسرة)</span>
+                  </label>
+                </div>
+                <div class="field companion-field" style="display:none;">
+                  <label for="companionName">اسم المرافق *</label>
+                  <input type="text" id="companionName" placeholder="اسم الشخص المتابع للحجز" />
+                  <span class="field-error" id="err-companionName" role="alert"></span>
+                </div>
+                <div class="field companion-field" style="display:none;">
+                  <label for="companionRelation">صلة القرابة</label>
+                  <select id="companionRelation">
+                    <option value="ابن / ابنة">ابن / ابنة</option>
+                    <option value="زوج / زوجة">زوج / زوجة</option>
+                    <option value="أخ / أخت">أخ / أخت</option>
+                    <option value="والد / والدة">والد / والدة</option>
+                    <option value="قريب / مرافق آخر">قريب / مرافق آخر</option>
+                  </select>
                 </div>
                 <div class="field">
                   <label for="clinicBranch">الفرع أو نوع الاستشارة *</label>
@@ -975,16 +1007,14 @@
                   </select>
                 </div>
                 <div class="field">
-                  <label for="preferredDate">اليوم المفضل للحجز</label>
-                  <input type="date" id="preferredDate" />
+                  <label for="preferredDate">اليوم المفضل للحجز *</label>
+                  <input type="date" id="preferredDate" required />
+                  <span class="field-hint" id="branchDaysHint">الأيام المتاحة: الأحد والثلاثاء</span>
+                  <span class="field-error" id="err-preferredDate" role="alert"></span>
                 </div>
                 <div class="field">
-                  <label for="preferredTime">الفترة المتوقعة المفضلة</label>
-                  <select id="preferredTime">
-                    <option value="الفترة المسائية الأولى (6:00 م – 7:30 م)">الفترة المسائية الأولى (6:00 م – 7:30 م)</option>
-                    <option value="الفترة المسائية الثانية (7:30 م – 9:30 م)">الفترة المسائية الثانية (7:30 م – 9:30 م)</option>
-                    <option value="أقرب موعد متاح (يؤكد عبر الهاتف)">أقرب موعد متاح (يؤكد عبر الهاتف)</option>
-                  </select>
+                  <label for="preferredTime">الفترة المتاحة بالفرع *</label>
+                  <select id="preferredTime"></select>
                 </div>
                 <div class="field full">
                   <label for="patientEmail">البريد الإلكتروني لاستلام تذكرة التأكيد (اختياري)</label>
@@ -999,12 +1029,22 @@
                     <input type="checkbox" id="bookingConsent" required />
                     <span>أوافق على استخدام بياناتي وملاحظاتي الطبية بسرية تامة بغرض تنسيق موعد الكشف والتواصل معي من عيادة د. أحمد حجازي فقط.</span>
                   </label>
+                  <span class="field-error" id="err-bookingConsent" role="alert"></span>
                 </div>
                 <div class="field full">
                   <button type="submit" class="btn btn-navy" style="width:100%;">تأكيد حجز الكشف وإصدار التذكرة</button>
                 </div>
               </div>
             </form>
+
+            <div class="booking-policy-box">
+              <strong>الدفع والإلغاء وماذا يحدث بعد الإرسال:</strong>
+              <ul>
+                <li><strong>الدفع:</strong> الكشف بالعيادة يُدفع عند الحضور (نقداً أو بالوسائل المتاحة بالفرع). الاستشارة الأونلاين يُؤكد سعرها وطريقة تحويلها عند تأكيد الموعد.</li>
+                <li><strong>التعديل أو الإلغاء:</strong> يمكنك تعديل الموعد أو إلغاؤه مجاناً قبل الزيارة بـ 12 ساعة عبر التواصل مع منسق العيادة.</li>
+                <li><strong>بعد الإرسال:</strong> تصدر لك تذكرة برقم مرجعي فوراً، ويتواصل معك منسق العيادة لتأكيد التوقيت الدقيق وإرسال قائمة الأوراق المطلوبة.</li>
+              </ul>
+            </div>
 
             <div class="booking-confirm" id="bookingConfirm" role="status" aria-live="polite">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
@@ -1172,23 +1212,30 @@
     </div>
   </footer>
 
-  <!-- Floating Left-Edge Contact Dock -->
-  <div class="floating-dock" aria-label="اختصارات التواصل السريع">
-    <a href="#booking" class="dock-btn dock-book" title="احجز موعدك الآن" aria-label="احجز موعدك الآن">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  <!-- Slim Fixed Side Rail (Slides in after first scroll, auto-hides near booking) -->
+  <nav class="floating-dock side-rail" id="sideRail" aria-label="اختصارات التواصل السريع">
+    <a href="#booking" class="rail-btn" aria-label="حجز موعد">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="rail-label">حجز</span>
     </a>
-    <a href="#booking" data-select-branch="استشارة أونلاين (30 دقيقة)" class="dock-btn dock-wa js-quick-book" title="استشارة أونلاين / واتساب" aria-label="استشارة أونلاين">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    <a href="#booking" id="railCallBtn" class="rail-btn" aria-label="اتصال بالعيادة">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="rail-label">اتصال</span>
     </a>
-    <a href="https://www.tiktok.com/@a.hegazy22" target="_blank" rel="noopener noreferrer" class="dock-btn dock-tt" title="تيك توك @a.hegazy22" aria-label="تيك توك">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+    <a href="https://wa.me/" id="railWaBtn" target="_blank" rel="noopener noreferrer" class="rail-btn rail-wa" aria-label="محادثة واتساب العيادة">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span class="rail-label">واتساب</span>
     </a>
-  </div>
+    <a href="dashboard.html" class="rail-btn" aria-label="صفحتي وبوابة الإدارة">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="rail-label">صفحتي</span>
+    </a>
+  </nav>
 
   <!-- Modal Reader -->
   <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-dialog">
-      <button class="modal-close" id="modalClose" aria-label="إغلاق">✕</button>
+      <button class="modal-close" id="modalClose" aria-label="إغلاق نافذة التفاصيل">✕</button>
       <div class="kicker" id="modalKicker"></div>
       <h3 class="modal-title" id="modalTitle"></h3>
       <div class="modal-body" id="modalBody"></div>
@@ -1202,7 +1249,7 @@
   <!-- Vertical Cinema Video Player Modal -->
   <div class="modal-backdrop" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
     <div class="video-modal-dialog">
-      <button class="modal-close video-modal-close" id="videoModalClose" aria-label="إغلاق الفيديو">✕</button>
+      <button class="modal-close video-modal-close" id="videoModalClose" aria-label="إغلاق مشغل الفيديو">✕</button>
       <div class="video-modal-header">
         <span class="kicker" style="color:#99F6E4; margin-bottom:2px;">فيديو توعوي — د. أحمد حجازي</span>
         <h3 id="videoModalTitle"></h3>
@@ -1213,6 +1260,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

@@ -227,23 +227,98 @@
     closeDetail(true);
   });
 
-  // Branch Card Selection Sync (Mouse + Keyboard Accessible)
-  const branchCards = document.querySelectorAll('.js-pick-branch');
+  // Official Site Config Loader (from Admin Dashboard)
+  const OFFICIAL_CFG_KEY = 'dr_hegazy_official_site_cfg_v1';
+  let officialCfg = {};
+  try {
+    officialCfg = JSON.parse(localStorage.getItem(OFFICIAL_CFG_KEY) || '{}') || {};
+  } catch {}
+  const cleanClinicPhone = (officialCfg.whatsapp || officialCfg.phone || '').replace(/[^\d+]/g, '');
+  const waClinicDigits = cleanClinicPhone.replace(/^\+/, '').replace(/^0/, '20');
+  const onlineFeeLabel = officialCfg.onlineFee && String(officialCfg.onlineFee).trim()
+    ? `${officialCfg.onlineFee} (مدة 30 دقيقة + ملخص طبي مكتوب)`
+    : 'يُحدد عند تأكيد الحجز';
+  const onlineFeeBadgeEl = document.getElementById('onlineFeeBadge');
+  if (onlineFeeBadgeEl && officialCfg.onlineFee && String(officialCfg.onlineFee).trim()) {
+    onlineFeeBadgeEl.textContent = String(officialCfg.onlineFee).trim();
+  }
+
+  // Branch Fee, Address, Maps, Allowed Weekdays & Real Time Slots Directory
+  const DAY_NAMES_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const BRANCH_INFO = {
+    'عيادة مدينة نصر (ميدان الساعة)': {
+      address: '13 عمارات رابعة الاستثماري، ميدان الساعة، الدور الثاني (شارع النزهة) — مدينة نصر، القاهرة',
+      maps: 'https://www.google.com/maps/search/?api=1&query=13+%D8%B9%D9%85%D8%A7%D8%B1%D8%A7%D8%AA+%D8%B1%D8%A7%D8%A8%D8%B9%D8%A9+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A+%D9%85%D9%8A%D8%AF%D8%A7%D9%86+%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%A9+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1+%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9',
+      fee: '500 ج.م (تشمل استشارة مجانية خلال 10 أيام من الكشف)',
+      wait: '15 – 20 دقيقة تقريباً',
+      allowedDays: [0, 2],
+      daysLabel: 'الأحد والثلاثاء (6:00 م – 9:30 م)',
+      slots: ['6:00 م – 7:00 م', '7:00 م – 8:00 م', '8:00 م – 9:00 م', '9:00 م – 9:30 م']
+    },
+    'عيادة الدقي (مركز كابيتال مصر للأورام)': {
+      address: '139 ب شارع التحرير، فوق صيدلية محسن، مركز كابيتال مصر للأورام — الدقي، الجيزة',
+      maps: 'https://www.google.com/maps/search/?api=1&query=139+%D8%B4%D8%A7%D8%B1%D8%B9+%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1+%D8%A7%D9%84%D8%AF%D9%82%D9%8A+%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9',
+      fee: '500 ج.م (تشمل استشارة مجانية خلال 10 أيام من الكشف)',
+      wait: '10 – 15 دقيقة (الكشف بموعد مسبق)',
+      allowedDays: [6, 1, 3],
+      daysLabel: 'السبت والاثنين والأربعاء (6:00 م – 9:00 م)',
+      slots: ['6:00 م – 7:00 م', '7:00 م – 8:00 م', '8:00 م – 9:00 م']
+    },
+    'استشارة أونلاين (30 دقيقة)': {
+      address: 'جلسة فيديو مباشرة عبر المتصفح (سيتم إرسال رابط الجلسة قبل الموعد)',
+      maps: '',
+      fee: onlineFeeLabel,
+      wait: 'في الموعد المحدد بالضبط',
+      allowedDays: [4, 5],
+      daysLabel: 'الخميس والجمعة (7:00 م – 10:00 م)',
+      slots: ['7:00 م – 8:00 م', '8:00 م – 9:00 م', '9:00 م – 10:00 م']
+    }
+  };
+
+  // Branch Card & Booking Schedule Sync
+  const branchPickBtns = document.querySelectorAll('.js-pick-branch');
+  const branchCardEls = document.querySelectorAll('.branch-card[data-branch]');
+  const preferredDateEl = document.getElementById('preferredDate');
+  const preferredTimeEl = document.getElementById('preferredTime');
+  const branchDaysHintEl = document.getElementById('branchDaysHint');
+
+  if (preferredDateEl) {
+    preferredDateEl.min = new Date().toISOString().slice(0, 10);
+  }
+
+  function populateBranchSchedule(branchName) {
+    const info = BRANCH_INFO[branchName] || BRANCH_INFO['عيادة مدينة نصر (ميدان الساعة)'];
+    if (branchDaysHintEl) {
+      branchDaysHintEl.textContent = `الأيام المتاحة: ${info.daysLabel}`;
+    }
+    if (preferredTimeEl) {
+      preferredTimeEl.innerHTML = info.slots
+        .map((slot) => `<option value="${slot}">${slot}</option>`)
+        .join('');
+    }
+  }
+
   function selectBranch(branchName) {
     if (clinicBranch) clinicBranch.value = branchName;
-    branchCards.forEach((c) => {
-      const isSelected = c.dataset.branch === branchName;
-      c.classList.toggle('selected', isSelected);
-      c.setAttribute('aria-pressed', String(isSelected));
+    branchCardEls.forEach((card) => {
+      card.classList.toggle('selected', card.dataset.branch === branchName);
     });
+    branchPickBtns.forEach((btn) => {
+      const isSelected = btn.dataset.branch === branchName;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.classList.toggle('btn-navy', isSelected);
+      btn.classList.toggle('btn-outline', !isSelected);
+    });
+    populateBranchSchedule(branchName);
+    if (preferredDateEl && preferredDateEl.value) {
+      validateDateForBranch();
+    }
   }
-  branchCards.forEach((card) => {
-    card.addEventListener('click', () => selectBranch(card.dataset.branch));
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        selectBranch(card.dataset.branch);
-      }
+
+  branchPickBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectBranch(btn.dataset.branch);
+      document.getElementById('bookingForm')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   });
   clinicBranch?.addEventListener('change', () => selectBranch(clinicBranch.value));
@@ -252,6 +327,7 @@
       if (el.dataset.selectBranch) selectBranch(el.dataset.selectBranch);
     });
   });
+  if (clinicBranch) populateBranchSchedule(clinicBranch.value);
 
   // FAQ Accordion
   document.querySelectorAll('.faq-trigger').forEach((trigger) => {
@@ -272,27 +348,58 @@
     });
   });
 
-  // Branch Fee, Address, Maps & Expected Timing Directory
-  const BRANCH_INFO = {
-    'عيادة مدينة نصر (ميدان الساعة)': {
-      address: '13 عمارات رابعة الاستثماري، ميدان الساعة، الدور الثاني (شارع النزهة) — مدينة نصر، القاهرة',
-      maps: 'https://www.google.com/maps/search/?api=1&query=13+%D8%B9%D9%85%D8%A7%D8%B1%D8%A7%D8%AA+%D8%B1%D8%A7%D8%A8%D8%B9%D8%A9+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A+%D9%85%D9%8A%D8%AF%D8%A7%D9%86+%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%A9+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1+%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9',
-      fee: '500 ج.م (تشمل استشارة مجانية خلال 10 أيام من الكشف)',
-      wait: '15 – 20 دقيقة تقريباً'
-    },
-    'عيادة الدقي (مركز كابيتال مصر للأورام)': {
-      address: '139 ب شارع التحرير، فوق صيدلية محسن، مركز كابيتال مصر للأورام — الدقي، الجيزة',
-      maps: 'https://www.google.com/maps/search/?api=1&query=139+%D8%B4%D8%A7%D8%B1%D8%B9+%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1+%D8%A7%D9%84%D8%AF%D9%82%D9%8A+%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9',
-      fee: '500 ج.م (تشمل استشارة مجانية خلال 10 أيام من الكشف)',
-      wait: '10 – 15 دقيقة (الكشف بموعد مسبق)'
-    },
-    'استشارة أونلاين (30 دقيقة)': {
-      address: 'جلسة فيديو مباشرة عبر المتصفح (سيتم إرسال رابط الجلسة قبل الموعد)',
-      maps: '',
-      fee: '2,500 ج.م (مدة 30 دقيقة + ملخص طبي مكتوب بالخطوات التالية)',
-      wait: 'في الموعد المحدد بالضبط'
+  // Companion Booking Toggle
+  const isCompanionEl = document.getElementById('isCompanionBooking');
+  const companionFields = document.querySelectorAll('.companion-field');
+  const companionNameEl = document.getElementById('companionName');
+  const companionRelationEl = document.getElementById('companionRelation');
+
+  function toggleCompanionFields() {
+    const show = Boolean(isCompanionEl?.checked);
+    companionFields.forEach((f) => { f.style.display = show ? '' : 'none'; });
+    if (!show) setFieldError('companionName', '');
+  }
+  isCompanionEl?.addEventListener('change', toggleCompanionFields);
+
+  // Inline Field-Level Validation Helpers
+  function setFieldError(inputId, message) {
+    const inputEl = document.getElementById(inputId);
+    const errEl = document.getElementById(`err-${inputId}`);
+    const fieldWrap = inputEl?.closest('.field');
+    if (errEl) errEl.textContent = message || '';
+    if (fieldWrap) fieldWrap.classList.toggle('has-error', Boolean(message));
+    if (inputEl) inputEl.setAttribute('aria-invalid', message ? 'true' : 'false');
+  }
+
+  function validateDateForBranch() {
+    if (!preferredDateEl) return true;
+    const val = preferredDateEl.value;
+    const branch = clinicBranch?.value || 'عيادة مدينة نصر (ميدان الساعة)';
+    const info = BRANCH_INFO[branch] || BRANCH_INFO['عيادة مدينة نصر (ميدان الساعة)'];
+    if (!val) {
+      setFieldError('preferredDate', `يُرجى اختيار تاريخ مناسب (${info.daysLabel}).`);
+      return false;
     }
-  };
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (val < todayStr) {
+      setFieldError('preferredDate', 'لا يمكن اختيار تاريخ سابق لليوم، يُرجى اختيار يوم قادم.');
+      return false;
+    }
+    const parsed = new Date(`${val}T12:00:00`);
+    const dayIdx = parsed.getDay();
+    if (!info.allowedDays.includes(dayIdx)) {
+      setFieldError('preferredDate', `يوم ${DAY_NAMES_AR[dayIdx]} غير متاح في هذا الفرع. الأيام المتاحة: ${info.daysLabel}.`);
+      return false;
+    }
+    setFieldError('preferredDate', '');
+    return true;
+  }
+
+  ['patientName', 'patientPhone', 'companionName'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', () => setFieldError(id, ''));
+  });
+  preferredDateEl?.addEventListener('change', validateDateForBranch);
+  document.getElementById('bookingConsent')?.addEventListener('change', () => setFieldError('bookingConsent', ''));
 
   // Booking Form
   const form = document.getElementById('bookingForm');
@@ -305,43 +412,80 @@
 
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const name = document.getElementById('patientName').value.trim();
-    const phone = document.getElementById('patientPhone').value.trim();
+    const nameEl = document.getElementById('patientName');
+    const phoneEl = document.getElementById('patientPhone');
+    const consentEl = document.getElementById('bookingConsent');
+    const name = (nameEl?.value || '').trim();
+    const phone = (phoneEl?.value || '').trim();
+    const phoneDigits = phone.replace(/\D/g, '');
     const email = (document.getElementById('patientEmail')?.value || '').trim();
+    const isCompanion = Boolean(isCompanionEl?.checked);
+    const companionName = (companionNameEl?.value || '').trim();
+    const companionRelation = companionRelationEl?.value || '';
     const branch = clinicBranch.value;
     const spec = specialtySelect.value;
-    const date = document.getElementById('preferredDate').value;
-    const timeSlot = document.getElementById('preferredTime')?.value || 'أقرب موعد متاح';
+    const date = preferredDateEl?.value || '';
+    const timeSlot = preferredTimeEl?.value || 'أقرب موعد متاح';
     const notes = document.getElementById('patientNotes').value.trim();
 
-    if (!name || !phone) {
-      alert('يُرجى إدخال اسم المريض ورقم الهاتف لتأكيد طلب الحجز.');
-      return;
+    let firstInvalid = null;
+    if (!name || name.length < 3) {
+      setFieldError('patientName', 'يُرجى كتابة اسم المريض بالكامل (3 أحرف على الأقل).');
+      firstInvalid = firstInvalid || nameEl;
+    } else {
+      setFieldError('patientName', '');
     }
-    const consentEl = document.getElementById('bookingConsent');
+
+    if (!phone || phoneDigits.length < 8) {
+      setFieldError('patientPhone', 'يُرجى إدخال رقم هاتف أو واتساب صحيح (مثال: 010XXXXXXXX).');
+      firstInvalid = firstInvalid || phoneEl;
+    } else {
+      setFieldError('patientPhone', '');
+    }
+
+    if (isCompanion && (!companionName || companionName.length < 2)) {
+      setFieldError('companionName', 'يُرجى كتابة اسم المرافق المتابع للحجز.');
+      firstInvalid = firstInvalid || companionNameEl;
+    } else {
+      setFieldError('companionName', '');
+    }
+
+    if (!validateDateForBranch()) {
+      firstInvalid = firstInvalid || preferredDateEl;
+    }
+
     if (consentEl && !consentEl.checked) {
-      alert('يُرجى الموافقة على إقرار الخصوصية وسرية البيانات الطبية لإتمام الحجز.');
-      consentEl.focus();
+      setFieldError('bookingConsent', 'يُرجى الموافقة على إقرار الخصوصية وسرية البيانات الطبية قبل إرسال الحجز.');
+      firstInvalid = firstInvalid || consentEl;
+    } else {
+      setFieldError('bookingConsent', '');
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus();
+      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
     const refCode = 'HGY-' + String(Date.now()).slice(-4);
     const info = BRANCH_INFO[branch] || BRANCH_INFO['عيادة مدينة نصر (ميدان الساعة)'];
-    const dateLabel = date || 'أقرب موعد متاح (يؤكد هاتفياً)';
+    const parsedDay = date ? DAY_NAMES_AR[new Date(`${date}T12:00:00`).getDay()] : '';
+    const dateLabel = date ? `${parsedDay} ${date}` : 'أقرب موعد متاح';
 
     if (confirmRefBadge) confirmRefBadge.textContent = `رقم الحجز: ${refCode}`;
     if (confirmTicketBody) {
       confirmTicketBody.innerHTML = `
         <div style="background:#FFFFFF; border:1px solid rgba(11,32,59,0.12); border-radius:12px; padding:14px 16px; display:grid; gap:6px;">
           <div><strong>اسم المريض:</strong> ${name} (${phone})</div>
+          ${isCompanion ? `<div><strong>المرافق المتابع للحجز:</strong> ${companionName} (${companionRelation})</div>` : ''}
           <div><strong>الفرع / النوع:</strong> ${branch}</div>
-          <div><strong>العنوان:</strong> ${info.address} ${info.maps ? `<a href="${info.maps}" target="_blank" rel="noopener noreferrer" style="color:var(--teal-700); font-weight:800; text-decoration:underline; margin-right:6px;">📍 خرائط جوجل</a>` : ''}</div>
+          <div><strong>العنوان:</strong> ${info.address} ${info.maps ? `<a href="${info.maps}" target="_blank" rel="noopener noreferrer" style="color:var(--teal-700); font-weight:800; text-decoration:underline; margin-right:6px;">خرائط جوجل</a>` : ''}</div>
           <div><strong>التخصص:</strong> ${spec}</div>
           <div><strong>الموعد والتوقيت المتوقع:</strong> ${dateLabel} — ${timeSlot}</div>
           <div><strong>متوسط الانتظار المتوقع:</strong> ${info.wait}</div>
           <div><strong>قيمة الكشف:</strong> <span style="color:var(--teal-700); font-weight:800;">${info.fee}</span></div>
           <div style="margin-top:6px; padding-top:8px; border-top:1px dashed rgba(11,32,59,0.16);">
-            <strong style="color:var(--navy-900);">📋 المطلوب إحضاره عند الوصول للعيادة:</strong>
+            <strong style="color:var(--navy-900);">المطلوب إحضاره عند الوصول للعيادة:</strong>
             <ul style="padding-right:18px; margin-top:4px; font-size:0.86rem; color:var(--ink-700);">
               <li>جميع الأشعة السابقة مع الأفلام أو الـ CD (سونار / ماموجرام / مقطعية / رنين).</li>
               <li>تقرير تحليل الأنسجة (الباثولوجي) والصبغات المناعية إن وُجدت.</li>
@@ -353,7 +497,7 @@
       `;
     }
 
-    // Save booking reliably into Clinic Dashboard DB (v2) + optional Google Sheet API
+    // Save booking reliably into Clinic Dashboard DB (v3) + optional Google Sheet API
     try {
       const STORAGE_KEY = 'dr_hegazy_clinic_db_v3';
       const CONFIG_KEY = 'dr_hegazy_clinic_cfg_v1';
@@ -363,6 +507,9 @@
         name,
         phone,
         email,
+        isCompanion,
+        companionName: isCompanion ? companionName : '',
+        companionRelation: isCompanion ? companionRelation : '',
         branch,
         specialty: spec,
         preferredDate: `${dateLabel} (${timeSlot})`,
@@ -370,7 +517,7 @@
         address: info.address,
         maps: info.maps,
         wait: info.wait,
-        notes: notes || 'حجز من الموقع الإلكتروني',
+        notes: notes || (isCompanion ? `حجز بواسطة مرافق (${companionName} — ${companionRelation})` : 'حجز من الموقع الإلكتروني'),
         status: 'جديد'
       };
       let existingDb = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -392,10 +539,11 @@
     } catch {}
 
     lastTicketText = [
-      `✅ تأكيد حجز موعد — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)`,
+      `تأكيد حجز موعد — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)`,
       `• رقم الحجز: ${refCode}`,
       `• الاسم: ${name}`,
       `• الهاتف: ${phone}`,
+      isCompanion ? `• المرافق: ${companionName} (${companionRelation})` : '',
       `• الفرع: ${branch}`,
       `• العنوان: ${info.address}`,
       info.maps ? `• الموقع على خرائط جوجل: ${info.maps}` : '',
@@ -405,14 +553,16 @@
       `• قيمة الكشف: ${info.fee}`,
       notes ? `• ملاحظات: ${notes}` : '',
       ``,
-      `📋 المطلوب إحضاره عند الوصول للعيادة:`,
+      `المطلوب إحضاره عند الوصول للعيادة:`,
       `1) الأشعة السابقة مع الأفلام أو الـ CD`,
       `2) تقرير الباثولوجي والصبغات إن وُجدت`,
       `3) أحدث تحاليل دم وقائمة الأدوية الحالية`,
       `4) الحضور قبل الموعد بـ 15 دقيقة لتسجيل الملف`
     ].filter((l) => l !== '').join('\n');
 
-    waConfirmLink.href = `https://wa.me/?text=${encodeURIComponent(lastTicketText)}`;
+    waConfirmLink.href = waClinicDigits
+      ? `https://wa.me/${waClinicDigits}?text=${encodeURIComponent(lastTicketText)}`
+      : `https://wa.me/?text=${encodeURIComponent(lastTicketText)}`;
     confirmBox.classList.add('visible');
     confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
@@ -428,6 +578,9 @@
 
   document.getElementById('resetBookingBtn')?.addEventListener('click', () => {
     form?.reset();
+    toggleCompanionFields();
+    if (clinicBranch) populateBranchSchedule(clinicBranch.value);
+    ['patientName', 'patientPhone', 'companionName', 'preferredDate', 'bookingConsent'].forEach((id) => setFieldError(id, ''));
     confirmBox?.classList.remove('visible');
   });
 
@@ -623,15 +776,108 @@
     });
   });
 
-  // Clinic Photos Horizontal Carousel Controls
+  // =========================================================================
+  // Senior Mode (Large Text + High Contrast Toggle)
+  // =========================================================================
+  const seniorBtn = document.getElementById('seniorModeBtn');
+  const SENIOR_KEY = 'dr_hegazy_senior_mode';
+  function applySeniorMode(enabled) {
+    document.documentElement.classList.toggle('senior-mode', enabled);
+    if (seniorBtn) {
+      seniorBtn.setAttribute('aria-pressed', String(enabled));
+      seniorBtn.textContent = enabled ? 'أ- حجم عادي' : 'أ+ كبار السن';
+    }
+  }
+  try {
+    if (localStorage.getItem(SENIOR_KEY) === '1') applySeniorMode(true);
+  } catch {}
+  seniorBtn?.addEventListener('click', () => {
+    const next = !document.documentElement.classList.contains('senior-mode');
+    applySeniorMode(next);
+    try { localStorage.setItem(SENIOR_KEY, next ? '1' : '0'); } catch {}
+  });
+
+  // =========================================================================
+  // Clinic Single-Photo Slider (Caption Below + Dots + Counter + Touch Swipe)
+  // =========================================================================
   const clinicCarousel = document.getElementById('clinicCarousel');
-  const scrollClinic = (dir) => {
-    if (!clinicCarousel) return;
-    const step = Math.min(390, clinicCarousel.clientWidth * 0.85);
-    clinicCarousel.scrollBy({ left: dir * step, behavior: 'smooth' });
-  };
-  document.getElementById('clinicPrevBtn')?.addEventListener('click', () => scrollClinic(1));
-  document.getElementById('clinicNextBtn')?.addEventListener('click', () => scrollClinic(-1));
+  const clinicSlides = clinicCarousel ? Array.from(clinicCarousel.querySelectorAll('.clinic-slide')) : [];
+  const clinicDots = Array.from(document.querySelectorAll('#clinicDots .carousel-dot'));
+  const clinicCounter = document.getElementById('clinicCounter');
+  let clinicIndex = 0;
+
+  function showClinicSlide(idx) {
+    if (!clinicSlides.length) return;
+    clinicIndex = (idx + clinicSlides.length) % clinicSlides.length;
+    clinicSlides.forEach((s, i) => s.classList.toggle('active', i === clinicIndex));
+    clinicDots.forEach((d, i) => {
+      d.classList.toggle('active', i === clinicIndex);
+      d.setAttribute('aria-selected', String(i === clinicIndex));
+    });
+    if (clinicCounter) clinicCounter.textContent = `${clinicIndex + 1} / ${clinicSlides.length}`;
+  }
+  document.getElementById('clinicPrevBtn')?.addEventListener('click', () => showClinicSlide(clinicIndex - 1));
+  document.getElementById('clinicNextBtn')?.addEventListener('click', () => showClinicSlide(clinicIndex + 1));
+  clinicDots.forEach((dot) => {
+    dot.addEventListener('click', () => showClinicSlide(Number(dot.dataset.slide || 0)));
+  });
+  if (clinicCarousel) {
+    let touchStartX = 0;
+    clinicCarousel.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0]?.clientX || 0;
+    }, { passive: true });
+    clinicCarousel.addEventListener('touchend', (e) => {
+      const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+      if (Math.abs(dx) > 40) {
+        // RTL: swipe right -> next, swipe left -> prev
+        showClinicSlide(dx > 0 ? clinicIndex + 1 : clinicIndex - 1);
+      }
+    }, { passive: true });
+  }
+
+  // =========================================================================
+  // Slim Fixed Side Rail (Slides in after scroll, auto-hides near #booking)
+  // =========================================================================
+  const sideRail = document.getElementById('sideRail');
+  const railCallBtn = document.getElementById('railCallBtn');
+  const railWaBtn = document.getElementById('railWaBtn');
+  const bookingSectionEl = document.getElementById('booking');
+
+  if (railCallBtn && cleanClinicPhone) {
+    railCallBtn.href = `tel:${cleanClinicPhone}`;
+  }
+  if (railWaBtn) {
+    const waGreet = encodeURIComponent('السلام عليكم، أرغب في الاستفسار أو حجز موعد في عيادة د. أحمد حجازي لجراحة الأورام.');
+    railWaBtn.href = waClinicDigits
+      ? `https://wa.me/${waClinicDigits}?text=${waGreet}`
+      : `https://wa.me/?text=${waGreet}`;
+  }
+
+  if (sideRail) {
+    let bookingInView = false;
+    const syncSideRail = () => {
+      const scrolledEnough = window.scrollY > 220;
+      sideRail.classList.toggle('rail-visible', scrolledEnough && !bookingInView);
+      sideRail.classList.toggle('rail-hidden', bookingInView);
+    };
+    window.addEventListener('scroll', syncSideRail, { passive: true });
+    if (bookingSectionEl && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        bookingInView = entries.some((entry) => entry.isIntersecting);
+        syncSideRail();
+      }, { threshold: 0.12 });
+      obs.observe(bookingSectionEl);
+    }
+    syncSideRail();
+
+    // Gentle touch peek feedback on mobile
+    sideRail.querySelectorAll('.rail-btn').forEach((btn) => {
+      btn.addEventListener('touchstart', () => {
+        btn.classList.add('rail-peek');
+        setTimeout(() => btn.classList.remove('rail-peek'), 900);
+      }, { passive: true });
+    });
+  }
 
   // =========================================================================
   // Lightweight Privacy-Friendly Site Usage Analytics (Synced to Dashboard)
