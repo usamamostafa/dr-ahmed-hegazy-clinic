@@ -249,7 +249,7 @@
 
     // Save booking reliably into Clinic Dashboard DB (v2) + optional Google Sheet API
     try {
-      const STORAGE_KEY = 'dr_hegazy_clinic_db_v2';
+      const STORAGE_KEY = 'dr_hegazy_clinic_db_v3';
       const CONFIG_KEY = 'dr_hegazy_clinic_cfg_v1';
       const newAppt = {
         id: refCode,

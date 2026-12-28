@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <radialGradient id="mammoGlow" cx="62%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#dfe8f2" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#8da2b8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0b1118" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="420" fill="#070c12"/>
+  <rect x="14" y="14" width="612" height="392" rx="12" fill="#0c141f" stroke="#22354a" stroke-width="2"/>
+  <!-- Left MLO view -->
+  <path d="M90,70 C190,85 255,155 245,240 C235,310 170,355 90,365 Z" fill="url(#mammoGlow)" opacity="0.85"/>
+  <circle cx="178" cy="195" r="22" fill="#ffffff" opacity="0.32" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="178" y1="160" x2="178" y2="230" stroke="#38bdf8" stroke-width="1.2" opacity="0.7"/>
+  <line x1="143" y1="195" x2="213" y2="195" stroke="#38bdf8" stroke-width="1.2" opacity="0.7"/>
+  <!-- Right CC view -->
+  <path d="M550,70 C450,85 385,155 395,240 C405,310 470,355 550,365 Z" fill="url(#mammoGlow)" opacity="0.65"/>
+  <!-- Technical HUD -->
+  <text x="32" y="42" fill="#7dd3fc" font-family="sans-serif" font-size="14" font-weight="bold">DIGITAL MAMMOGRAPHY — R-MLO / L-MLO</text>
+  <text x="32" y="62" fill="#94a3b8" font-family="sans-serif" font-size="12">kVp: 28 | mAs: 95 | Lesion Marker: 1.8 x 1.4 cm (UOQ)</text>
+  <text x="32" y="388" fill="#cbd5e1" font-family="sans-serif" font-size="12">DR. AHMED HEGAZY CLINIC — EMR SAMPLE IMAGING</text>
+  <!-- Watermark -->
+  <g transform="translate(320 210) rotate(-14)">
+    <rect x="-155" y="-34" width="310" height="68" rx="12" fill="#061325" fill-opacity="0.72" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="0" y="-4" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="bold">نموذج أشعة ماموجرام تجريبي</text>
+    <text x="0" y="20" text-anchor="middle" fill="#bae6fd" font-family="sans-serif" font-size="12">للتقييم العملي لنظام الملف الطبي</text>
+  </g>
+</svg>

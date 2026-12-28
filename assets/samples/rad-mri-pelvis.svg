@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#06080d"/>
+  <rect x="14" y="14" width="612" height="392" rx="12" fill="#0c111b" stroke="#312e81" stroke-width="2"/>
+  <ellipse cx="320" cy="215" rx="170" ry="135" fill="#1e1b4b" opacity="0.55" stroke="#6366f1" stroke-width="2"/>
+  <ellipse cx="320" cy="215" rx="120" ry="92" fill="#334155" opacity="0.65"/>
+  <circle cx="338" cy="205" r="32" fill="#cbd5e1" opacity="0.5" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="32" y="42" fill="#a5b4fc" font-family="sans-serif" font-size="14" font-weight="bold">MRI 1.5T — T2-WEIGHTED CONTRAST STUDY</text>
+  <text x="32" y="62" fill="#94a3b8" font-family="sans-serif" font-size="12">TR: 4200 ms | TE: 95 ms | FOV: 240 mm</text>
+  <text x="32" y="388" fill="#cbd5e1" font-family="sans-serif" font-size="12">DR. AHMED HEGAZY CLINIC — EMR SAMPLE IMAGING</text>
+  <g transform="translate(320 210) rotate(-14)">
+    <rect x="-155" y="-34" width="310" height="68" rx="12" fill="#061325" fill-opacity="0.74" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="0" y="-4" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="bold">نموذج رنين مغناطيسي تجريبي</text>
+    <text x="0" y="20" text-anchor="middle" fill="#c7d2fe" font-family="sans-serif" font-size="12">صورة تجريبية للتقييم العملي</text>
+  </g>
+</svg>

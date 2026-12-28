@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440">
+  <rect width="640" height="440" fill="#f8fafc"/>
+  <rect x="14" y="14" width="612" height="412" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <!-- Header -->
+  <rect x="14" y="14" width="612" height="84" rx="14" fill="#0b203b"/>
+  <text x="596" y="48" text-anchor="end" fill="#ffffff" font-family="sans-serif" font-size="21" font-weight="bold">عيادة د. أحمد حجازي — استشاري ومدرس جراحة الأورام</text>
+  <text x="596" y="74" text-anchor="end" fill="#99f6e4" font-family="sans-serif" font-size="13">المعهد القومي للأورام — جامعة القاهرة | مدينة نصر • الدقي</text>
+  <!-- Rx symbol -->
+  <text x="44" y="150" fill="#b45309" font-family="Georgia, serif" font-size="38" font-weight="bold">Rx</text>
+  <text x="596" y="134" text-anchor="end" fill="#b45309" font-family="sans-serif" font-size="17" font-weight="bold">روشتة علاج وتعليمات ما بعد العملية</text>
+  <line x1="36" y1="146" x2="604" y2="146" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="590" y="175" text-anchor="end" fill="#1e293b" font-family="sans-serif" font-size="16">• مضاد حيوي واسع المجال — قرص كل 12 ساعة لمدة 7 أيام بعد الأكل</text>
+<text x="590" y="213" text-anchor="end" fill="#1e293b" font-family="sans-serif" font-size="16">• مسكن ومضاد للالتهاب — قرص عند اللزوم بعد الأكل</text>
+<text x="590" y="251" text-anchor="end" fill="#1e293b" font-family="sans-serif" font-size="16">• غيار معقم يوم بعد يوم والحفاظ على الجرح جافاً ونظيفاً</text>
+<text x="590" y="289" text-anchor="end" fill="#1e293b" font-family="sans-serif" font-size="16">• متابعة الدرنقة وتسجيل كمية السوائل يومياً</text>
+<text x="590" y="327" text-anchor="end" fill="#1e293b" font-family="sans-serif" font-size="16">• موعد المتابعة وفك الغرز بالعيادة بعد 7 أيام مع تقرير الباثولوجي</text>
+  <line x1="36" y1="366" x2="604" y2="366" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="596" y="394" text-anchor="end" fill="#64748b" font-family="sans-serif" font-size="12">التوقيع: د. أحمد حجازي — استشاري جراحة الأورام | يرجى إحضار الروشتة عند المتابعة</text>
+  <!-- Watermark -->
+  <g transform="translate(320 250) rotate(-14)">
+    <rect x="-135" y="-28" width="270" height="56" rx="10" fill="#0b203b" fill-opacity="0.12" stroke="#0b203b" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="0" y="6" text-anchor="middle" fill="#0b203b" fill-opacity="0.52" font-family="sans-serif" font-size="20" font-weight="bold">نموذج روشتة تجريبية</text>
+  </g>
+</svg>

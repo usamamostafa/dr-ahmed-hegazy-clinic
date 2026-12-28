@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#05080d"/>
+  <rect x="14" y="14" width="612" height="392" rx="12" fill="#0b121c" stroke="#1e3a5f" stroke-width="2"/>
+  <!-- Ultrasound sector -->
+  <path d="M130,85 L510,85 L570,355 L70,355 Z" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <ellipse cx="320" cy="215" rx="115" ry="62" fill="#475569" opacity="0.6"/>
+  <ellipse cx="290" cy="210" rx="34" ry="26" fill="#0f172a" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 3"/>
+  <!-- Doppler color box -->
+  <rect x="242" y="172" width="96" height="76" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+  <circle cx="282" cy="204" r="6" fill="#ef4444" opacity="0.8"/>
+  <circle cx="300" cy="218" r="5" fill="#3b82f6" opacity="0.8"/>
+  <!-- HUD -->
+  <text x="32" y="42" fill="#2dd4bf" font-family="sans-serif" font-size="14" font-weight="bold">HIGH-RES NECK &amp; THYROID DOPPLER ULTRASOUND</text>
+  <text x="32" y="62" fill="#94a3b8" font-family="sans-serif" font-size="12">Probe: L12-5 | Depth: 4.5 cm | TI-RADS Evaluation</text>
+  <text x="32" y="388" fill="#cbd5e1" font-family="sans-serif" font-size="12">DR. AHMED HEGAZY CLINIC — EMR SAMPLE IMAGING</text>
+  <g transform="translate(320 215) rotate(-14)">
+    <rect x="-150" y="-34" width="300" height="68" rx="12" fill="#061325" fill-opacity="0.74" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="0" y="-4" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="bold">نموذج سونار غدة ورقبة تجريبي</text>
+    <text x="0" y="20" text-anchor="middle" fill="#99f6e4" font-family="sans-serif" font-size="12">صورة تجريبية للتقييم العملي</text>
+  </g>
+</svg>

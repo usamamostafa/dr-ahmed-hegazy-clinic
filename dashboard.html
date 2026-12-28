@@ -498,6 +498,64 @@
     </div>
   </div>
 
+  <!-- Patient Full EMR File Modal (History + Radiology + Prescriptions) -->
+  <div class="modal-bg" id="patientFileModal">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="emrModalTitle">📁 الملف الطبي للمريض</h3>
+          <div id="emrModalSub" style="font-size:0.84rem; color:var(--ink-500); margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-close="patientFileModal">✕</button>
+      </div>
+
+      <div id="emrSummaryGrid" class="emr-summary-grid"></div>
+
+      <div class="emr-section">
+        <h4>🩺 التاريخ المرضي والتقييم الإكلينيكي</h4>
+        <div id="emrHistoryBox" class="emr-history-box"></div>
+      </div>
+
+      <div class="emr-section">
+        <div class="emr-section-head">
+          <h4>🩻 الأشعات والفحوصات المرفقة</h4>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            + رفع صورة أشعة
+            <input type="file" id="emrUploadRad" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+        <div id="emrRadGallery" class="emr-media-grid"></div>
+      </div>
+
+      <div class="emr-section">
+        <div class="emr-section-head">
+          <h4>💊 الروشتات وخطط العلاج المرفقة</h4>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            + رفع صورة روشتة
+            <input type="file" id="emrUploadRx" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+        <div id="emrRxGallery" class="emr-media-grid"></div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-navy btn-sm" data-close="patientFileModal">إغلاق الملف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Medical Image Lightbox -->
+  <div class="modal-bg" id="mediaLightbox" style="z-index:350;">
+    <div class="modal-box" style="max-width:820px; padding:16px;">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <h3 id="lightboxTitle" style="font-size:1rem;">معاينة المرفق الطبي</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close="mediaLightbox">✕ إغلاق</button>
+      </div>
+      <img id="lightboxImg" src="" alt="مرفق طبي" style="width:100%; max-height:72vh; object-fit:contain; border-radius:10px; background:#0b121c;" />
+      <div id="lightboxCaption" style="font-size:0.86rem; color:var(--ink-700); margin-top:10px; text-align:center;"></div>
+    </div>
+  </div>
+
   <script src="dashboard.js"></script>
 </body>
 </html>

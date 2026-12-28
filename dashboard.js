@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'dr_hegazy_clinic_db_v2';
+  const STORAGE_KEY = 'dr_hegazy_clinic_db_v3';
   const CONFIG_KEY = 'dr_hegazy_clinic_cfg_v1';
   const SESSION_KEY = 'dr_hegazy_clinic_session_v1';
 
@@ -80,13 +80,122 @@
     appointments: [
       {
         id: 'APT-001',
-        createdAt: '2026-12-28',
-        name: 'حالة تجريبية — أ. سلمى محمود',
-        phone: '01001234567',
+        caseId: 'CASE-001',
+        createdAt: '2026-12-18',
+        name: 'مريض 1 (نموذج تجريبي)',
+        phone: '01011000001',
         branch: 'عيادة مدينة نصر (ميدان الساعة)',
-        specialty: 'أورام الثدي التجميلية وإعادة البناء',
+        specialty: 'أورام الثدي',
+        preferredDate: '2026-12-20',
+        notes: 'تاريخ مرضي: كتلة غير مؤلمة بالثدي الأيمن 1.8 سم، سونار وماموجرام BI-RADS 4C.',
+        status: 'تم الكشف'
+      },
+      {
+        id: 'APT-002',
+        caseId: 'CASE-002',
+        createdAt: '2026-12-19',
+        name: 'مريض 2 (نموذج تجريبي)',
+        phone: '01011000002',
+        branch: 'عيادة الدقي (مركز كابيتال مصر للأورام)',
+        specialty: 'أورام الثدي',
+        preferredDate: '2026-12-22',
+        notes: 'تاريخ مرضي: ورم بالثدي الأيسر 2.2 سم بعد علاج كيماوي تمهيدي، مرشحة للاستئصال التجميلي.',
+        status: 'تم الكشف'
+      },
+      {
+        id: 'APT-003',
+        caseId: 'CASE-003',
+        createdAt: '2026-12-20',
+        name: 'مريض 3 (نموذج تجريبي)',
+        phone: '01122000003',
+        branch: 'عيادة مدينة نصر (ميدان الساعة)',
+        specialty: 'أورام الثدي',
+        preferredDate: '2026-12-23',
+        notes: 'تاريخ مرضي: متابعة لإعادة بناء الثدي بعد استئصال سابق، لا أمراض مزمنة.',
+        status: 'تم الكشف'
+      },
+      {
+        id: 'APT-004',
+        caseId: 'CASE-004',
+        createdAt: '2026-12-21',
+        name: 'مريض 4 (نموذج تجريبي)',
+        phone: '01233000004',
+        branch: 'عيادة الدقي (مركز كابيتال مصر للأورام)',
+        specialty: 'الرأس والرقبة',
+        preferredDate: '2026-12-25',
+        notes: 'تاريخ مرضي: عقيدة بالغدة الدرقية 2.6 سم مع نتيجة عينة إبرة Bethesda V.',
+        status: 'تم الكشف'
+      },
+      {
+        id: 'APT-005',
+        caseId: 'CASE-005',
+        createdAt: '2026-12-22',
+        name: 'مريض 5 (نموذج تجريبي)',
+        phone: '01044000005',
+        branch: 'عيادة مدينة نصر (ميدان الساعة)',
+        specialty: 'الرأس والرقبة',
+        preferredDate: '2026-12-26',
+        notes: 'تاريخ مرضي: تورم تدريجي بالغدة النكافية اليمنى منذ 8 أشهر بدون ضعف بعصب الوجه.',
+        status: 'مؤكد'
+      },
+      {
+        id: 'APT-006',
+        caseId: 'CASE-006',
+        createdAt: '2026-12-23',
+        name: 'مريض 6 (نموذج تجريبي)',
+        phone: '01155000006',
+        branch: 'عيادة الدقي (مركز كابيتال مصر للأورام)',
+        specialty: 'الرأس والرقبة',
+        preferredDate: '2026-12-27',
+        notes: 'تاريخ مرضي: قرحة مزمنة بالجانب الأيمن من اللسان منذ 4 أشهر مع خزعة مؤكدة.',
+        status: 'مؤكد'
+      },
+      {
+        id: 'APT-007',
+        caseId: 'CASE-007',
+        createdAt: '2026-12-24',
+        name: 'مريض 7 (نموذج تجريبي)',
+        phone: '01266000007',
+        branch: 'عيادة مدينة نصر (ميدان الساعة)',
+        specialty: 'أورام نسائية',
+        preferredDate: '2026-12-28',
+        notes: 'تاريخ مرضي: كيس مركب بالمبيض الأيمن 7 سم مع ارتفاع طفيف في دلالة CA-125.',
+        status: 'مؤكد'
+      },
+      {
+        id: 'APT-008',
+        caseId: 'CASE-008',
+        createdAt: '2026-12-25',
+        name: 'مريض 8 (نموذج تجريبي)',
+        phone: '01077000008',
+        branch: 'عيادة الدقي (مركز كابيتال مصر للأورام)',
+        specialty: 'الجهاز الهضمي والكلى',
+        preferredDate: '2026-12-29',
+        notes: 'تاريخ مرضي: أنيميا نقص حديد وتغير بحركة الأمعاء، منظار قولون أظهر ورماً بالقولون الصاعد.',
+        status: 'جديد'
+      },
+      {
+        id: 'APT-009',
+        caseId: 'CASE-009',
+        createdAt: '2026-12-26',
+        name: 'مريض 9 (نموذج تجريبي)',
+        phone: '01588000009',
+        branch: 'استشارة أونلاين (30 دقيقة)',
+        specialty: 'الجهاز الهضمي والكلى',
         preferredDate: '2026-12-30',
-        notes: 'أشعة ماموجرام وسونار جاهزة للمراجعة',
+        notes: 'تاريخ مرضي: اكتشاف عرضي لكتلة 3.4 سم بالقطب العلوي للكلية اليسرى بالسونار والأشعة المقطعية.',
+        status: 'جديد'
+      },
+      {
+        id: 'APT-010',
+        caseId: 'CASE-010',
+        createdAt: '2026-12-27',
+        name: 'مريض 10 (نموذج تجريبي)',
+        phone: '01099000010',
+        branch: 'عيادة مدينة نصر (ميدان الساعة)',
+        specialty: 'أورام الثدي',
+        preferredDate: '2026-12-31',
+        notes: 'تاريخ مرضي: سيدة 44 عاماً، تاريخ عائلي لأورام الثدي، استئصال تحفظي مقترح مع العقدة الحارسة.',
         status: 'جديد'
       }
     ],
@@ -102,41 +211,276 @@
       { id: 'OP-09', specialty: 'الجهاز الهضمي والكلى', name: 'جراحات أورام الكلى', stay: '2-4 أيام', labs: 'صورة دم، وظائف كلى وكبد، سيولة، أشعة مقطعية على المسالك، رسم قلب', instructions: 'صيام 8 ساعات، قياس السوائل الخارجة والداخلة بعد الجراحة' }
     ],
     hospitals: [
-      { id: 'H-01', name: 'مستشفى كليوباترا (نموذج تجريبي)', location: 'مصر الجديدة / القاهرة', tier: 'فندقي', coordinator: 'أ. محمد علي (نموذج)', phone: '01000000001', maps: 'https://www.google.com/maps/search/?api=1&query=Cleopatra+Hospital+Heliopolis+Cairo', notes: 'تقبل تأمين - يُرجى الحجز قبل 48 ساعة' },
-      { id: 'H-02', name: 'مستشفى دار الفؤاد (نموذج تجريبي)', location: 'مدينة نصر / القاهرة', tier: 'فندقي', coordinator: 'أ. سارة أحمد (نموذج)', phone: '01000000002', maps: 'https://www.google.com/maps/search/?api=1&query=Dar+Al+Fouad+Hospital+Nasr+City+Cairo', notes: 'كاش + تأمين طبي' },
-      { id: 'H-03', name: 'مستشفى الصفا التخصصي (نموذج تجريبي)', location: 'المهندسين / الجيزة', tier: 'درجة أولى', coordinator: 'أ. خالد حسن (نموذج)', phone: '01000000003', maps: 'https://www.google.com/maps/search/?api=1&query=El+Safa+Hospital+Mohandessin+Giza', notes: 'تأكيد أكياس الدم مسبقاً' }
+      { id: 'H-01', name: 'مستشفى كليوباترا (نموذج تجريبي)', location: 'شارع صلاح سالم، مصر الجديدة — القاهرة', tier: 'فندقي', coordinator: 'أ. محمد علي (نموذج)', phone: '01000000001', maps: 'https://www.google.com/maps/search/?api=1&query=Cleopatra+Hospital+Heliopolis+Cairo', notes: 'غرف عمليات مجهزة بالكامل + رعاية مركزة + تأمين طبي وكاش' },
+      { id: 'H-02', name: 'مستشفى دار الفؤاد (نموذج تجريبي)', location: 'تقاطع طريق النصر مع يوسف عباس، مدينة نصر — القاهرة', tier: 'فندقي', coordinator: 'أ. سارة أحمد (نموذج)', phone: '01000000002', maps: 'https://www.google.com/maps/search/?api=1&query=Dar+Al+Fouad+Hospital+Nasr+City+Cairo', notes: 'كاش + أغلب شركات التأمين الطبي + جناح عمليات مناظير متقدم' },
+      { id: 'H-03', name: 'مستشفى الصفا التخصصي (نموذج تجريبي)', location: 'ميدان الحجاز، المهندسين — الجيزة', tier: 'درجة أولى', coordinator: 'أ. خالد حسن (نموذج)', phone: '01000000003', maps: 'https://www.google.com/maps/search/?api=1&query=El+Safa+Hospital+Mohandessin+Giza', notes: 'تأكيد أكياس الدم مسبقاً + رعاية ما بعد الجراحة' },
+      { id: 'H-04', name: 'مستشفى السلام الدولي (نموذج تجريبي)', location: 'كورنيش النيل، المعادي — القاهرة', tier: 'فندقي', coordinator: 'أ. رنا طارق (نموذج)', phone: '01000000004', maps: 'https://www.google.com/maps/search/?api=1&query=As+Salam+International+Hospital+Maadi+Cairo', notes: 'اعتماد JCI + وحدة عناية مركزة أورام + حجز قبل 48 ساعة' },
+      { id: 'H-05', name: 'المستشفى السعودي الألماني (نموذج تجريبي)', location: 'شارع جوزيف تيتو، النزهة الجديدة — القاهرة', tier: 'فندقي', coordinator: 'أ. محمود سامي (نموذج)', phone: '01000000005', maps: 'https://www.google.com/maps/search/?api=1&query=Saudi+German+Hospital+Cairo', notes: 'غرف عمليات حديثة + قسم أشعة وباثولوجي سريع (Frozen Section)' },
+      { id: 'H-06', name: 'مستشفى وادي النيل (نموذج تجريبي)', location: 'حدائق القبة — القاهرة', tier: 'درجة أولى', coordinator: 'أ. هبة إبراهيم (نموذج)', phone: '01000000006', maps: 'https://www.google.com/maps/search/?api=1&query=Wadi+El+Nil+Hospital+Cairo', notes: 'مناسب لجراحات الأورام الكبرى + توفر بنك دم ورعاية مركزة' }
     ],
     operations: [
       {
         caseId: 'CASE-001',
-        patient: 'مريض تجريبي (يمكن تعديله أو حذفه)',
-        phone: '201001234567',
-        diagnosis: 'ورم حميد بالثدي الأيمن',
+        patient: 'مريض 1 (نموذج تجريبي)',
+        phone: '01011000001',
+        visitDate: '2026-12-20',
+        diagnosis: 'ورم موضعي بالربع العلوي الخارجي للثدي الأيمن (1.8 سم)',
+        medicalHistory: 'سيدة 42 عاماً — لا تعاني من ضغط أو سكر. اكتشفت كتلة غير مؤلمة بالثدي الأيمن منذ شهرين. عينة الإبرة (Tru-Cut) أظهرت IDC Grade II، مستقبلات هرمونية إيجابية (ER+/PR+, HER2-). خطة الجراحة: استئصال تحفظي مع فحص العقدة الحارسة.',
         specialty: 'أورام الثدي',
         procedure: 'جراحات أورام الثدي',
         hospital: 'مستشفى كليوباترا (نموذج تجريبي)',
-        date: '2026-12-29',
+        date: '2026-12-24',
+        time: '09:30',
+        anesthesia: 'كلي',
+        status: 'تمت',
+        surgeonFee: 28000,
+        hospitalEst: 22000,
+        paid: 28000,
+        notes: 'تمت الجراحة بنجاح مع حدود أمان سليمة، المتابعة لفك الغرز ومراجعة الباثولوجي.',
+        radiology: [
+          { title: 'ماموجرام وسونار ثدي رقمي', date: '2026-12-18', src: 'assets/samples/rad-mammogram.svg', note: 'كتلة 1.8×1.4 سم بالربع العلوي الخارجي — BI-RADS 4C' }
+        ],
+        prescriptions: [
+          { title: 'روشتة ما بعد الجراحة والمتابعة', date: '2026-12-24', src: 'assets/samples/rx-postop.svg', note: 'مضاد حيوي + مسكن + غيار معقم + موعد متابعة بعد أسبوع' }
+        ]
+      },
+      {
+        caseId: 'CASE-002',
+        patient: 'مريض 2 (نموذج تجريبي)',
+        phone: '01011000002',
+        visitDate: '2026-12-22',
+        diagnosis: 'ورم بالثدي الأيسر بعد استجابة ممتازة للعلاج التمهيدي',
+        medicalHistory: 'سيدة 38 عاماً — أتمت 6 جلسات علاج كيماوي تمهيدي (Neoadjuvant) مع انكماش الورم من 4 سم إلى 1.2 سم. تم التخطيط لجراحة أونكوبلاستي تجميلية للحفاظ على التناسق الكامل للثديين.',
+        specialty: 'أورام الثدي',
+        procedure: 'جراحات أورام الثدي التجميلية',
+        hospital: 'مستشفى دار الفؤاد (نموذج تجريبي)',
+        date: '2026-12-26',
+        time: '11:00',
+        anesthesia: 'كلي',
+        status: 'تمت',
+        surgeonFee: 35000,
+        hospitalEst: 26000,
+        paid: 30000,
+        notes: 'نتيجة تجميلية ممتازة، متبقي 5,000 ج.م عند زيارة المتابعة.',
+        radiology: [
+          { title: 'ماموجرام متابعة بعد الكيماوي التمهيدي', date: '2026-12-20', src: 'assets/samples/rad-mammogram.svg', note: 'استجابة جزئية ممتازة وتراجع حجم الكتلة إلى 1.2 سم' }
+        ],
+        prescriptions: [
+          { title: 'روشتة علاج ما بعد الأونكوبلاستي', date: '2026-12-26', src: 'assets/samples/rx-postop.svg', note: 'تعليمات الحمالة الطبية والعلاج الدوائي' }
+        ]
+      },
+      {
+        caseId: 'CASE-003',
+        patient: 'مريض 3 (نموذج تجريبي)',
+        phone: '01122000003',
+        visitDate: '2026-12-23',
+        diagnosis: 'إعادة بناء مؤجل للثدي الأيمن بعد استئصال سابق',
+        medicalHistory: 'سيدة 45 عاماً — خضعت لاستئصال ثدي منذ عامين وأتمت العلاج الإشعاعي والهرموني بنجاح، الفحوصات الدورية سليمة تماماً ولا توجد أي بؤر نشطة. راغبة في إعادة بناء الثدي.',
+        specialty: 'أورام الثدي',
+        procedure: 'إعادة بناء الثدي',
+        hospital: 'مستشفى السلام الدولي (نموذج تجريبي)',
+        date: '2026-12-30',
         time: '10:00',
         anesthesia: 'كلي',
         status: 'مؤكد',
-        surgeonFee: 25000,
-        hospitalEst: 18000,
+        surgeonFee: 42000,
+        hospitalEst: 32000,
+        paid: 20000,
+        notes: 'تم حجز المشد الطبي وتأكيد غرفة العمليات.',
+        radiology: [
+          { title: 'أشعة متابعة قبل إعادة البناء', date: '2026-12-21', src: 'assets/samples/rad-mammogram.svg', note: 'فحص سليم بالكامل قبل إجراء إعادة البناء' }
+        ],
+        prescriptions: [
+          { title: 'روشتة تحضير ما قبل الجراحة', date: '2026-12-23', src: 'assets/samples/rx-preop.svg', note: 'التحاليل المطلوبة وتقييم التخدير والصيام' }
+        ]
+      },
+      {
+        caseId: 'CASE-004',
+        patient: 'مريض 4 (نموذج تجريبي)',
+        phone: '01233000004',
+        visitDate: '2026-12-25',
+        diagnosis: 'عقيدة مشتبهة بالفص الأيمن للغدة الدرقية (2.6 سم)',
+        medicalHistory: 'مريض 36 عاماً — يشكو من تورم بسيط بأسفل الرقبة منذ 5 أشهر بدون صعوبة بلع أو بحة صوت. وظائف الغدة الدرقية طبيعية (Euthyroid)، عينة الإبرة Bethesda V (Papillary Thyroid Carcinoma suspected).',
+        specialty: 'الرأس والرقبة',
+        procedure: 'جراحات أورام الغدة الدرقية',
+        hospital: 'المستشفى السعودي الألماني (نموذج تجريبي)',
+        date: '2026-12-29',
+        time: '09:00',
+        anesthesia: 'كلي',
+        status: 'مؤكد',
+        surgeonFee: 26000,
+        hospitalEst: 19000,
+        paid: 15000,
+        notes: 'استخدام جهاز مراقبة العصب الصوتي (Nerve Monitor) أثناء الجراحة.',
+        radiology: [
+          { title: 'سونار دوبلر عالي الدقة على الغدة الدرقية والرقبة', date: '2026-12-22', src: 'assets/samples/rad-neck-us.svg', note: 'عقيدة 2.6 سم بالفص الأيمن مع تكلسات دقيقة (TI-RADS 5)' }
+        ],
+        prescriptions: [
+          { title: 'روشتة تحضير جراحة الغدة الدرقية', date: '2026-12-25', src: 'assets/samples/rx-preop.svg', note: 'تحليل كالسيوم + TSH/FT4 + تقييم الأحبال الصوتية' }
+        ]
+      },
+      {
+        caseId: 'CASE-005',
+        patient: 'مريض 5 (نموذج تجريبي)',
+        phone: '01044000005',
+        visitDate: '2026-12-26',
+        diagnosis: 'ورم مختلط بالفص السطحي للغدة النكافية اليمنى',
+        medicalHistory: 'مريض 49 عاماً — مدخن سابق، ضغط دم مضبوط بالعلاج. تورم غير مؤلم أسفل الأذن اليمنى منذ 8 أشهر، حركة عصب الوجه سليمة 100%. أشعة الرنين تؤكد وجود Pleomorphic Adenoma.',
+        specialty: 'الرأس والرقبة',
+        procedure: 'جراحات أورام الغدة النكافية',
+        hospital: 'مستشفى الصفا التخصصي (نموذج تجريبي)',
+        date: '2027-01-02',
+        time: '12:00',
+        anesthesia: 'كلي',
+        status: 'مؤكد',
+        surgeonFee: 29000,
+        hospitalEst: 21000,
         paid: 10000,
-        notes: 'مثال مطابق لملف Google Sheet — اضغط تعديل لتحديثه'
+        notes: 'استئصال الفص السطحي مع الحفاظ الكامل على العصب السابع.',
+        radiology: [
+          { title: 'سونار ورنين على الغدة النكافية والرقبة', date: '2026-12-24', src: 'assets/samples/rad-neck-us.svg', note: 'ورم محدد الحواف بالفص السطحي للغدة النكافية 2.8 سم' }
+        ],
+        prescriptions: [
+          { title: 'روشتة التحضير قبل العملية', date: '2026-12-26', src: 'assets/samples/rx-preop.svg', note: 'ضبط الضغط + التحاليل الأساسية قبل التخدير' }
+        ]
+      },
+      {
+        caseId: 'CASE-006',
+        patient: 'مريض 6 (نموذج تجريبي)',
+        phone: '01155000006',
+        visitDate: '2026-12-27',
+        diagnosis: 'ورم مبكر بالجانب الأيمن للسان (T1N0M0)',
+        medicalHistory: 'مريض 54 عاماً — سكر من النوع الثاني مضبوط (HbA1c 6.7%). قرحة بالجانب الأيمن للسان لم تلتئم منذ 4 أشهر. الخزعة أظهرت Squamous Cell Carcinoma مبكر بدون تضخم بالغدد الليمفاوية بالرنين.',
+        specialty: 'الرأس والرقبة',
+        procedure: 'جراحات أورام اللسان',
+        hospital: 'مستشفى وادي النيل (نموذج تجريبي)',
+        date: '2027-01-04',
+        time: '10:30',
+        anesthesia: 'كلي',
+        status: 'قيد التجهيز',
+        surgeonFee: 38000,
+        hospitalEst: 28000,
+        paid: 10000,
+        notes: 'تنسيق Frozen Section داخل العمليات لضمان حدود أمان كاملة.',
+        radiology: [
+          { title: 'رنين مغناطيسي بالصبغة على اللسان والرقبة', date: '2026-12-25', src: 'assets/samples/rad-mri-pelvis.svg', note: 'آفة سطحية 1.7 سم بالجانب الأيمن للسان دون غزو عميق' }
+        ],
+        prescriptions: [
+          { title: 'روشتة تحضير ما قبل الجراحة', date: '2026-12-27', src: 'assets/samples/rx-preop.svg', note: 'غسول مطهر للفم + تحاليل التخدير وضبط السكر' }
+        ]
+      },
+      {
+        caseId: 'CASE-007',
+        patient: 'مريض 7 (نموذج تجريبي)',
+        phone: '01266000007',
+        visitDate: '2026-12-28',
+        diagnosis: 'ورم مركب بالمبيض الأيمن (7 سم) لتقييم جراحي شامل',
+        medicalHistory: 'سيدة 58 عاماً — بعد انقطاع الطمث بـ 6 سنوات. شعور بامتلاء أسفل البطن منذ شهرين. الرنين المغناطيسي أظهر كتلة مركبة بالمبيض الأيمن مع دلالة CA-125 = 84 ولا توجد بؤر ثانوية بالبطن.',
+        specialty: 'أورام نسائية',
+        procedure: 'جراحات أورام نسائية',
+        hospital: 'مستشفى كليوباترا (نموذج تجريبي)',
+        date: '2027-01-05',
+        time: '09:00',
+        anesthesia: 'كلي',
+        status: 'قيد التجهيز',
+        surgeonFee: 40000,
+        hospitalEst: 34000,
+        paid: 15000,
+        notes: 'تجهيز كيسي دم احتياطي وموافقة التأمين الطبي.',
+        radiology: [
+          { title: 'رنين مغناطيسي بالصبغة على الحوض', date: '2026-12-26', src: 'assets/samples/rad-mri-pelvis.svg', note: 'كتلة مركبة 7 سم بالمبيض الأيمن — لا يوجد استسقاء بالبطن' }
+        ],
+        prescriptions: [
+          { title: 'روشتة التحضير وتفريغ الأمعاء', date: '2026-12-28', src: 'assets/samples/rx-preop.svg', note: 'تحاليل سيولة ودلالات أورام + تحضير ما قبل الجراحة' }
+        ]
+      },
+      {
+        caseId: 'CASE-008',
+        patient: 'مريض 8 (نموذج تجريبي)',
+        phone: '01077000008',
+        visitDate: '2026-12-29',
+        diagnosis: 'ورم بالقولون الصاعد — استئصال بالمنظار الجراحي',
+        medicalHistory: 'مريض 61 عاماً — يعاني من أنيميا مزمنة (Hb 9.8) وفقدان وزن 5 كجم خلال 3 أشهر. منظار القولون والعينة أثبتا Adenocarcinoma بالقولون الصاعد، والأشعة المقطعية للصدر والبطن خالية من أي انتشار.',
+        specialty: 'الجهاز الهضمي والكلى',
+        procedure: 'جراحات أورام الجهاز الهضمي',
+        hospital: 'مستشفى دار الفؤاد (نموذج تجريبي)',
+        date: '2027-01-07',
+        time: '08:30',
+        anesthesia: 'كلي',
+        status: 'قيد التجهيز',
+        surgeonFee: 48000,
+        hospitalEst: 42000,
+        paid: 12000,
+        notes: 'بروتوكول تحضير القولون + حجز سرير رعاية متوسطة لليلة الأولى.',
+        radiology: [
+          { title: 'أشعة مقطعية بالصبغة على البطن والحوض والصدر', date: '2026-12-27', src: 'assets/samples/rad-ct-abdomen.svg', note: 'سماكة موضعية بجدار القولون الصاعد — الكبد والرئتان سليمتان' }
+        ],
+        prescriptions: [
+          { title: 'روشتة تصحيح الأنيميا وتحضير القولون', date: '2026-12-29', src: 'assets/samples/rx-preop.svg', note: 'حديد وريدي قبل الجراحة + تحضير القولون قبل العملية بـ 24 ساعة' }
+        ]
+      },
+      {
+        caseId: 'CASE-009',
+        patient: 'مريض 9 (نموذج تجريبي)',
+        phone: '01588000009',
+        visitDate: '2026-12-30',
+        diagnosis: 'ورم موضعي بالقطب العلوي للكلية اليسرى (3.4 سم)',
+        medicalHistory: 'مريض 52 عاماً — اكتُشفت الكتلة بالصدفة أثناء سونار روتيني على البطن. وظائف الكلى طبيعية (Creatinine 0.9). مرشح للاستئصال الجزئي للورم مع الحفاظ على الكلية (Partial Nephrectomy).',
+        specialty: 'الجهاز الهضمي والكلى',
+        procedure: 'جراحات أورام الكلى',
+        hospital: 'مستشفى السلام الدولي (نموذج تجريبي)',
+        date: '2027-01-09',
+        time: '10:00',
+        anesthesia: 'كلي',
+        status: 'قيد التجهيز',
+        surgeonFee: 45000,
+        hospitalEst: 38000,
+        paid: 10000,
+        notes: 'مراجعة شرايين الكلية ثلاثية الأبعاد قبل الاستئصال الجزئي.',
+        radiology: [
+          { title: 'أشعة مقطعية ثلاثية المراحل على المسالك والكلى', date: '2026-12-28', src: 'assets/samples/rad-ct-abdomen.svg', note: 'كتلة محددة 3.4 سم بالقطب العلوي للكلية اليسرى — Renal Vein سليم' }
+        ],
+        prescriptions: [
+          { title: 'روشتة التحضير وتقييم وظائف الكلى', date: '2026-12-30', src: 'assets/samples/rx-preop.svg', note: 'وظائف كلى + شوارد الدم + تقييم قلب وتخدير' }
+        ]
+      },
+      {
+        caseId: 'CASE-010',
+        patient: 'مريض 10 (نموذج تجريبي)',
+        phone: '01099000010',
+        visitDate: '2026-12-31',
+        diagnosis: 'كتلة حميدة متكررة بالثدي الأيسر — استئصال تجميلي تحفظي',
+        medicalHistory: 'سيدة 33 عاماً — تاريخ عائلي من الدرجة الثانية، تعاني من ورم ليفي غدي كبير (Giant Fibroadenoma 4.2 سم) يسبب ألماً وشكلاً غير متناسق. خطة الجراحة: استئصال من خلال جرح تجميلي مخفي حول الهالة.',
+        specialty: 'أورام الثدي',
+        procedure: 'جراحات أورام الثدي التجميلية',
+        hospital: 'المستشفى السعودي الألماني (نموذج تجريبي)',
+        date: '2027-01-11',
+        time: '13:00',
+        anesthesia: 'كلي',
+        status: 'مؤكد',
+        surgeonFee: 22000,
+        hospitalEst: 16000,
+        paid: 22000,
+        notes: 'جراحة يوم واحد (Day Case) — خروج في نفس اليوم مساءً.',
+        radiology: [
+          { title: 'سونار ثدي عالي الدقة', date: '2026-12-28', src: 'assets/samples/rad-mammogram.svg', note: 'ورم ليفي غدي محدد الحواف 4.2 سم بالثدي الأيسر — BI-RADS 3' }
+        ],
+        prescriptions: [
+          { title: 'روشتة المتابعة الدورية والوقاية', date: '2026-12-31', src: 'assets/samples/rx-followup.svg', note: 'فيتامين د + سونار متابعة بعد 6 أشهر' }
+        ]
       }
     ],
     checklists: [
-      {
-        caseId: 'CASE-001',
-        patient: 'مريض تجريبي (يمكن تعديله أو حذفه)',
-        date: '2026-12-29',
-        labs: 'تم',
-        imaging: 'تم',
-        anesthesia: 'ناقص',
-        bloodIcu: 'غير مطلوب',
-        insurance: 'تم',
-        followUpDate: '2027-01-05'
-      }
+      { caseId: 'CASE-001', patient: 'مريض 1 (نموذج تجريبي)', date: '2026-12-24', labs: 'تم', imaging: 'تم', anesthesia: 'تم', bloodIcu: 'غير مطلوب', insurance: 'تم', followUpDate: '2026-12-31' },
+      { caseId: 'CASE-002', patient: 'مريض 2 (نموذج تجريبي)', date: '2026-12-26', labs: 'تم', imaging: 'تم', anesthesia: 'تم', bloodIcu: 'غير مطلوب', insurance: 'تم', followUpDate: '2027-01-02' },
+      { caseId: 'CASE-003', patient: 'مريض 3 (نموذج تجريبي)', date: '2026-12-30', labs: 'تم', imaging: 'تم', anesthesia: 'تم', bloodIcu: 'غير مطلوب', insurance: 'تم', followUpDate: '2027-01-06' },
+      { caseId: 'CASE-004', patient: 'مريض 4 (نموذج تجريبي)', date: '2026-12-29', labs: 'تم', imaging: 'تم', anesthesia: 'ناقص', bloodIcu: 'غير مطلوب', insurance: 'تم', followUpDate: '2027-01-05' },
+      { caseId: 'CASE-005', patient: 'مريض 5 (نموذج تجريبي)', date: '2027-01-02', labs: 'تم', imaging: 'تم', anesthesia: 'ناقص', bloodIcu: 'غير مطلوب', insurance: 'غير مطلوب', followUpDate: '2027-01-09' },
+      { caseId: 'CASE-006', patient: 'مريض 6 (نموذج تجريبي)', date: '2027-01-04', labs: 'تم', imaging: 'تم', anesthesia: 'ناقص', bloodIcu: 'ناقص', insurance: 'تم', followUpDate: '2027-01-12' },
+      { caseId: 'CASE-007', patient: 'مريض 7 (نموذج تجريبي)', date: '2027-01-05', labs: 'تم', imaging: 'تم', anesthesia: 'ناقص', bloodIcu: 'ناقص', insurance: 'ناقص', followUpDate: '2027-01-13' },
+      { caseId: 'CASE-008', patient: 'مريض 8 (نموذج تجريبي)', date: '2027-01-07', labs: 'ناقص', imaging: 'تم', anesthesia: 'ناقص', bloodIcu: 'ناقص', insurance: 'تم', followUpDate: '2027-01-15' },
+      { caseId: 'CASE-009', patient: 'مريض 9 (نموذج تجريبي)', date: '2027-01-09', labs: 'تم', imaging: 'تم', anesthesia: 'ناقص', bloodIcu: 'ناقص', insurance: 'غير مطلوب', followUpDate: '2027-01-16' },
+      { caseId: 'CASE-010', patient: 'مريض 10 (نموذج تجريبي)', date: '2027-01-11', labs: 'تم', imaging: 'تم', anesthesia: 'تم', bloodIcu: 'غير مطلوب', insurance: 'تم', followUpDate: '2027-01-18' }
     ]
   };
 
@@ -164,6 +508,13 @@
         if (Array.isArray(saved.operations) && saved.operations.length) base.operations = saved.operations;
         if (Array.isArray(saved.checklists) && saved.checklists.length) base.checklists = saved.checklists;
         if (Array.isArray(saved.users) && saved.users.length) base.users = saved.users;
+      } else {
+        // Carry over any real bookings saved in v2 before upgrading to v3
+        const prev = JSON.parse(localStorage.getItem('dr_hegazy_clinic_db_v2') || 'null');
+        if (prev && Array.isArray(prev.appointments)) {
+          const customAppts = prev.appointments.filter((a) => !String(a.name || '').includes('حالة تجريبية'));
+          if (customAppts.length) base.appointments = [...customAppts, ...base.appointments];
+        }
       }
     } catch {}
     return base;
@@ -524,8 +875,9 @@
           </select>
         </td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${a.caseId ? `<button type="button" class="btn btn-outline btn-sm js-open-emr" data-case="${a.caseId}">📁 الملف الطبي</button>` : ''}
           ${hasPerm('manageOperations') ? `<button type="button" class="btn btn-teal btn-sm js-convert-op" data-idx="${idx}">تحويل لعملية</button>` : ''}
-          <a href="https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}" target="_blank" class="btn btn-wa btn-sm">إرسال تأكيد واتساب</a>
+          <a href="https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}" target="_blank" class="btn btn-wa btn-sm">تأكيد واتساب</a>
         </td>
       </tr>`;
     }).join('');
@@ -558,6 +910,7 @@
         <td class="doctor-only"><strong>${fmt(o.surgeonFee)} ج.م</strong><div style="font-size:0.76rem; color:var(--ink-500);">المستشفى: ${fmt(o.hospitalEst)}</div></td>
         <td class="doctor-only"><span style="color:var(--ok-ink); font-weight:700;">${fmt(o.paid)}</span> / <span style="color:${rem > 0 ? 'var(--danger-ink)' : 'var(--ok-ink)'}; font-weight:700;">${fmt(rem)}</span></td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-teal btn-sm js-open-emr" data-case="${o.caseId}">📁 الملف الطبي (${(o.radiology?.length || 0) + (o.prescriptions?.length || 0)})</button>
           <button type="button" class="btn btn-outline btn-sm js-edit-op" data-idx="${idx}">تعديل</button>
           <a href="https://wa.me/${cleanPhone(o.phone)}?text=${prepText}" target="_blank" class="btn btn-wa btn-sm">تعليمات واتساب</a>
         </td>
@@ -709,6 +1062,14 @@
         saveDB();
       }
     }
+    if (e.target.classList.contains('js-open-emr')) openPatientFile(e.target.dataset.case);
+    const mediaCard = e.target.closest('.emr-media-card');
+    if (mediaCard) {
+      document.getElementById('lightboxTitle').textContent = mediaCard.dataset.title || 'معاينة المرفق الطبي';
+      document.getElementById('lightboxImg').src = mediaCard.dataset.src || '';
+      document.getElementById('lightboxCaption').textContent = mediaCard.dataset.note || '';
+      document.getElementById('mediaLightbox').classList.add('open');
+    }
     if (e.target.classList.contains('js-edit-op')) openOpModal(Number(e.target.dataset.idx));
     if (e.target.classList.contains('js-convert-op')) {
       const a = db.appointments[Number(e.target.dataset.idx)];
@@ -716,6 +1077,71 @@
     }
     if (e.target.dataset.close) document.getElementById(e.target.dataset.close)?.classList.remove('open');
   });
+
+  // Patient Full EMR File Viewer (Medical History + Radiology + Prescriptions)
+  let activeEmrCaseId = null;
+  function openPatientFile(caseId) {
+    const op = db.operations.find((o) => o.caseId === caseId);
+    if (!op) return;
+    activeEmrCaseId = caseId;
+    const hosp = db.hospitals.find((h) => h.name === op.hospital);
+
+    document.getElementById('emrModalTitle').textContent = `📁 الملف الطبي — ${op.patient} (${op.caseId})`;
+    document.getElementById('emrModalSub').textContent = `الهاتف: ${op.phone} • تاريخ الزيارة: ${op.visitDate || op.date || '—'} • التخصص: ${op.specialty}`;
+
+    document.getElementById('emrSummaryGrid').innerHTML = `
+      <div class="emr-meta-card"><span>العملية المقررة من الدليل</span><strong>${op.procedure}</strong></div>
+      <div class="emr-meta-card"><span>المستشفى</span><strong>${op.hospital}</strong>${hosp?.maps ? ` <a href="${hosp.maps}" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem; color:var(--teal-700); display:inline-block; margin-top:3px;">📍 خرائط جوجل</a>` : ''}</div>
+      <div class="emr-meta-card"><span>موعد العملية والحالة</span><strong>${op.date || '—'} (${op.status})</strong></div>
+    `;
+
+    document.getElementById('emrHistoryBox').innerHTML = `
+      <div style="font-weight:800; color:var(--navy-900); margin-bottom:6px;">التشخيص: ${op.diagnosis}</div>
+      <div>${op.medicalHistory || op.notes || 'لا توجد ملاحظات تاريخ مرضي إضافية.'}</div>
+    `;
+
+    const renderGallery = (items, emptyText) => {
+      if (!items || !items.length) return `<div style="font-size:0.86rem; color:var(--ink-500); padding:10px 0;">${emptyText}</div>`;
+      return items.map((item) => `
+        <div class="emr-media-card" data-src="${item.src}" data-title="${item.title}" data-note="${item.note || ''}">
+          <img src="${item.src}" alt="${item.title}" />
+          <div class="emr-media-cap">
+            <strong>${item.title}</strong>
+            <span>${item.date || ''} • اضغط للتكبير 🔍</span>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    document.getElementById('emrRadGallery').innerHTML = renderGallery(op.radiology, 'لا توجد صور أشعة مرفقة بعد — اضغط (+ رفع صورة أشعة) لإضافة أشعة.');
+    document.getElementById('emrRxGallery').innerHTML = renderGallery(op.prescriptions, 'لا توجد روشتات مرفقة بعد — اضغط (+ رفع صورة روشتة) لإضافة روشتة.');
+    document.getElementById('patientFileModal').classList.add('open');
+  }
+
+  function bindEmrUpload(inputId, targetField, defaultTitle) {
+    document.getElementById(inputId)?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !activeEmrCaseId) return;
+      const op = db.operations.find((o) => o.caseId === activeEmrCaseId);
+      if (!op) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!Array.isArray(op[targetField])) op[targetField] = [];
+        op[targetField].unshift({
+          title: file.name.replace(/\.[^.]+$/, '') || defaultTitle,
+          date: new Date().toISOString().slice(0, 10),
+          src: reader.result,
+          note: 'تم رفع المرفق من لوحة التحكم'
+        });
+        saveDB(false);
+        openPatientFile(activeEmrCaseId);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+  }
+  bindEmrUpload('emrUploadRad', 'radiology', 'أشعة جديدة');
+  bindEmrUpload('emrUploadRx', 'prescriptions', 'روشتة جديدة');
 
   document.getElementById('apptStatusFilter').addEventListener('change', renderAppointments);
   document.getElementById('opsStatusFilter').addEventListener('change', renderOperations);
@@ -811,10 +1237,14 @@
     };
     const followUp = document.getElementById('opFollowUp').value;
     if (editIdx >= 0) {
-      db.operations[editIdx] = rec;
+      db.operations[editIdx] = Object.assign({}, db.operations[editIdx], rec);
       const chk = db.checklists.find((c) => c.caseId === rec.caseId);
       if (chk) { chk.patient = rec.patient; chk.date = rec.date; chk.followUpDate = followUp; }
     } else {
+      rec.visitDate = new Date().toISOString().slice(0, 10);
+      rec.medicalHistory = rec.notes || rec.diagnosis;
+      rec.radiology = [];
+      rec.prescriptions = [];
       db.operations.unshift(rec);
       db.checklists.unshift({ caseId: rec.caseId, patient: rec.patient, date: rec.date, labs: 'ناقص', imaging: 'ناقص', anesthesia: 'ناقص', bloodIcu: 'غير مطلوب', insurance: 'غير مطلوب', followUpDate: followUp });
     }
