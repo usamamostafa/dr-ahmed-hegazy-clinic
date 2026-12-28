@@ -15,6 +15,10 @@ function doGet(e) {
 function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents || '{}');
+    if (payload.action === 'sendOtp' && payload.email && payload.otp) {
+      sendOtpEmail(payload.email, payload.name || '', payload.role || '', payload.otp);
+      return jsonResponse({ ok: true });
+    }
     if (payload.action === 'addAppointment' && payload.appointment) {
       appendAppointment(payload.appointment);
       return jsonResponse({ ok: true });
@@ -27,6 +31,19 @@ function doPost(e) {
   } catch (err) {
     return jsonResponse({ ok: false, error: String(err) });
   }
+}
+
+function sendOtpEmail(email, name, role, otp) {
+  var subject = 'رمز التحقق للدخول إلى بوابة عيادة د. أحمد حجازي: ' + otp;
+  var htmlBody = '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:24px;background:#F3F6FA;">'
+    + '<div style="max-width:480px;margin:auto;background:#FFFFFF;border-radius:16px;padding:28px;border:1px solid #E2E8F0;">'
+    + '<h2 style="color:#0B203B;margin-top:0;">بوابة عيادة د. أحمد حجازي</h2>'
+    + '<p style="color:#334155;">مرحباً <strong>' + name + '</strong> (' + role + ')،</p>'
+    + '<p style="color:#334155;">رمز التحقق (OTP) لتأكيد بريدك الإلكتروني والدخول للنظام هو:</p>'
+    + '<div style="font-size:28px;font-weight:bold;letter-spacing:8px;text-align:center;padding:14px;background:#EEFBF9;color:#0F766E;border-radius:12px;margin:18px 0;">' + otp + '</div>'
+    + '<p style="font-size:12px;color:#64748B;">الرمز صالح لمدة 10 دقائق فقط. إذا لم تطلب الدخول، يرجى تجاهل هذه الرسالة.</p>'
+    + '</div></div>';
+  MailApp.sendEmail({ to: email, subject: subject, htmlBody: htmlBody });
 }
 
 function getOrCreateSheet(ss, name, headers) {
@@ -99,11 +116,28 @@ function writeAllSheets(db) {
       sChk.appendRow([c.caseId, c.patient, c.date, c.labs, c.imaging, c.anesthesia, c.bloodIcu, c.insurance, c.followUpDate, '']);
     });
   }
+
+  if (db.users) {
+    var sUsr = getOrCreateSheet(ss, 'Users');
+    sUsr.clearContents();
+    sUsr.appendRow(['User_ID', 'Name', 'Role', 'Email', 'Active', 'Verified', 'Permissions_JSON']);
+    db.users.forEach(function (u) {
+      sUsr.appendRow([u.id, u.name, u.role, u.email, u.active ? 'TRUE' : 'FALSE', u.verified ? 'TRUE' : 'FALSE', JSON.stringify(u.permissions || {})]);
+    });
+  }
 }
 
 function readAllSheets() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var out = {};
+  var sUsr = ss.getSheetByName('Users');
+  if (sUsr && sUsr.getLastRow() > 1) {
+    out.users = sUsr.getRange(2, 1, sUsr.getLastRow() - 1, 7).getValues().filter(function (r) { return r[3]; }).map(function (r) {
+      var perms = {};
+      try { perms = JSON.parse(r[6] || '{}'); } catch (e) {}
+      return { id: r[0], name: r[1], role: r[2], email: String(r[3]), active: String(r[4]) !== 'FALSE', verified: String(r[5]) === 'TRUE', permissions: perms };
+    });
+  }
   var sAppt = ss.getSheetByName('Appointments');
   if (sAppt && sAppt.getLastRow() > 1) {
     out.appointments = sAppt.getRange(2, 1, sAppt.getLastRow() - 1, 9).getValues().filter(function (r) { return r[2]; }).map(function (r) {

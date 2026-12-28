@@ -12,23 +12,58 @@
 </head>
 <body>
 
-  <!-- Staff Access Lock Screen -->
+  <!-- Staff Login & Email OTP Verification Screen -->
   <div class="lock-screen" id="lockScreen">
     <div class="lock-card">
-      <div class="lock-emblem">أح</div>
-      <h1>بوابة عيادة د. أحمد حجازي</h1>
-      <p>نظام إدارة الحجوزات، العمليات، المالية، والمتابعة — مربوط بـ Google Sheets</p>
-      <div class="role-switch">
-        <button type="button" class="role-btn active" data-role="doctor">دخول الدكتور (كامل)</button>
-        <button type="button" class="role-btn" data-role="secretary">دخول السكرتارية</button>
+      <div class="lock-header">
+        <div class="lock-emblem">أح</div>
+        <h1>تسجيل الدخول — بوابة عيادة د. أحمد حجازي</h1>
+        <p class="lock-sub">تأكيد الهوية عبر البريد الإلكتروني (OTP) وتطبيق صلاحيات كل مستخدم</p>
       </div>
-      <form id="loginForm">
-        <input type="password" id="pinInput" class="pin-input" inputmode="numeric" placeholder="••••" autocomplete="off" required />
-        <button type="submit" class="btn btn-navy" style="width:100%; padding:13px;">دخول للنظام</button>
+
+      <div class="auth-steps">
+        <div class="auth-step-pill active" id="stepPill1">1. بيانات المستخدم</div>
+        <div class="auth-step-pill" id="stepPill2">2. تأكيد رمز OTP</div>
+      </div>
+
+      <!-- Step 1: User Details + Send OTP -->
+      <form id="otpRequestForm" class="auth-form">
+        <div class="field">
+          <label for="loginName">اسم المستخدم بالكامل *</label>
+          <input type="text" id="loginName" placeholder="مثال: د. أحمد حجازي أو أ. سارة محمد" required />
+        </div>
+        <div class="field">
+          <label for="loginRole">الصفة / الدور الوظيفي *</label>
+          <select id="loginRole" required>
+            <option value="doctor">الطبيب الاستشاري — مدير النظام (صلاحيات كاملة)</option>
+            <option value="manager">مدير العيادة / مساعد طبيب</option>
+            <option value="secretary">سكرتارية / منسق حجوزات ومتابعة</option>
+            <option value="accountant">محاسب / مسؤول الشؤون المالية</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loginEmail">البريد الإلكتروني لتلقي رمز التحقق (OTP) *</label>
+          <input type="email" id="loginEmail" inputmode="email" placeholder="name@example.com" style="direction:ltr; text-align:left;" required />
+        </div>
+        <button type="submit" class="btn btn-navy" id="sendOtpBtn" style="width:100%; padding:13px;">إرسال رمز التحقق (OTP) إلى الإيميل</button>
       </form>
-      <p class="pin-hint" id="loginError" style="color:#B91C1C; font-weight:700; display:none;">الرمز غير صحيح — حاول مرة أخرى</p>
-      <p class="pin-hint">الرمز الافتراضي للتجربة: الدكتور <strong>2026</strong> • السكرتارية <strong>1234</strong> (يمكن تغييره من الإعدادات)</p>
-      <div style="margin-top:14px;">
+
+      <!-- Step 2: Enter 6-Digit OTP -->
+      <form id="otpVerifyForm" class="auth-form" style="display:none;">
+        <div class="otp-notice" id="otpStatusBox"></div>
+        <div class="field">
+          <label for="otpCodeInput">أدخل رمز التحقق المكوّن من 6 أرقام *</label>
+          <input type="text" id="otpCodeInput" class="otp-input" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" required />
+        </div>
+        <button type="submit" class="btn btn-teal" style="width:100%; padding:13px;">تأكيد الإيميل والدخول للنظام</button>
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" id="backToStep1Btn">← تعديل البيانات</button>
+          <button type="button" class="btn btn-outline btn-sm" id="resendOtpBtn">إعادة إرسال الرمز</button>
+        </div>
+      </form>
+
+      <p class="pin-hint" id="loginError" style="color:#B91C1C; font-weight:700; display:none;"></p>
+      <div style="margin-top:16px; text-align:center;">
         <a href="index.html" style="font-size:0.84rem; color:var(--teal-700); font-weight:700;">← العودة للموقع العام</a>
       </div>
     </div>
@@ -46,12 +81,13 @@
       </div>
 
       <ul class="side-nav" id="sideNav">
-        <li><button type="button" class="active" data-tab="overview"><span>📊 لوحة التحكم والمالية</span></button></li>
-        <li><button type="button" data-tab="appointments"><span>📅 حجوزات الموقع</span><span class="nav-badge" id="badgeAppts">0</span></button></li>
-        <li><button type="button" data-tab="operations"><span>🏥 العمليات والملف الطبي</span><span class="nav-badge" id="badgeOps">0</span></button></li>
-        <li><button type="button" data-tab="checklist"><span>✅ تجهيزات ما قبل العملية</span><span class="nav-badge" id="badgeCheck">0</span></button></li>
-        <li><button type="button" data-tab="procedures"><span>📋 دليل العمليات (9)</span></button></li>
-        <li><button type="button" data-tab="hospitals"><span>🏨 دليل المستشفيات</span></button></li>
+        <li><button type="button" class="active" data-tab="overview" data-perm="viewDashboard"><span>📊 لوحة التحكم والمالية</span></button></li>
+        <li><button type="button" data-tab="appointments" data-perm="manageAppointments"><span>📅 حجوزات الموقع</span><span class="nav-badge" id="badgeAppts">0</span></button></li>
+        <li><button type="button" data-tab="operations" data-perm="manageOperations"><span>🏥 العمليات والملف الطبي</span><span class="nav-badge" id="badgeOps">0</span></button></li>
+        <li><button type="button" data-tab="checklist" data-perm="manageChecklist"><span>✅ تجهيزات ما قبل العملية</span><span class="nav-badge" id="badgeCheck">0</span></button></li>
+        <li><button type="button" data-tab="procedures" data-perm="manageCatalogs"><span>📋 دليل العمليات (9)</span></button></li>
+        <li><button type="button" data-tab="hospitals" data-perm="manageCatalogs"><span>🏨 دليل المستشفيات</span></button></li>
+        <li><button type="button" data-tab="users" data-perm="manageUsers"><span>👥 المستخدمون والصلاحيات</span><span class="nav-badge" id="badgeUsers">0</span></button></li>
       </ul>
 
       <div class="side-footer">
@@ -260,7 +296,90 @@
             </div>
           </div>
         </section>
+        <!-- TAB 7: USERS & PERMISSIONS MATRIX -->
+        <section class="tab-view" id="tab-users">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>جدول المستخدمين ومصفوفة الصلاحيات (`Users & Permissions`)</h3>
+                <p style="font-size:0.84rem; color:var(--ink-500); margin-top:2px;">تحكم كامل في صلاحيات كل مستخدم على حدة — التعديل يُطبق فوراً ويُزامن مع Google Sheet.</p>
+              </div>
+              <button type="button" class="btn btn-navy btn-sm" id="addUserBtn">+ إضافة مستخدم جديد</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>المستخدم والإيميل</th>
+                    <th>الصفة / الدور</th>
+                    <th>الحالة</th>
+                    <th class="perm-cell">لوحة التحكم</th>
+                    <th class="perm-cell">الحجوزات</th>
+                    <th class="perm-cell">العمليات والملف</th>
+                    <th class="perm-cell">التجهيزات</th>
+                    <th class="perm-cell">المالية والتصدير</th>
+                    <th class="perm-cell">الأدلة</th>
+                    <th class="perm-cell">إدارة الصلاحيات</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="usersBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>مرجع الصلاحيات الافتراضية حسب الصفة الوظيفية</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الصفة الوظيفية</th>
+                    <th>النطاق المسموح به افتراضياً</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>الطبيب الاستشاري (مدير النظام)</strong></td><td>صلاحية كاملة على جميع أقسام العيادة، المالية، العمليات، وإدارة المستخدمين والصلاحيات.</td></tr>
+                  <tr><td><strong>مدير العيادة / مساعد طبيب</strong></td><td>إدارة الحجوزات، العمليات، تجهيزات ما قبل العملية، ودليل العمليات والمستشفيات (بدون تعديل الصلاحيات أو المالية الكلية).</td></tr>
+                  <tr><td><strong>سكرتارية / منسق حجوزات</strong></td><td>إدارة حجوزات الموقع، متابعة تجهيزات ما قبل العملية (`Checklist`)، والتواصل مع المستشفيات (بدون إظهار أتعاب الجراح).</td></tr>
+                  <tr><td><strong>محاسب / مسؤول مالي</strong></td><td>عرض لوحة التحكم، متابعة المحصّل والمتبقي، وتصدير التقارير المالية (بدون تعديل التشخيص أو التجهيزات الطبية).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </main>
+    </div>
+  </div>
+
+  <!-- Add User Modal -->
+  <div class="modal-bg" id="userModal">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>إضافة مستخدم جديد وتحديد صلاحياته</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close="userModal">✕</button>
+      </div>
+      <form id="userForm">
+        <div class="form-grid">
+          <div class="field full"><label>اسم المستخدم بالكامل *</label><input id="uName" placeholder="مثال: أ. منى حسن" required /></div>
+          <div class="field">
+            <label>الصفة / الدور الوظيفي *</label>
+            <select id="uRole">
+              <option value="doctor">الطبيب الاستشاري (مدير النظام)</option>
+              <option value="manager">مدير العيادة / مساعد طبيب</option>
+              <option value="secretary" selected>سكرتارية / منسق حجوزات</option>
+              <option value="accountant">محاسب / مسؤول مالي</option>
+            </select>
+          </div>
+          <div class="field"><label>البريد الإلكتروني (لإرسال OTP) *</label><input type="email" id="uEmail" placeholder="staff@clinic.com" style="direction:ltr;" required /></div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close="userModal">إلغاء</button>
+          <button type="submit" class="btn btn-navy">حفظ المستخدم</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -362,13 +481,9 @@
         <li>انسخ رابط الـ <strong>Web App URL</strong> الناتج والصقه في الخانة بالأسفل واضغط <strong>حفظ ومزامنة</strong>.</li>
       </ol>
       <form id="syncForm">
-        <div class="field full" style="margin-bottom:12px;">
-          <label>رابط Google Apps Script Web App URL</label>
+        <div class="field full" style="margin-bottom:14px;">
+          <label>رابط Google Apps Script Web App URL (للمزامنة وإرسال رموز OTP الحقيقية عبر الإيميل)</label>
           <input type="url" id="sheetApiUrl" placeholder="https://script.google.com/macros/s/.../exec" style="direction:ltr;" />
-        </div>
-        <div class="form-grid" style="margin-bottom:14px;">
-          <div class="field"><label>رمز دخول الدكتور (PIN)</label><input type="text" id="setDoctorPin" /></div>
-          <div class="field"><label>رمز دخول السكرتارية (PIN)</label><input type="text" id="setSecPin" /></div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between;">
           <a href="apps-script/Code.gs" target="_blank" class="btn btn-outline btn-sm">📄 عرض كود Apps Script</a>

@@ -1,21 +1,82 @@
 /* ==========================================================================
    Dr. Ahmed Hegazy — Clinic Smart Assistant & Operations System (JS)
-   Pre-seeded with the exact 9 Procedures & Schema from Dr. Ahmed's Google Sheet
-   Supports instant local work + 2-way Google Sheets Apps Script sync
+   Features:
+   - Email OTP Login (Real Gmail OTP via Google Apps Script + instant local test fallback)
+   - Granular Per-User Permissions Matrix (7 permissions x 4 clinical roles)
+   - Full Operations, Appointments, Pre-Op Checklist, Procedures, Hospitals & Financials
    ========================================================================== */
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'dr_hegazy_clinic_db_v1';
+  const STORAGE_KEY = 'dr_hegazy_clinic_db_v2';
   const CONFIG_KEY = 'dr_hegazy_clinic_cfg_v1';
+  const SESSION_KEY = 'dr_hegazy_clinic_session_v1';
 
-  const DEFAULT_CONFIG = {
-    sheetApiUrl: '',
-    doctorPin: '2026',
-    secretaryPin: '1234'
+  const ROLE_LABELS = {
+    doctor: 'الطبيب الاستشاري (مدير النظام)',
+    manager: 'مدير العيادة / مساعد طبيب',
+    secretary: 'سكرتارية / منسق حجوزات',
+    accountant: 'محاسب / مسؤول مالي'
   };
 
+  const PERM_KEYS = [
+    'viewDashboard',
+    'manageAppointments',
+    'manageOperations',
+    'manageChecklist',
+    'viewFinancials',
+    'manageCatalogs',
+    'manageUsers'
+  ];
+
+  const ROLE_PRESETS = {
+    doctor:     { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: true,  manageCatalogs: true,  manageUsers: true  },
+    manager:    { viewDashboard: true, manageAppointments: true,  manageOperations: true,  manageChecklist: true,  viewFinancials: false, manageCatalogs: true,  manageUsers: false },
+    secretary:  { viewDashboard: true, manageAppointments: true,  manageOperations: false, manageChecklist: true,  viewFinancials: false, manageCatalogs: true,  manageUsers: false },
+    accountant: { viewDashboard: true, manageAppointments: false, manageOperations: false, manageChecklist: false, viewFinancials: true,  manageCatalogs: false, manageUsers: false }
+  };
+
+  const DEFAULT_CONFIG = { sheetApiUrl: '' };
+
   const DEFAULT_DB = {
+    users: [
+      {
+        id: 'USR-001',
+        name: 'د. أحمد حجازي',
+        role: 'doctor',
+        email: 'dr.ahmed.hegazy@clinic.eg',
+        active: true,
+        verified: true,
+        permissions: { ...ROLE_PRESETS.doctor }
+      },
+      {
+        id: 'USR-002',
+        name: 'أ. سارة محمد',
+        role: 'secretary',
+        email: 'reception@clinic.eg',
+        active: true,
+        verified: true,
+        permissions: { ...ROLE_PRESETS.secretary }
+      },
+      {
+        id: 'USR-003',
+        name: 'د. كريم أشرف',
+        role: 'manager',
+        email: 'manager@clinic.eg',
+        active: true,
+        verified: true,
+        permissions: { ...ROLE_PRESETS.manager }
+      },
+      {
+        id: 'USR-004',
+        name: 'أ. طارق محمود',
+        role: 'accountant',
+        email: 'finance@clinic.eg',
+        active: true,
+        verified: true,
+        permissions: { ...ROLE_PRESETS.accountant }
+      }
+    ],
     appointments: [
       {
         id: 'APT-001',
@@ -81,12 +142,12 @@
 
   let config = loadConfig();
   let db = loadDB();
-  let currentRole = 'doctor';
+  let currentUser = loadSession();
+  let pendingAuth = null; // { name, role, email, otp, expiresAt, viaCloud }
 
   function loadConfig() {
-    try {
-      return Object.assign({}, DEFAULT_CONFIG, JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}'));
-    } catch { return { ...DEFAULT_CONFIG }; }
+    try { return Object.assign({}, DEFAULT_CONFIG, JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}')); }
+    catch { return { ...DEFAULT_CONFIG }; }
   }
   function saveConfig() {
     localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
@@ -95,7 +156,10 @@
   function loadDB() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && saved.procedures) return saved;
+      if (saved && saved.procedures) {
+        if (!Array.isArray(saved.users) || !saved.users.length) saved.users = JSON.parse(JSON.stringify(DEFAULT_DB.users));
+        return saved;
+      }
     } catch {}
     return JSON.parse(JSON.stringify(DEFAULT_DB));
   }
@@ -104,49 +168,201 @@
     renderAll();
     if (pushCloud && config.sheetApiUrl) pushToSheet();
   }
+  function loadSession() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+      if (s && s.email) return s;
+    } catch {}
+    return null;
+  }
 
-  // Format EGP currency
   const fmt = (n) => Number(n || 0).toLocaleString('ar-EG');
+  const hasPerm = (perm) => Boolean(currentUser && currentUser.permissions && currentUser.permissions[perm]);
 
-  // Lock Screen & Roles
+  // =========================================================================
+  // Email OTP Login Flow
+  // =========================================================================
   const lockScreen = document.getElementById('lockScreen');
-  const loginForm = document.getElementById('loginForm');
-  const pinInput = document.getElementById('pinInput');
+  const otpRequestForm = document.getElementById('otpRequestForm');
+  const otpVerifyForm = document.getElementById('otpVerifyForm');
+  const otpStatusBox = document.getElementById('otpStatusBox');
+  const otpCodeInput = document.getElementById('otpCodeInput');
   const loginError = document.getElementById('loginError');
-  let selectedRole = 'doctor';
+  const stepPill1 = document.getElementById('stepPill1');
+  const stepPill2 = document.getElementById('stepPill2');
 
-  document.querySelectorAll('.role-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      selectedRole = btn.dataset.role;
-      document.querySelectorAll('.role-btn').forEach((b) => b.classList.toggle('active', b === btn));
-    });
-  });
+  function showAuthError(msg) {
+    loginError.textContent = msg;
+    loginError.style.display = msg ? 'block' : 'none';
+  }
 
-  loginForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const expected = selectedRole === 'doctor' ? config.doctorPin : config.secretaryPin;
-    if (pinInput.value.trim() === expected) {
-      currentRole = selectedRole;
-      loginError.style.display = 'none';
-      lockScreen.classList.add('hidden');
-      document.getElementById('roleLabel').textContent = currentRole === 'doctor' ? 'لوحة الدكتور (صلاحية كاملة)' : 'لوحة السكرتارية والتنسيق';
-      applyRoleVisibility();
-      renderAll();
-      if (config.sheetApiUrl) pullFromSheet();
-    } else {
-      loginError.style.display = 'block';
+  async function requestOtp(name, role, email) {
+    showAuthError('');
+    const normalizedEmail = email.trim().toLowerCase();
+    const existing = db.users.find((u) => u.email.toLowerCase() === normalizedEmail);
+    if (existing && !existing.active) {
+      showAuthError('هذا الحساب موقوف حالياً — يرجى مراجعة مدير النظام.');
+      return;
     }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    let viaCloud = false;
+
+    if (config.sheetApiUrl) {
+      try {
+        document.getElementById('sendOtpBtn').textContent = 'جاري إرسال رمز OTP إلى بريدك...';
+        await fetch(config.sheetApiUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sendOtp', email: normalizedEmail, name, role: ROLE_LABELS[role] || role, otp: code })
+        });
+        viaCloud = true;
+      } catch (err) {
+        console.warn('Cloud OTP fallback to local:', err);
+      } finally {
+        document.getElementById('sendOtpBtn').textContent = 'إرسال رمز التحقق (OTP) إلى الإيميل';
+      }
+    }
+
+    pendingAuth = {
+      name: name.trim(),
+      role: existing ? existing.role : role,
+      email: normalizedEmail,
+      otp: code,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+      viaCloud
+    };
+
+    otpRequestForm.style.display = 'none';
+    otpVerifyForm.style.display = 'grid';
+    stepPill1.classList.remove('active');
+    stepPill2.classList.add('active');
+    otpCodeInput.value = '';
+    otpCodeInput.focus();
+
+    if (viaCloud) {
+      otpStatusBox.className = 'otp-notice success';
+      otpStatusBox.innerHTML = `✓ تم إرسال رمز التحقق (OTP) إلى <strong>${normalizedEmail}</strong> عبر Google Apps Script.<br>افحص البريد الوارد (أو الرسائل غير المرغوب فيها) وأدخل الرمز خلال 10 دقائق.`;
+    } else {
+      otpStatusBox.className = 'otp-notice';
+      otpStatusBox.innerHTML = `<strong>وضع التجربة المحلي (قبل ربط Google Sheet):</strong><br>رمز التحقق المؤقت لبريدك (<strong>${normalizedEmail}</strong>) هو: <strong style="font-size:1.1rem; letter-spacing:3px; color:#0B203B;">${code}</strong><br><span style="font-size:0.78rem;">بعد ربط Google Sheet Apps Script سيتم إرسال الرمز تلقائياً إلى الإيميل الحقيقي.</span>`;
+    }
+  }
+
+  otpRequestForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('loginName').value.trim();
+    const role = document.getElementById('loginRole').value;
+    const email = document.getElementById('loginEmail').value.trim();
+    if (!name || !email) { showAuthError('يُرجى إدخال الاسم والبريد الإلكتروني.'); return; }
+    requestOtp(name, role, email);
   });
+
+  document.getElementById('resendOtpBtn').addEventListener('click', () => {
+    if (!pendingAuth) return;
+    requestOtp(pendingAuth.name, pendingAuth.role, pendingAuth.email);
+  });
+
+  document.getElementById('backToStep1Btn').addEventListener('click', () => {
+    otpVerifyForm.style.display = 'none';
+    otpRequestForm.style.display = 'grid';
+    stepPill2.classList.remove('active');
+    stepPill1.classList.add('active');
+    showAuthError('');
+  });
+
+  otpVerifyForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!pendingAuth) return;
+    const entered = otpCodeInput.value.trim();
+    if (Date.now() > pendingAuth.expiresAt) {
+      showAuthError('انتهت صلاحية الرمز — اضغط «إعادة إرسال الرمز».');
+      return;
+    }
+    if (entered !== pendingAuth.otp) {
+      showAuthError('رمز التحقق غير صحيح — تأكد من الأرقام الـ 6.');
+      return;
+    }
+
+    // Find or register user with default permissions for their selected role
+    let userRec = db.users.find((u) => u.email.toLowerCase() === pendingAuth.email);
+    if (!userRec) {
+      userRec = {
+        id: `USR-${String(db.users.length + 1).padStart(3, '0')}`,
+        name: pendingAuth.name,
+        role: pendingAuth.role,
+        email: pendingAuth.email,
+        active: true,
+        verified: true,
+        permissions: { ...(ROLE_PRESETS[pendingAuth.role] || ROLE_PRESETS.secretary) }
+      };
+      db.users.push(userRec);
+      saveDB();
+    } else {
+      userRec.verified = true;
+      if (pendingAuth.name) userRec.name = pendingAuth.name;
+      saveDB(false);
+    }
+
+    currentUser = userRec;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+    pendingAuth = null;
+    showAuthError('');
+    enterDashboard();
+  });
+
+  function enterDashboard() {
+    if (!currentUser) return;
+    // Sync current user's live permissions from db.users
+    const fresh = db.users.find((u) => u.email.toLowerCase() === currentUser.email.toLowerCase());
+    if (fresh) currentUser = fresh;
+
+    lockScreen.classList.add('hidden');
+    document.getElementById('roleLabel').textContent = `${currentUser.name} • ${ROLE_LABELS[currentUser.role] || currentUser.role}`;
+    applyPermissions();
+    renderAll();
+    if (config.sheetApiUrl) pullFromSheet();
+  }
 
   document.getElementById('logoutBtn').addEventListener('click', () => {
-    pinInput.value = '';
+    currentUser = null;
+    sessionStorage.removeItem(SESSION_KEY);
+    otpVerifyForm.style.display = 'none';
+    otpRequestForm.style.display = 'grid';
+    stepPill2.classList.remove('active');
+    stepPill1.classList.add('active');
     lockScreen.classList.remove('hidden');
   });
 
-  function applyRoleVisibility() {
-    document.querySelectorAll('.doctor-only').forEach((el) => {
-      el.style.display = currentRole === 'doctor' ? '' : 'none';
+  // =========================================================================
+  // Granular Role & Permission Enforcement
+  // =========================================================================
+  function applyPermissions() {
+    if (!currentUser) return;
+    const navButtons = Array.from(document.querySelectorAll('#sideNav button'));
+    let firstAllowedTab = null;
+
+    navButtons.forEach((btn) => {
+      const perm = btn.dataset.perm;
+      const allowed = !perm || hasPerm(perm);
+      btn.parentElement.style.display = allowed ? '' : 'none';
+      if (allowed && !firstAllowedTab) firstAllowedTab = btn;
     });
+
+    // If active tab is not allowed, switch to first allowed tab
+    const activeBtn = document.querySelector('#sideNav button.active');
+    if (activeBtn && activeBtn.parentElement.style.display === 'none' && firstAllowedTab) {
+      firstAllowedTab.click();
+    }
+
+    document.querySelectorAll('.doctor-only').forEach((el) => {
+      el.style.display = hasPerm('viewFinancials') ? '' : 'none';
+    });
+    const exportBtn = document.getElementById('exportCsvBtn');
+    if (exportBtn) exportBtn.style.display = hasPerm('viewFinancials') ? '' : 'none';
+    const quickAdd = document.getElementById('quickAddOpBtn');
+    if (quickAdd) quickAdd.style.display = hasPerm('manageOperations') ? '' : 'none';
   }
 
   // Sidebar Navigation
@@ -156,7 +372,8 @@
     operations: 'العمليات والملف الطبي والمالية',
     checklist: 'تجهيزات ما قبل العملية والمتابعة',
     procedures: 'دليل العمليات الجراحية وتعليمات المرضى',
-    hospitals: 'دليل المستشفيات المتعاقد معها'
+    hospitals: 'دليل المستشفيات المتعاقد معها',
+    users: 'المستخدمون ومصفوفة الصلاحيات'
   };
 
   document.querySelectorAll('#sideNav button').forEach((btn) => {
@@ -173,7 +390,9 @@
     document.getElementById('sidebar').classList.toggle('open');
   });
 
-  // Render Functions
+  // =========================================================================
+  // Render All Views
+  // =========================================================================
   function renderAll() {
     renderKPIsAndAlerts();
     renderSpecialtySummary();
@@ -182,8 +401,9 @@
     renderChecklist();
     renderProcedures();
     renderHospitals();
+    renderUsersMatrix();
     updateBadges();
-    applyRoleVisibility();
+    applyPermissions();
     updateSyncPill();
   }
 
@@ -192,6 +412,7 @@
     document.getElementById('badgeOps').textContent = db.operations.filter((o) => o.status === 'مؤكد' || o.status === 'قيد التجهيز').length;
     const incompleteChecks = db.checklists.filter((c) => [c.labs, c.imaging, c.anesthesia, c.bloodIcu, c.insurance].includes('ناقص')).length;
     document.getElementById('badgeCheck').textContent = incompleteChecks;
+    document.getElementById('badgeUsers').textContent = db.users.length;
   }
 
   function renderKPIsAndAlerts() {
@@ -202,12 +423,13 @@
     const totalPaid = activeOps.reduce((s, o) => s + Number(o.paid || 0), 0);
     const totalRem = activeOps.reduce((s, o) => s + Math.max(0, Number(o.surgeonFee || 0) - Number(o.paid || 0)), 0);
     const newAppts = db.appointments.filter((a) => a.status === 'جديد').length;
+    const showFin = hasPerm('viewFinancials');
 
     const kpis = [
       { label: 'حجوزات جديدة بالموقع', val: newAppts, cls: 'teal' },
       { label: 'عمليات مؤكدة قادمة', val: confirmedOps, cls: '' },
       { label: 'عمليات مكتملة (تمت)', val: doneOps, cls: 'teal' },
-      ...(currentRole === 'doctor' ? [
+      ...(showFin ? [
         { label: 'إجمالي أتعاب الجراح (ج.م)', val: fmt(totalFee), cls: 'gold' },
         { label: 'إجمالي المحصّل (ج.م)', val: fmt(totalPaid), cls: 'teal' },
         { label: 'إجمالي المتبقي (ج.م)', val: fmt(totalRem), cls: totalRem > 0 ? 'danger' : '' }
@@ -221,11 +443,8 @@
       </div>
     `).join('');
 
-    // Smart Assistant Alerts
     const alerts = [];
-    if (newAppts > 0) {
-      alerts.push({ type: 'warn', text: `يوجد <strong>${newAppts}</strong> حجز جديد وارد من الموقع بانتظار التأكيد مع المريض.` });
-    }
+    if (newAppts > 0) alerts.push({ type: 'warn', text: `يوجد <strong>${newAppts}</strong> حجز جديد وارد من الموقع بانتظار التأكيد.` });
     db.checklists.forEach((c) => {
       const missing = [];
       if (c.labs === 'ناقص') missing.push('التحاليل');
@@ -233,16 +452,10 @@
       if (c.anesthesia === 'ناقص') missing.push('كشف التخدير');
       if (c.bloodIcu === 'ناقص') missing.push('الدم/الرعاية');
       if (c.insurance === 'ناقص') missing.push('التأمين');
-      if (missing.length) {
-        alerts.push({ type: 'warn', text: `حالة <strong>${c.patient}</strong> (${c.caseId}) — ينقصها قبل العملية: ${missing.join('، ')}.` });
-      }
+      if (missing.length) alerts.push({ type: 'warn', text: `حالة <strong>${c.patient}</strong> (${c.caseId}) — ينقصها: ${missing.join('، ')}.` });
     });
-    if (currentRole === 'doctor' && totalRem > 0) {
-      alerts.push({ type: 'warn', text: `إجمالي المبالغ المتبقية للتحصيل من الحالات النشطة: <strong>${fmt(totalRem)} ج.م</strong>.` });
-    }
-    if (!alerts.length) {
-      alerts.push({ type: 'ok', text: 'كل الحالات والتجهيزات مكتملة ومحدثة — لا توجد تنبيهات معلّقة حالياً.' });
-    }
+    if (showFin && totalRem > 0) alerts.push({ type: 'warn', text: `إجمالي المتبقي للتحصيل من الحالات النشطة: <strong>${fmt(totalRem)} ج.م</strong>.` });
+    if (!alerts.length) alerts.push({ type: 'ok', text: 'كل الحالات والتجهيزات مكتملة ومحدثة — لا توجد تنبيهات معلّقة.' });
 
     document.getElementById('smartAlerts').innerHTML = alerts.map((a) => `
       <div class="alert-chip ${a.type}"><span>${a.type === 'ok' ? '✅' : '⚠️'}</span><div>${a.text}</div></div>
@@ -250,23 +463,22 @@
   }
 
   function renderSpecialtySummary() {
+    const showFin = hasPerm('viewFinancials');
     const specs = ['أورام الثدي', 'الرأس والرقبة', 'أورام نسائية', 'الجهاز الهضمي والكلى', 'أخرى'];
-    const rows = specs.map((sp) => {
+    document.getElementById('specialtySummaryBody').innerHTML = specs.map((sp) => {
       const pCount = db.procedures.filter((p) => p.specialty === sp).length;
       const ops = db.operations.filter((o) => o.specialty === sp && o.status !== 'ملغى');
       const fee = ops.reduce((s, o) => s + Number(o.surgeonFee || 0), 0);
       const paid = ops.reduce((s, o) => s + Number(o.paid || 0), 0);
-      const rem = Math.max(0, fee - paid);
       return `<tr>
         <td><strong>${sp}</strong></td>
         <td>${pCount}</td>
         <td>${ops.length}</td>
-        <td>${currentRole === 'doctor' ? fmt(fee) : '—'}</td>
-        <td>${currentRole === 'doctor' ? fmt(paid) : '—'}</td>
-        <td>${currentRole === 'doctor' ? fmt(rem) : '—'}</td>
+        <td>${showFin ? fmt(fee) : '—'}</td>
+        <td>${showFin ? fmt(paid) : '—'}</td>
+        <td>${showFin ? fmt(Math.max(0, fee - paid)) : '—'}</td>
       </tr>`;
     }).join('');
-    document.getElementById('specialtySummaryBody').innerHTML = rows;
   }
 
   function renderAppointments() {
@@ -279,7 +491,6 @@
     }
     body.innerHTML = list.map((a) => {
       const idx = db.appointments.indexOf(a);
-      const pillCls = a.status === 'مؤكد' ? 'pill-ok' : a.status === 'جديد' ? 'pill-info' : a.status === 'ملغى' ? 'pill-danger' : 'pill-muted';
       const waMsg = encodeURIComponent(`السلام عليكم ${a.name}، نؤكد حجز موعدكم مع د. أحمد حجازي في ${a.branch} (${a.preferredDate || 'أقرب موعد'}).`);
       return `<tr>
         <td>${a.preferredDate || a.createdAt || '—'}</td>
@@ -293,7 +504,7 @@
           </select>
         </td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-teal btn-sm js-convert-op" data-idx="${idx}">تحويل لعملية</button>
+          ${hasPerm('manageOperations') ? `<button type="button" class="btn btn-teal btn-sm js-convert-op" data-idx="${idx}">تحويل لعملية</button>` : ''}
           <a href="https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}" target="_blank" class="btn btn-wa btn-sm">واتساب</a>
         </td>
       </tr>`;
@@ -303,11 +514,7 @@
   function renderOperations() {
     const q = (document.getElementById('opsSearch').value || '').trim().toLowerCase();
     const st = document.getElementById('opsStatusFilter').value;
-    const list = db.operations.filter((o) => {
-      const okSt = st === 'all' || o.status === st;
-      const okQ = !q || `${o.patient} ${o.diagnosis} ${o.caseId} ${o.procedure}`.toLowerCase().includes(q);
-      return okSt && okQ;
-    });
+    const list = db.operations.filter((o) => (st === 'all' || o.status === st) && (!q || `${o.patient} ${o.diagnosis} ${o.caseId} ${o.procedure}`.toLowerCase().includes(q)));
     const body = document.getElementById('operationsBody');
     if (!list.length) {
       body.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--ink-500); padding:28px;">لا توجد عمليات مسجلة</td></tr>';
@@ -332,7 +539,7 @@
         <td class="doctor-only"><span style="color:var(--ok-ink); font-weight:700;">${fmt(o.paid)}</span> / <span style="color:${rem > 0 ? 'var(--danger-ink)' : 'var(--ok-ink)'}; font-weight:700;">${fmt(rem)}</span></td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm js-edit-op" data-idx="${idx}">تعديل</button>
-          <a href="https://wa.me/${cleanPhone(o.phone)}?text=${prepText}" target="_blank" class="btn btn-wa btn-sm" title="إرسال تعليمات العملية للمريض">تعليمات واتساب</a>
+          <a href="https://wa.me/${cleanPhone(o.phone)}?text=${prepText}" target="_blank" class="btn btn-wa btn-sm">تعليمات واتساب</a>
         </td>
       </tr>`;
     }).join('');
@@ -340,10 +547,6 @@
 
   function renderChecklist() {
     const body = document.getElementById('checklistBody');
-    if (!db.checklists.length) {
-      body.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px;">لا توجد حالات في قائمة التجهيز</td></tr>';
-      return;
-    }
     const fields = ['labs', 'imaging', 'anesthesia', 'bloodIcu', 'insurance'];
     body.innerHTML = db.checklists.map((c, idx) => {
       const done = fields.filter((f) => c[f] === 'تم' || c[f] === 'غير مطلوب').length;
@@ -393,22 +596,74 @@
     `).join('');
   }
 
-  function cleanPhone(p) {
-    const d = String(p || '').replace(/\D/g, '');
-    if (d.startsWith('01')) return '2' + d;
-    return d;
+  function renderUsersMatrix() {
+    const body = document.getElementById('usersBody');
+    if (!body) return;
+    body.innerHTML = db.users.map((u, idx) => {
+      const initial = (u.name || 'م').trim().charAt(0);
+      const isSelf = currentUser && currentUser.email.toLowerCase() === u.email.toLowerCase();
+      return `<tr>
+        <td>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="user-avatar-sm">${initial}</span>
+            <div>
+              <strong>${u.name}</strong> ${isSelf ? '<span class="pill pill-info">أنت</span>' : ''}
+              <div style="font-size:0.78rem; color:var(--ink-500); direction:ltr; text-align:right;">${u.email}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <select class="input-sm js-user-role" data-idx="${idx}">
+            ${Object.entries(ROLE_LABELS).map(([k, lbl]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+          </select>
+        </td>
+        <td>
+          <button type="button" class="pill pill-click ${u.active ? 'pill-ok' : 'pill-danger'} js-toggle-active" data-idx="${idx}">
+            ${u.active ? 'مفعّل' : 'موقوف'}
+          </button>
+        </td>
+        ${PERM_KEYS.map((pk) => `
+          <td class="perm-cell">
+            <input type="checkbox" class="perm-check js-toggle-perm" data-idx="${idx}" data-perm="${pk}" ${u.permissions && u.permissions[pk] ? 'checked' : ''} />
+          </td>
+        `).join('')}
+        <td>
+          ${!isSelf ? `<button type="button" class="btn btn-danger btn-sm js-delete-user" data-idx="${idx}">حذف</button>` : '<span style="font-size:0.78rem; color:var(--ink-500);">المدير الحالي</span>'}
+        </td>
+      </tr>`;
+    }).join('');
   }
 
-  // Event Delegation for Tables
+  function cleanPhone(p) {
+    const d = String(p || '').replace(/\D/g, '');
+    return d.startsWith('01') ? '2' + d : d;
+  }
+
+  // Event Delegation
   document.addEventListener('change', (e) => {
     if (e.target.classList.contains('js-appt-status')) {
-      const idx = Number(e.target.dataset.idx);
-      db.appointments[idx].status = e.target.value;
+      db.appointments[Number(e.target.dataset.idx)].status = e.target.value;
       saveDB();
     }
     if (e.target.classList.contains('js-followup-date')) {
+      db.checklists[Number(e.target.dataset.idx)].followUpDate = e.target.value;
+      saveDB();
+    }
+    if (e.target.classList.contains('js-toggle-perm')) {
       const idx = Number(e.target.dataset.idx);
-      db.checklists[idx].followUpDate = e.target.value;
+      const perm = e.target.dataset.perm;
+      db.users[idx].permissions[perm] = e.target.checked;
+      if (currentUser && db.users[idx].email.toLowerCase() === currentUser.email.toLowerCase()) {
+        currentUser = db.users[idx];
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      }
+      saveDB();
+    }
+    if (e.target.classList.contains('js-user-role')) {
+      const idx = Number(e.target.dataset.idx);
+      const newRole = e.target.value;
+      db.users[idx].role = newRole;
+      db.users[idx].permissions = { ...(ROLE_PRESETS[newRole] || ROLE_PRESETS.secretary) };
       saveDB();
     }
   });
@@ -418,27 +673,56 @@
       const idx = Number(e.target.dataset.idx);
       const field = e.target.dataset.field;
       const order = ['ناقص', 'تم', 'غير مطلوب'];
-      const cur = db.checklists[idx][field] || 'ناقص';
-      db.checklists[idx][field] = order[(order.indexOf(cur) + 1) % order.length];
+      db.checklists[idx][field] = order[(order.indexOf(db.checklists[idx][field] || 'ناقص') + 1) % order.length];
       saveDB();
     }
-    if (e.target.classList.contains('js-edit-op')) {
-      openOpModal(Number(e.target.dataset.idx));
+    if (e.target.classList.contains('js-toggle-active')) {
+      const idx = Number(e.target.dataset.idx);
+      db.users[idx].active = !db.users[idx].active;
+      saveDB();
     }
+    if (e.target.classList.contains('js-delete-user')) {
+      const idx = Number(e.target.dataset.idx);
+      if (confirm(`هل تريد حذف المستخدم (${db.users[idx].name})؟`)) {
+        db.users.splice(idx, 1);
+        saveDB();
+      }
+    }
+    if (e.target.classList.contains('js-edit-op')) openOpModal(Number(e.target.dataset.idx));
     if (e.target.classList.contains('js-convert-op')) {
       const a = db.appointments[Number(e.target.dataset.idx)];
       openOpModal(-1, { patient: a.name, phone: a.phone, diagnosis: a.notes || a.specialty, notes: `محوّل من حجز ${a.branch}` });
     }
-    if (e.target.dataset.close) {
-      document.getElementById(e.target.dataset.close)?.classList.remove('open');
-    }
+    if (e.target.dataset.close) document.getElementById(e.target.dataset.close)?.classList.remove('open');
   });
 
   document.getElementById('apptStatusFilter').addEventListener('change', renderAppointments);
   document.getElementById('opsStatusFilter').addEventListener('change', renderOperations);
   document.getElementById('opsSearch').addEventListener('input', renderOperations);
 
-  // Add / Edit Operation Modal
+  // Add User Modal
+  document.getElementById('addUserBtn')?.addEventListener('click', () => document.getElementById('userModal').classList.add('open'));
+  document.getElementById('userForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('uName').value.trim();
+    const role = document.getElementById('uRole').value;
+    const email = document.getElementById('uEmail').value.trim().toLowerCase();
+    if (!name || !email) return;
+    if (db.users.some((u) => u.email.toLowerCase() === email)) {
+      alert('هذا البريد الإلكتروني مسجل بالفعل في جدول المستخدمين.');
+      return;
+    }
+    db.users.push({
+      id: `USR-${String(db.users.length + 1).padStart(3, '0')}`,
+      name, role, email, active: true, verified: false,
+      permissions: { ...(ROLE_PRESETS[role] || ROLE_PRESETS.secretary) }
+    });
+    document.getElementById('userForm').reset();
+    document.getElementById('userModal').classList.remove('open');
+    saveDB();
+  });
+
+  // Operation Add / Edit Modal
   function populateOpSelects() {
     document.getElementById('opProcedure').innerHTML = db.procedures.map((p) => `<option value="${p.name}" data-spec="${p.specialty}">${p.name} (${p.specialty})</option>`).join('');
     document.getElementById('opHospital').innerHTML = db.hospitals.map((h) => `<option value="${h.name}">${h.name} — ${h.location}</option>`).join('');
@@ -469,8 +753,7 @@
     } else {
       document.getElementById('opForm').reset();
       document.getElementById('opModalTitle').textContent = 'تسجيل حالة / عملية جديدة';
-      const nextNum = String(db.operations.length + 1).padStart(3, '0');
-      document.getElementById('opCaseId').value = `CASE-${nextNum}`;
+      document.getElementById('opCaseId').value = `CASE-${String(db.operations.length + 1).padStart(3, '0')}`;
       if (prefill) {
         document.getElementById('opPatient').value = prefill.patient || '';
         document.getElementById('opPhone').value = prefill.phone || '';
@@ -488,13 +771,12 @@
     e.preventDefault();
     const editIdx = Number(document.getElementById('opEditIndex').value);
     const procSel = document.getElementById('opProcedure');
-    const spec = procSel.selectedOptions[0]?.dataset.spec || 'أخرى';
     const rec = {
       caseId: document.getElementById('opCaseId').value.trim(),
       patient: document.getElementById('opPatient').value.trim(),
       phone: document.getElementById('opPhone').value.trim(),
       diagnosis: document.getElementById('opDiagnosis').value.trim(),
-      specialty: spec,
+      specialty: procSel.selectedOptions[0]?.dataset.spec || 'أخرى',
       procedure: procSel.value,
       hospital: document.getElementById('opHospital').value,
       date: document.getElementById('opDate').value,
@@ -507,67 +789,35 @@
       notes: document.getElementById('opNotes').value.trim()
     };
     const followUp = document.getElementById('opFollowUp').value;
-
     if (editIdx >= 0) {
       db.operations[editIdx] = rec;
       const chk = db.checklists.find((c) => c.caseId === rec.caseId);
       if (chk) { chk.patient = rec.patient; chk.date = rec.date; chk.followUpDate = followUp; }
     } else {
       db.operations.unshift(rec);
-      db.checklists.unshift({
-        caseId: rec.caseId,
-        patient: rec.patient,
-        date: rec.date,
-        labs: 'ناقص',
-        imaging: 'ناقص',
-        anesthesia: 'ناقص',
-        bloodIcu: 'غير مطلوب',
-        insurance: 'غير مطلوب',
-        followUpDate: followUp
-      });
+      db.checklists.unshift({ caseId: rec.caseId, patient: rec.patient, date: rec.date, labs: 'ناقص', imaging: 'ناقص', anesthesia: 'ناقص', bloodIcu: 'غير مطلوب', insurance: 'غير مطلوب', followUpDate: followUp });
     }
     document.getElementById('opModal').classList.remove('open');
     saveDB();
   });
 
-  // Add Manual Appointment
   document.getElementById('addApptBtn').addEventListener('click', () => {
     const name = prompt('اسم المريض:');
     if (!name) return;
     const phone = prompt('رقم الهاتف / واتساب:') || '';
-    db.appointments.unshift({
-      id: `APT-${String(db.appointments.length + 1).padStart(3, '0')}`,
-      createdAt: new Date().toISOString().slice(0, 10),
-      name: name.trim(),
-      phone: phone.trim(),
-      branch: 'عيادة مدينة نصر (ميدان الساعة)',
-      specialty: 'أورام الثدي التجميلية وإعادة البناء',
-      preferredDate: new Date().toISOString().slice(0, 10),
-      notes: 'حجز مسجل من العيادة',
-      status: 'مؤكد'
-    });
+    db.appointments.unshift({ id: `APT-${String(db.appointments.length + 1).padStart(3, '0')}`, createdAt: new Date().toISOString().slice(0, 10), name: name.trim(), phone: phone.trim(), branch: 'عيادة مدينة نصر (ميدان الساعة)', specialty: 'أورام الثدي التجميلية وإعادة البناء', preferredDate: new Date().toISOString().slice(0, 10), notes: 'حجز مسجل من العيادة', status: 'مؤكد' });
     saveDB();
   });
 
-  // Add Hospital
   document.getElementById('addHospBtn').addEventListener('click', () => document.getElementById('hospModal').classList.add('open'));
   document.getElementById('hospForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    db.hospitals.push({
-      id: `H-${String(db.hospitals.length + 1).padStart(2, '0')}`,
-      name: document.getElementById('hName').value.trim(),
-      location: document.getElementById('hLoc').value.trim(),
-      tier: document.getElementById('hTier').value,
-      coordinator: document.getElementById('hCoord').value.trim(),
-      phone: document.getElementById('hPhone').value.trim(),
-      notes: document.getElementById('hNotes').value.trim()
-    });
+    db.hospitals.push({ id: `H-${String(db.hospitals.length + 1).padStart(2, '0')}`, name: document.getElementById('hName').value.trim(), location: document.getElementById('hLoc').value.trim(), tier: document.getElementById('hTier').value, coordinator: document.getElementById('hCoord').value.trim(), phone: document.getElementById('hPhone').value.trim(), notes: document.getElementById('hNotes').value.trim() });
     document.getElementById('hospForm').reset();
     document.getElementById('hospModal').classList.remove('open');
     saveDB();
   });
 
-  // Add Procedure
   document.getElementById('addProcBtn').addEventListener('click', () => {
     const name = prompt('اسم العملية الجراحية الجديدة:');
     if (!name) return;
@@ -575,56 +825,40 @@
     const stay = prompt('مدة الإقامة بالمستشفى:', 'يوم واحد') || 'يوم واحد';
     const labs = prompt('التحاليل المطلوبة:', 'صورة دم كاملة، وظائف كبد وكلى، سيولة') || '';
     const instructions = prompt('تعليمات المريض:', 'صيام 8 ساعات قبل العملية') || '';
-    db.procedures.push({
-      id: `OP-${String(db.procedures.length + 1).padStart(2, '0')}`,
-      specialty, name: name.trim(), stay, labs, instructions
-    });
+    db.procedures.push({ id: `OP-${String(db.procedures.length + 1).padStart(2, '0')}`, specialty, name: name.trim(), stay, labs, instructions });
     saveDB();
   });
 
-  // CSV Export (Excel-compatible UTF-8 BOM)
   document.getElementById('exportCsvBtn').addEventListener('click', () => {
     const headers = ['Case_ID', 'Patient_Name', 'Phone', 'Diagnosis', 'Specialty', 'Procedure', 'Hospital', 'Date', 'Time', 'Anesthesia', 'Status', 'Surgeon_Fee', 'Hospital_Estimate', 'Paid', 'Remaining', 'Notes'];
-    const rows = db.operations.map((o) => [
-      o.caseId, o.patient, o.phone, o.diagnosis, o.specialty, o.procedure, o.hospital, o.date, o.time, o.anesthesia, o.status,
-      o.surgeonFee, o.hospitalEst, o.paid, Math.max(0, Number(o.surgeonFee || 0) - Number(o.paid || 0)), o.notes
-    ]);
+    const rows = db.operations.map((o) => [o.caseId, o.patient, o.phone, o.diagnosis, o.specialty, o.procedure, o.hospital, o.date, o.time, o.anesthesia, o.status, o.surgeonFee, o.hospitalEst, o.paid, Math.max(0, Number(o.surgeonFee || 0) - Number(o.paid || 0)), o.notes]);
     const csv = '\uFEFF' + [headers, ...rows].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     a.download = `dr-ahmed-hegazy-operations-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   });
 
-  // Google Sheets Apps Script Sync
+  // Google Sheets Sync
   const syncPill = document.getElementById('syncStatusPill');
   function updateSyncPill() {
     if (config.sheetApiUrl) {
       syncPill.classList.add('connected');
-      syncPill.textContent = '✓ مربوط بـ Google Sheet';
+      syncPill.textContent = '✓ مربوط بـ Google Sheet + إيميل OTP';
     } else {
       syncPill.classList.remove('connected');
       syncPill.textContent = '⚡ وضع محلي (اضغط للربط بـ Google Sheet)';
     }
   }
-
   function openSyncModal() {
     document.getElementById('sheetApiUrl').value = config.sheetApiUrl || '';
-    document.getElementById('setDoctorPin').value = config.doctorPin;
-    document.getElementById('setSecPin').value = config.secretaryPin;
     document.getElementById('syncModal').classList.add('open');
   }
   syncPill.addEventListener('click', openSyncModal);
   document.getElementById('openSyncBtn').addEventListener('click', openSyncModal);
-
   document.getElementById('syncForm').addEventListener('submit', (e) => {
     e.preventDefault();
     config.sheetApiUrl = document.getElementById('sheetApiUrl').value.trim();
-    const dPin = document.getElementById('setDoctorPin').value.trim();
-    const sPin = document.getElementById('setSecPin').value.trim();
-    if (dPin) config.doctorPin = dPin;
-    if (sPin) config.secretaryPin = sPin;
     saveConfig();
     document.getElementById('syncModal').classList.remove('open');
     if (config.sheetApiUrl) pushToSheet();
@@ -633,7 +867,7 @@
   async function pullFromSheet() {
     if (!config.sheetApiUrl) return;
     try {
-      syncPill.textContent = '↻ جاري التحديث من Google Sheet...';
+      syncPill.textContent = '↻ جاري التحديث...';
       const res = await fetch(`${config.sheetApiUrl}?action=getAll`);
       const data = await res.json();
       if (data && data.ok && data.db) {
@@ -641,11 +875,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
         renderAll();
       }
-    } catch (err) {
-      console.warn('Sheet pull skipped:', err);
-    } finally {
-      updateSyncPill();
-    }
+    } catch {} finally { updateSyncPill(); }
   }
 
   async function pushToSheet() {
@@ -653,16 +883,11 @@
     try {
       syncPill.textContent = '↻ جاري الحفظ في Google Sheet...';
       await fetch(config.sheetApiUrl, {
-        method: 'POST',
-        mode: 'no-cors',
+        method: 'POST', mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'syncAll', db })
       });
-    } catch (err) {
-      console.warn('Sheet push warning:', err);
-    } finally {
-      updateSyncPill();
-    }
+    } catch {} finally { updateSyncPill(); }
   }
 
   document.getElementById('syncNowBtn').addEventListener('click', () => {
@@ -670,5 +895,10 @@
     pullFromSheet();
   });
 
-  renderAll();
+  // Auto-enter if already verified in current session
+  if (currentUser) {
+    enterDashboard();
+  } else {
+    updateSyncPill();
+  }
 })();
