@@ -742,8 +742,15 @@
     });
   });
 
-  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+  document.getElementById('mobileMenuBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
     document.getElementById('sidebar').classList.toggle('open');
+  });
+  document.getElementById('closeSidebarBtn')?.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
+  });
+  document.querySelector('.main-area')?.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
   });
 
   // =========================================================================
