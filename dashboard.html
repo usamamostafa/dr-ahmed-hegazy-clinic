@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B203B'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23EAD7B0' font-family='sans-serif' font-size='28' font-weight='bold'>د.أ</text></svg>" />
-  <link rel="stylesheet" href="dashboard.css?v=6" />
+  <link rel="stylesheet" href="dashboard.css?v=7" />
 </head>
 <body>
 
@@ -93,6 +93,7 @@
         <li><button type="button" data-tab="pricelists" data-perm="manageCatalogs"><span>💰 قوائم أسعار العمليات</span></button></li>
         <li><button type="button" data-tab="finance" data-perm="viewFinancials"><span>💵 المالية والإيرادات والمصروفات</span></button></li>
         <li><button type="button" data-tab="users" data-perm="manageUsers"><span>👥 المستخدمون والصلاحيات</span><span class="nav-badge" id="badgeUsers">0</span></button></li>
+        <li><button type="button" data-tab="guide"><span>📖 دليل استخدام النظام</span></button></li>
       </ul>
 
       <div class="side-footer">
@@ -494,6 +495,64 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 10: SYSTEM USER GUIDE -->
+        <section class="tab-view" id="tab-guide">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>📖 دليل استخدام الموقع ولوحة الإدارة — عيادة د. أحمد حجازي</h3>
+                <p style="font-size:0.86rem; color:var(--ink-500); margin-top:2px;">شرح عملي مبسّط خطوة بخطوة للدكتور وفريق الإدارة والسكرتارية والمحاسبة.</p>
+              </div>
+              <div class="toolbar">
+                <button type="button" class="btn btn-teal btn-sm" onclick="document.getElementById('syncModal').classList.add('open')">🔗 فتح إعدادات ربط Google Sheet</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة الدليل / PDF</button>
+              </div>
+            </div>
+
+            <h4 class="guide-subhead">1) دورة عمل المريض الكاملة (من الحجز وحتى الشفاء)</h4>
+            <div class="guide-steps-grid">
+              <div class="guide-step-card"><span>1</span><strong>الحجز من الموقع العام</strong><p>يحجز المريض موعده من الموقع العام فتظهر له فوراً تذكرة التأكيد شاملة قيمة الكشف، العنوان، خرائط جوجل، والمطلوب عند الحضور، ويصل الحجز تلقائياً لتبويب «حجوزات الموقع».</p></div>
+              <div class="guide-step-card"><span>2</span><strong>تأكيد الحجز عبر واتساب</strong><p>من تبويب «حجوزات الموقع» يضغط المنسق على «تأكيد واتساب» لإرسال رسالة جاهزة للمريض، ويحدّث الحالة إلى (مؤكد) ثم (تم الكشف).</p></div>
+              <div class="guide-step-card"><span>3</span><strong>الملف الطبي (EMR) والأشعات</strong><p>بالضغط على «📁 الملف الطبي» لأي مريض يمكن مراجعة التاريخ المرضي، تكبير صور الأشعات والروشتات، ورفع أي أشعة أو روشتة جديدة من الموبايل أو الكمبيوتر.</p></div>
+              <div class="guide-step-card"><span>4</span><strong>تحويل لعملية وخصم الدكتور</strong><p>تحويل المريض لعملية بضغطة زر مع اختيار العملية من دليل الدكتور (`OP-01`..`OP-09`) والمستشفى. وللدكتور (والأدمن) صلاحية تطبيق خصم نسبة `%` أو قيمة ثابتة `ج.م`.</p></div>
+              <div class="guide-step-card"><span>5</span><strong>تجهيزات ما قبل العملية (`Checklist`)</strong><p>متابعة التحاليل، الأشعة، التخدير، الدم/الرعاية، والتأمين بالضغط على كل بند لتبديله بين (تم / ناقص / غير مطلوب)، وينبّه المساعد الذكي تلقائياً عن أي بند ناقص.</p></div>
+              <div class="guide-step-card"><span>6</span><strong>التحصيل وتسليم العوائد والمتابعة</strong><p>تسجيل الدخل ووسيلة التحصيل وطريقة تسليم العائد للدكتور مع إرفاق صورة الإيصال، ومتابعة مواعيد ما بعد العملية حتى تمام الشفاء.</p></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h4 class="guide-subhead" style="margin-top:0;">2) شرح أقسام لوحة الإدارة وكيفية الاستفادة منها</h4>
+            <div class="guide-cards-grid">
+              <div class="guide-card"><strong>📊 لوحة التحكم والمؤشرات</strong><p>تعرض ملخص اليوم، عدد الحجوزات والعمليات، صافي الأتعاب والمحصّل والمتبقي، وتنبيهات المساعد الذكي عن أي تجهيزات ناقصة.</p></div>
+              <div class="guide-card"><strong>📅 حجوزات الموقع والبحث السريع</strong><p>يمكن البحث عن أي مريض بالكود (`APT` / `CASE`) أو الاسم أو رقم التليفون، وتغيير الحالة، أو تحويله مباشرة إلى حالة عملية.</p></div>
+              <div class="guide-card"><strong>🏥 العمليات والملف الطبي (`EMR`)</strong><p>إدارة العمليات الجراحية، التاريخ المرضي، الأشعات والروشتات، الأتعاب والخصومات، وإرسال تعليمات ما قبل الجراحة عبر واتساب بضغطة زر.</p></div>
+              <div class="guide-card"><strong>💰 قوائم أسعار العمليات للمستشفيات</strong><p>تحديد أسعار تقديرية (من – إلى) لكل عملية ولكل درجة (فندقي / أولى / اقتصادية) داخل كل مستشفى بفترة سريان (من تاريخ – إلى تاريخ) وتصديرها Excel أو PDF أو إرسالها للمستشفى عبر واتساب أو الإيميل.</p></div>
+              <div class="guide-card"><strong>💵 المالية والإيرادات والمصروفات</strong><p>ملخص دخل العيادات (يومي / كل أسبوعين / شهري) مع وسيلة التحصيل، طريقة ومستند تسليم العوائد للدكتور، وقائمة المصروفات (إيجار، رواتب، خدمات، مستلزمات) وتصدير Excel.</p></div>
+              <div class="guide-card"><strong>👥 المستخدمون ومصفوفة الصلاحيات</strong><p>تسجيل الدخول عبر الإيميل ورمز OTP، مع جدول صلاحيات مرن لكل مستخدم (دكتور، أدمن، سوبرفايزر، مدير عيادة، سكرتارية، محاسب) يُطبق فورياً.</p></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h4 class="guide-subhead" style="margin-top:0;">3) مهام كل وظيفة يومياً باختصار</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الصفة الوظيفية</th>
+                    <th>المهام اليومية الأساسية داخل النظام</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>الطبيب الاستشاري / الأدمن</strong></td><td>مراجعة تنبيهات اليوم، تصفح الملف الطبي والأشعات والروشتات، تطبيق الخصومات الخاصة عند الحاجة، مراجعة العوائد المسلّمة وصافي الدخل، وإدارة صلاحيات الفريق.</td></tr>
+                  <tr><td><strong>السوبرفايزر / مدير العيادة</strong></td><td>متابعة جاهزية العمليات في `Checklist`، تحديث قوائم أسعار المستشفيات وإرسالها، والإشراف على التزام الحجوزات والمتابعة.</td></tr>
+                  <tr><td><strong>السكرتارية / منسق الحجوزات</strong></td><td>تأكيد الحجوزات الواردة وإرسال تذكرة الحجز واتساب، رفع صور الأشعات والروشتات في ملف المريض، وتحديث تجهيزات ما قبل الجراحة.</td></tr>
+                  <tr><td><strong>المحاسب / المسؤول المالي</strong></td><td>مراجعة الملخص اليومي/الأسبوعين/الشهري، توثيق تسليم العوائد للدكتور مع صورة الإيصال، تسجيل مصروفات العيادة وفواتيرها، وتصدير التقارير المالية Excel.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -821,6 +880,6 @@
     </div>
   </div>
 
-  <script src="dashboard.js?v=6"></script>
+  <script src="dashboard.js?v=7"></script>
 </body>
 </html>

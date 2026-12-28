@@ -756,4 +756,62 @@ tr:hover td { background: #FAFBFD; }
   .pl-controls-grid { grid-template-columns: 1fr; }
 }
 
+/* System User Guide Tab */
+.guide-subhead {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  margin: 10px 0 14px;
+}
+.guide-steps-grid,
+.guide-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.guide-step-card,
+.guide-card {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.guide-step-card span {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--navy-900);
+  color: #EAD7B0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.86rem;
+  margin-bottom: 8px;
+}
+.guide-step-card strong,
+.guide-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  color: var(--navy-900);
+  margin-bottom: 6px;
+}
+.guide-step-card p,
+.guide-card p {
+  font-size: 0.84rem;
+  color: var(--ink-700);
+  line-height: 1.7;
+}
+@media (max-width: 900px) {
+  .guide-steps-grid,
+  .guide-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .guide-steps-grid,
+  .guide-cards-grid { grid-template-columns: 1fr; }
+}
+
+
 
