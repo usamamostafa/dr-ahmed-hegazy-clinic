@@ -787,26 +787,9 @@
     });
   });
 
-  // =========================================================================
-  // Senior Mode (Large Text + High Contrast Toggle)
-  // =========================================================================
-  const seniorBtn = document.getElementById('seniorModeBtn');
-  const SENIOR_KEY = 'dr_hegazy_senior_mode';
-  function applySeniorMode(enabled) {
-    document.documentElement.classList.toggle('senior-mode', enabled);
-    if (seniorBtn) {
-      seniorBtn.setAttribute('aria-pressed', String(enabled));
-      seniorBtn.textContent = enabled ? 'أ- حجم عادي' : 'أ+ كبار السن';
-    }
-  }
-  try {
-    if (localStorage.getItem(SENIOR_KEY) === '1') applySeniorMode(true);
-  } catch {}
-  seniorBtn?.addEventListener('click', () => {
-    const next = !document.documentElement.classList.contains('senior-mode');
-    applySeniorMode(next);
-    try { localStorage.setItem(SENIOR_KEY, next ? '1' : '0'); } catch {}
-  });
+  // Clean up any previously cached senior-mode state
+  document.documentElement.classList.remove('senior-mode');
+  try { localStorage.removeItem('dr_hegazy_senior_mode'); } catch {}
 
   // =========================================================================
   // Clinic Single-Photo Slider (Caption Below + Dots + Counter + Touch Swipe)

@@ -3228,59 +3228,36 @@ html.senior-mode textarea {
   }
   .brand {
     min-width: 0;
-    flex: 1 1 0%;
-    gap: 8px;
-    overflow: hidden;
+    flex: 1 1 auto;
+    gap: 10px;
   }
   .brand-mark {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     flex-shrink: 0;
-    font-size: 14px;
+    font-size: 15px;
   }
   .brand-text {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    overflow: hidden;
   }
   .brand-name {
-    font-size: 14.5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 16px;
+    line-height: 1.25;
   }
   .brand-role {
-    font-size: 11px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 12px;
+    line-height: 1.3;
   }
   .nav-actions {
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
-  }
-  .senior-toggle-btn {
-    padding: 0 9px;
-    min-height: 36px;
-    font-size: 11.5px;
-    white-space: nowrap;
   }
   .menu-toggle {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
-  }
-  html.senior-mode .brand-name {
-    font-size: 14px;
-  }
-  html.senior-mode .brand-role {
-    display: none;
-  }
-  html.senior-mode .senior-toggle-btn {
-    font-size: 11px;
-    padding: 0 8px;
-    min-height: 36px;
   }
   /* Reserve safe left gutter on mobile so the slim 48px side rail NEVER overlaps any text */
   main .container {
