@@ -358,4 +358,25 @@
       }).catch(() => {});
     });
   }
+
+  // Interactive Care Journey Accordion
+  document.querySelectorAll('.journey-trigger').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const card = trigger.closest('.journey-step-card');
+      const panel = card.querySelector('.journey-panel');
+      const isOpen = card.classList.contains('open');
+
+      document.querySelectorAll('.journey-step-card').forEach((other) => {
+        other.classList.remove('open');
+        other.querySelector('.journey-trigger')?.setAttribute('aria-expanded', 'false');
+        other.querySelector('.journey-panel').style.maxHeight = null;
+      });
+
+      if (!isOpen) {
+        card.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+        panel.style.maxHeight = `${panel.scrollHeight}px`;
+      }
+    });
+  });
 })();

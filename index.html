@@ -406,37 +406,164 @@
       </div>
     </section>
 
-    <!-- Patient Care Journey -->
+    <!-- Patient Care Journey (Interactive Expandable Guide for Patients & Families) -->
     <section class="section section-navy" id="journey">
       <div class="container">
         <div class="section-head centered">
           <span class="kicker">مسار الرعاية في العيادة</span>
-          <h2 class="section-title">رحلة علاج واضحة ومطمئنة خطوة بخطوة</h2>
+          <h2 class="section-title">رحلة العلاج خطوة بخطوة</h2>
           <p class="section-lead">
-            الوضوح مع المريض وأسرته يمنح الطمأنينة ويساعد على اتخاذ القرار الطبي الصحيح في التوقيت المناسب.
+            اضغط على أي مرحلة لمعرفة شرحها المبسط وكيفية تنفيذها عملياً خطوة بخطوة لمساعدة المريض وأهله بهدوء واطمئنان.
           </p>
         </div>
 
-        <div class="journey-grid">
-          <div class="journey-card">
-            <span class="journey-num">01</span>
-            <h3>التقييم ومراجعة التقارير</h3>
-            <p>فحص إكلينيكي دقيق ومراجعة كاملة للأشعة وتقارير الباثولوجي مع شرح الحالة بلغة مبسطة وواضحة.</p>
+        <div class="journey-accordion" id="journeyAccordion">
+          <!-- Step 01 -->
+          <div class="journey-step-card open">
+            <button type="button" class="journey-trigger" aria-expanded="true">
+              <div class="journey-trigger-right">
+                <span class="journey-num">01</span>
+                <div>
+                  <h3>التقييم الدقيق ومراجعة التقارير والأشعة</h3>
+                  <span class="journey-brief">فهم كامل للحالة قبل اتخاذ أي قرار طبي أو جراحي</span>
+                </div>
+              </div>
+              <span class="journey-toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="journey-panel" style="max-height: 520px;">
+              <div class="journey-panel-inner">
+                <div class="journey-detail-grid">
+                  <div class="journey-detail-box">
+                    <h4>ماذا يحدث في هذه المرحلة؟</h4>
+                    <p>يقوم د. أحمد حجازي بفحص المريض إكلينيكياً ومراجعة جميع الأشعة (أفلام وCD) وتقارير تحليل الأنسجة (الباثولوجي) بدقة للتأكد من التشخيص الصحيح ومرحلة الورم، وشرح الصورة الكاملة للمريض وأسرته بلغة واضحة وبسيطة بعيداً عن المصطلحات المعقدة.</p>
+                  </div>
+                  <div class="journey-detail-box">
+                    <h4>كيف يتم تنفيذها عملياً؟ (للمريض وأهله)</h4>
+                    <ul>
+                      <li>تجهيز ملف واحد مرتب زمنياً يحتوي على الأشعة، تقارير الباثولوجي، وأحدث التحاليل (<a href="#prep-checklist" class="journey-inline-link">قائمة التجهيز</a>).</li>
+                      <li>تحديد موعد الكشف في أقرب فرع (مدينة نصر أو الدقي) أو البدء باستشارة أونلاين (30 دقيقة) إذا كنتم من خارج القاهرة.</li>
+                      <li>كتابة الأسئلة المهمة قبل الزيارة وحضور فرد واحد أو اثنين من الأسرة لمتابعة الشرح بهدوء.</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="journey-family-tip">
+                  <strong>نصيحة للأهل:</strong> لا تتسرعوا في إجراء فحوصات مكلفة قبل الكشف؛ الدكتور يحدد فقط الفحوصات الضرورية بدقة لتوفير الوقت والتكلفة على الأسرة.
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="journey-card">
-            <span class="journey-num">02</span>
-            <h3>خطة علاجية متكاملة</h3>
-            <p>تحديد التوقيت الأنسب للجراحة بالتنسيق مع فريق الأورام المتعدد التخصصات لضمان أعلى نسب شفاء.</p>
+
+          <!-- Step 02 -->
+          <div class="journey-step-card">
+            <button type="button" class="journey-trigger" aria-expanded="false">
+              <div class="journey-trigger-right">
+                <span class="journey-num">02</span>
+                <div>
+                  <h3>وضع الخطة العلاجية المتكاملة (خريطة العلاج)</h3>
+                  <span class="journey-brief">تحديد الترتيب الأمثل بين الجراحة والعلاجات التكميلية</span>
+                </div>
+              </div>
+              <span class="journey-toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="journey-panel">
+              <div class="journey-panel-inner">
+                <div class="journey-detail-grid">
+                  <div class="journey-detail-box">
+                    <h4>ماذا يحدث في هذه المرحلة؟</h4>
+                    <p>ليست كل الحالات تبدأ بالجراحة مباشرة؛ وفق البروتوكولات العالمية قد يكون الأفضل البدء بالجراحة التحفظية أو التجميلية، أو البدء بجلسات تمهيدية لتصغير حجم الورم أولاً لضمان أعلى نسب شفاء وأفضل نتيجة تجميلية ووظيفية.</p>
+                  </div>
+                  <div class="journey-detail-box">
+                    <h4>كيف يتم تنفيذها عملياً؟ (للمريض وأهله)</h4>
+                    <ul>
+                      <li>مراجعة نتائج أي فحص إضافي في <strong>الاستشارة المجانية خلال 10 أيام</strong> من الكشف الأول.</li>
+                      <li>مناقشة الخيارات الجراحية المتاحة (المنظار، الجراحة التحفظية، أو الأونكوبلاستي وإعادة البناء للثدي) واختيار الأنسب للمريض.</li>
+                      <li>التنسيق الكامل مع أطباء الأورام والعلاج الإشعاعي عند الحاجة بحيث تسير الأسرة على خطة موحدة وواضحة.</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="journey-family-tip">
+                  <strong>نصيحة للأهل:</strong> احتفظوا بملخص الخطة العلاجية مكتوباً ومواعيد كل خطوة، ولا تترددوا في سؤال الدكتور عن البدائل والجدول الزمني المتوقع.
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="journey-card">
-            <span class="journey-num">03</span>
-            <h3>التدخل الجراحي الدقيق</h3>
-            <p>إجراء الجراحة بأحدث التقنيات التحفظية والتجميلية والمناظير داخل مستشفيات مجهزة بأعلى المعايير.</p>
+
+          <!-- Step 03 -->
+          <div class="journey-step-card">
+            <button type="button" class="journey-trigger" aria-expanded="false">
+              <div class="journey-trigger-right">
+                <span class="journey-num">03</span>
+                <div>
+                  <h3>التحضير الآمن والتدخل الجراحي الدقيق</h3>
+                  <span class="journey-brief">إجراء الجراحة بأعلى معايير الأمان والتعقيم وأقل ألم ممكن</span>
+                </div>
+              </div>
+              <span class="journey-toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="journey-panel">
+              <div class="journey-panel-inner">
+                <div class="journey-detail-grid">
+                  <div class="journey-detail-box">
+                    <h4>ماذا يحدث في هذه المرحلة؟</h4>
+                    <p>تُجرى العملية داخل مستشفيات مجهزة بأعلى معايير الأمان والتعقيم مع فريق تخدير متخصص، مع التركيز على الاستئصال الكامل بحدود أمان دقيقة، وحماية الأعصاب والأنسجة السليمة، وتطبيق تقنيات التجميل أو المناظير لتقليل فترة الإقامة والتعافي.</p>
+                  </div>
+                  <div class="journey-detail-box">
+                    <h4>كيف يتم تنفيذها عملياً؟ (للمريض وأهله)</h4>
+                    <ul>
+                      <li>إجراء تحاليل ما قبل العملية وتقييم طبيب التخدير والباطنة قبل الموعد بـ 48–72 ساعة، وضبط أدوية الضغط أو السكر أو السيولة.</li>
+                      <li>الالتزام بتعليمات الصيام قبل العملية بـ 8 ساعات وإحضار ملف التحاليل وبطاقة الهوية عند الدخول للمستشفى.</li>
+                      <li>بعد العملية: متابعة فورية للإفاقة والسيطرة على الألم، واستلام تعليمات واضحة للخروج والعناية بالجرح في المنزل.</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="journey-family-tip">
+                  <strong>نصيحة للأهل:</strong> جهّزوا غرفة هادئة ومريحة في المنزل قبل يوم العملية، وتأكدوا من فهم مواعيد المضاد الحيوي والمسكنات وطريقة الغيار قبل مغادرة المستشفى.
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="journey-card">
-            <span class="journey-num">04</span>
-            <h3>المتابعة حتى تمام الشفاء</h3>
-            <p>استشارة مجانية خلال 10 أيام من الكشف، وبرنامج متابعة دوري للاطمئنان المستمر بعد الجراحة.</p>
+
+          <!-- Step 04 -->
+          <div class="journey-step-card">
+            <button type="button" class="journey-trigger" aria-expanded="false">
+              <div class="journey-trigger-right">
+                <span class="journey-num">04</span>
+                <div>
+                  <h3>المتابعة الدورية والتعافي الكامل بعد الجراحة</h3>
+                  <span class="journey-brief">اطمئنان مستمر على التئام الجرح ونتائج التحليل النهائي والعودة للحياة الطبيعية</span>
+                </div>
+              </div>
+              <span class="journey-toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="journey-panel">
+              <div class="journey-panel-inner">
+                <div class="journey-detail-grid">
+                  <div class="journey-detail-box">
+                    <h4>ماذا يحدث في هذه المرحلة؟</h4>
+                    <p>تستمر الرعاية بعد الخروج من المستشفى لمتابعة التئام الجرح خطوة بخطوة، وقراءة تقرير الباثولوجي النهائي للعينة المستأصلة للتأكد من تمام الاستئصال الآمن، وتحديد ما إذا كانت هناك حاجة لأي علاج وقائي تكميلي.</p>
+                  </div>
+                  <div class="journey-detail-box">
+                    <h4>كيف يتم تنفيذها عملياً؟ (للمريض وأهله)</h4>
+                    <ul>
+                      <li>الزيارة الأولى بعد العملية خلال 5–7 أيام للاطمئنان على الجرح وإزالة الغرز أو الدرنقة إن وُجدت.</li>
+                      <li>مراجعة تقرير الباثولوجي النهائي (عادة خلال 10–14 يوماً) ووضع جدول المتابعة الدورية (كل 3–6 شهور).</li>
+                      <li>الالتزام بالتغذية السليمة والحركة التدريجية والدعم النفسي للمريض للعودة السريعة لحياته اليومية الطبيعية.</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="journey-family-tip">
+                  <strong>نصيحة للأهل:</strong> الدعم النفسي والتشجيع الهادئ هما نصف التعافي — لا تفوّتوا مواعيد المتابعة الدورية حتى بعد تمام الشفاء للاطمئنان الدائم.
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
