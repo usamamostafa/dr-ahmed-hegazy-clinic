@@ -227,53 +227,95 @@
     closeDetail(true);
   });
 
-  // Official Site Config Loader (from Admin Dashboard)
+  // Official Site Config Loader (Live 2-Way Sync from Admin Dashboard -> Public Site)
   const OFFICIAL_CFG_KEY = 'dr_hegazy_official_site_cfg_v1';
   let officialCfg = {};
   try {
     officialCfg = JSON.parse(localStorage.getItem(OFFICIAL_CFG_KEY) || '{}') || {};
   } catch {}
-  const cleanClinicPhone = (officialCfg.whatsapp || officialCfg.phone || '').replace(/[^\d+]/g, '');
-  const waClinicDigits = cleanClinicPhone.replace(/^\+/, '').replace(/^0/, '20');
   const cfgItems = Array.isArray(officialCfg.items) ? officialCfg.items : [];
-  const cfgOnlineItem = cfgItems.find((it) => it.key === 'onlineFeeHours');
-  const onlineFeeVal = (officialCfg.onlineFee && String(officialCfg.onlineFee).trim())
-    || (cfgOnlineItem && cfgOnlineItem.value && String(cfgOnlineItem.value).trim())
-    || '500 ج.م';
-  const onlineFeeLabel = `${onlineFeeVal} (مدة 30 دقيقة + ملخص طبي مكتوب)`;
-  const onlineFeeBadgeEl = document.getElementById('onlineFeeBadge');
-  if (onlineFeeBadgeEl) {
-    onlineFeeBadgeEl.textContent = onlineFeeVal;
-  }
+  const getCfgVal = (key, fallback = '') => {
+    const found = cfgItems.find((it) => it.key === key);
+    const val = found && found.value !== undefined ? String(found.value).trim() : '';
+    return val || fallback;
+  };
+
+  const cleanClinicPhone = (getCfgVal('clinicWhatsapp') || getCfgVal('clinicPhone') || officialCfg.whatsapp || officialCfg.phone || '').replace(/[^\d+]/g, '');
+  const waClinicDigits = cleanClinicPhone.replace(/^\+/, '').replace(/^0/, '20');
+
+  const clinicFeeVal = getCfgVal('clinicFee', '500 ج.م');
+  const onlineFeeVal = getCfgVal('onlineFee', '500 ج.م');
+  const nasrAddressVal = getCfgVal('nasrAddress', '13 عمارات رابعة الاستثماري، ميدان الساعة، الدور الثاني (شارع النزهة) — مدينة نصر، القاهرة');
+  const nasrHoursVal = getCfgVal('nasrHours', 'الأحد والثلاثاء: 6:00 م – 9:30 م');
+  const nasrMapsVal = getCfgVal('nasrMaps', 'https://www.google.com/maps/search/?api=1&query=13+%D8%B9%D9%85%D8%A7%D8%B1%D8%A7%D8%AA+%D8%B1%D8%A7%D8%A8%D8%B9%D8%A9+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A+%D9%85%D9%8A%D8%AF%D8%A7%D9%86+%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%A9+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1+%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9');
+  const dokkiAddressVal = getCfgVal('dokkiAddress', '139 ب شارع التحرير، فوق صيدلية محسن، مركز كابيتال مصر للأورام — الدقي، الجيزة');
+  const dokkiHoursVal = getCfgVal('dokkiHours', 'السبت والاثنين والأربعاء: 6:00 م – 9:00 م');
+  const dokkiMapsVal = getCfgVal('dokkiMaps', 'https://www.google.com/maps/search/?api=1&query=139+%D8%B4%D8%A7%D8%B1%D8%B9+%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1+%D8%A7%D9%84%D8%AF%D9%82%D9%8A+%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9');
+  const onlineHoursVal = getCfgVal('onlineHours', 'الخميس والجمعة: 7:00 م – 10:00 م');
+
+  // Apply live edits to DOM cards, badges, maps & social links
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el && txt) el.textContent = txt; };
+  setText('nasrFeeBadge', `القاهرة • ${clinicFeeVal}`);
+  setText('nasrAddrText', nasrAddressVal);
+  setText('nasrHoursText', nasrHoursVal);
+  setText('nasrFeeText', `قيمة الكشف: ${clinicFeeVal}`);
+  setText('dokkiFeeBadge', `الجيزة • ${clinicFeeVal}`);
+  setText('dokkiAddrText', dokkiAddressVal);
+  setText('dokkiHoursText', dokkiHoursVal);
+  setText('dokkiFeeText', `قيمة الكشف: ${clinicFeeVal}`);
+  setText('onlineFeeBadge', onlineFeeVal);
+  setText('onlineHoursText', onlineHoursVal);
+
+  const nasrMapsEl = document.getElementById('nasrMapsLink');
+  if (nasrMapsEl && nasrMapsVal) nasrMapsEl.href = nasrMapsVal;
+  const dokkiMapsEl = document.getElementById('dokkiMapsLink');
+  if (dokkiMapsEl && dokkiMapsVal) dokkiMapsEl.href = dokkiMapsVal;
+
+  // Apply Social Media URLs dynamically when entered in Admin Dashboard
+  [
+    { key: 'tiktokUrl', cls: '.social-tiktok' },
+    { key: 'facebookUrl', cls: '.social-facebook' },
+    { key: 'instagramUrl', cls: '.social-instagram' },
+    { key: 'youtubeUrl', cls: '.social-youtube' }
+  ].forEach(({ key, cls }) => {
+    const url = getCfgVal(key);
+    if (url && /^https?:\/\//i.test(url)) {
+      document.querySelectorAll(cls).forEach((a) => {
+        a.href = url;
+        a.removeAttribute('onclick');
+        a.classList.remove('pending');
+      });
+    }
+  });
 
   // Branch Fee, Address, Maps, Allowed Weekdays & Real Time Slots Directory
   const DAY_NAMES_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const BRANCH_INFO = {
     'عيادة مدينة نصر (ميدان الساعة)': {
-      address: '13 عمارات رابعة الاستثماري، ميدان الساعة، الدور الثاني (شارع النزهة) — مدينة نصر، القاهرة',
-      maps: 'https://www.google.com/maps/search/?api=1&query=13+%D8%B9%D9%85%D8%A7%D8%B1%D8%A7%D8%AA+%D8%B1%D8%A7%D8%A8%D8%B9%D8%A9+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A+%D9%85%D9%8A%D8%AF%D8%A7%D9%86+%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%A9+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1+%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9',
-      fee: '500 ج.م (تشمل استشارة مجانية خلال 10 أيام من الكشف)',
+      address: nasrAddressVal,
+      maps: nasrMapsVal,
+      fee: `${clinicFeeVal} (تشمل استشارة مجانية خلال 10 أيام من الكشف)`,
       wait: '15 – 20 دقيقة تقريباً',
       allowedDays: [0, 2],
-      daysLabel: 'الأحد والثلاثاء (6:00 م – 9:30 م)',
+      daysLabel: nasrHoursVal,
       slots: ['6:00 م – 7:00 م', '7:00 م – 8:00 م', '8:00 م – 9:00 م', '9:00 م – 9:30 م']
     },
     'عيادة الدقي (مركز كابيتال مصر للأورام)': {
-      address: '139 ب شارع التحرير، فوق صيدلية محسن، مركز كابيتال مصر للأورام — الدقي، الجيزة',
-      maps: 'https://www.google.com/maps/search/?api=1&query=139+%D8%B4%D8%A7%D8%B1%D8%B9+%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1+%D8%A7%D9%84%D8%AF%D9%82%D9%8A+%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9',
-      fee: '500 ج.م (تشمل استشارة مجانية خلال 10 أيام من الكشف)',
+      address: dokkiAddressVal,
+      maps: dokkiMapsVal,
+      fee: `${clinicFeeVal} (تشمل استشارة مجانية خلال 10 أيام من الكشف)`,
       wait: '10 – 15 دقيقة (الكشف بموعد مسبق)',
       allowedDays: [6, 1, 3],
-      daysLabel: 'السبت والاثنين والأربعاء (6:00 م – 9:00 م)',
+      daysLabel: dokkiHoursVal,
       slots: ['6:00 م – 7:00 م', '7:00 م – 8:00 م', '8:00 م – 9:00 م']
     },
     'استشارة أونلاين (30 دقيقة)': {
       address: 'جلسة فيديو مباشرة عبر المتصفح (سيتم إرسال رابط الجلسة قبل الموعد)',
       maps: '',
-      fee: onlineFeeLabel,
+      fee: `${onlineFeeVal} (مدة 30 دقيقة + ملخص طبي مكتوب)`,
       wait: 'في الموعد المحدد بالضبط',
       allowedDays: [4, 5],
-      daysLabel: 'الخميس والجمعة (7:00 م – 10:00 م)',
+      daysLabel: onlineHoursVal,
       slots: ['7:00 م – 8:00 م', '8:00 م – 9:00 م', '9:00 م – 10:00 م']
     }
   };

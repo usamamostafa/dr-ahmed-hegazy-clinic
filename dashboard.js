@@ -2028,20 +2028,33 @@
   // =========================================================================
   const SITE_CFG_KEY = 'dr_hegazy_official_site_cfg_v1';
   const DEFAULT_SITE_ITEMS = [
-    { key: 'clinicPhone', label: 'رقم الهاتف والواتساب الرسمي للحجوزات', value: '', placeholder: 'مثال: 010XXXXXXXX', confirmed: false },
-    { key: 'nasrHours', label: 'مواعيد عيادة مدينة نصر الحقيقية', value: 'الأحد والثلاثاء: 6:00 م – 9:30 م', placeholder: 'أدخل الأيام والمواعيد الرسمية', confirmed: false },
-    { key: 'nasrMaps', label: 'رابط خرائط جوجل الدقيق — مدينة نصر', value: '', placeholder: 'https://maps.app.goo.gl/...', confirmed: false },
-    { key: 'dokkiHours', label: 'مواعيد عيادة الدقي الحقيقية', value: 'السبت والاثنين والأربعاء: 6:00 م – 9:00 م', placeholder: 'أدخل الأيام والمواعيد الرسمية', confirmed: false },
-    { key: 'dokkiMaps', label: 'رابط خرائط جوجل الدقيق — الدقي', value: '', placeholder: 'https://maps.app.goo.gl/...', confirmed: false },
-    { key: 'onlineFeeHours', label: 'مواعيد وسعر الاستشارة الأونلاين', value: '500 ج.م — الخميس والجمعة (30 دقيقة)', placeholder: 'مثال: 500 ج.م — الخميس والجمعة 7–10 م', confirmed: false },
-    { key: 'socialLinks', label: 'روابط السوشيال ميديا الرسمية (فيسبوك / إنستجرام / يوتيوب)', value: 'TikTok: @a.hegazy22 (مربوط)', placeholder: 'أضف الروابط الحقيقية عند جاهزيتها', confirmed: false },
-    { key: 'hospitalsPolicy', label: 'قائمة المستشفيات الحقيقية بالموقع العام', value: 'قيد المراجعة — نماذج تجريبية حالياً', placeholder: 'أسماء المستشفيات المعتمدة أو (إخفاء من الموقع العام)', confirmed: false }
+    { key: 'clinicPhone', label: 'رقم التليفون الرسمي للحجوزات', value: '', placeholder: 'مثال: 010XXXXXXXX', confirmed: false },
+    { key: 'clinicWhatsapp', label: 'رقم واتساب العيادة الرسمي', value: '', placeholder: 'مثال: 010XXXXXXXX', confirmed: false },
+    { key: 'clinicFee', label: 'قيمة الكشف الحضوري بالعيادة', value: '500 ج.م', placeholder: 'مثال: 500 ج.م', confirmed: false },
+    { key: 'nasrAddress', label: 'عنوان عيادة مدينة نصر', value: '13 عمارات رابعة الاستثماري، ميدان الساعة، الدور الثاني (شارع النزهة) — مدينة نصر، القاهرة', placeholder: 'أدخل العنوان الكامل', confirmed: false },
+    { key: 'nasrHours', label: 'أيام ومواعيد عيادة مدينة نصر', value: 'الأحد والثلاثاء: 6:00 م – 9:30 م', placeholder: 'مثال: الأحد والثلاثاء: 6:00 م – 9:30 م', confirmed: false },
+    { key: 'nasrMaps', label: 'رابط اللوكيشن (خرائط جوجل) — مدينة نصر', value: '', placeholder: 'https://maps.app.goo.gl/...', confirmed: false },
+    { key: 'dokkiAddress', label: 'عنوان عيادة الدقي', value: '139 ب شارع التحرير، فوق صيدلية محسن، مركز كابيتال مصر للأورام — الدقي، الجيزة', placeholder: 'أدخل العنوان الكامل', confirmed: false },
+    { key: 'dokkiHours', label: 'أيام ومواعيد عيادة الدقي', value: 'السبت والاثنين والأربعاء: 6:00 م – 9:00 م', placeholder: 'مثال: السبت والاثنين والأربعاء: 6:00 م – 9:00 م', confirmed: false },
+    { key: 'dokkiMaps', label: 'رابط اللوكيشن (خرائط جوجل) — الدقي', value: '', placeholder: 'https://maps.app.goo.gl/...', confirmed: false },
+    { key: 'onlineFee', label: 'سعر الاستشارة الأونلاين (30 دقيقة)', value: '500 ج.م', placeholder: 'مثال: 500 ج.م', confirmed: false },
+    { key: 'onlineHours', label: 'أيام ومواعيد الاستشارة الأونلاين', value: 'الخميس والجمعة: 7:00 م – 10:00 م', placeholder: 'مثال: الخميس والجمعة: 7:00 م – 10:00 م', confirmed: false },
+    { key: 'tiktokUrl', label: 'رابط حساب تيك توك الرسمي', value: 'https://www.tiktok.com/@a.hegazy22', placeholder: 'https://www.tiktok.com/@...', confirmed: true },
+    { key: 'facebookUrl', label: 'رابط صفحة فيسبوك الرسمية', value: '', placeholder: 'https://facebook.com/...', confirmed: false },
+    { key: 'instagramUrl', label: 'رابط حساب إنستجرام الرسمي', value: '', placeholder: 'https://instagram.com/...', confirmed: false },
+    { key: 'youtubeUrl', label: 'رابط قناة يوتيوب الرسمية', value: '', placeholder: 'https://youtube.com/...', confirmed: false }
   ];
 
   function loadSiteConfig() {
     try {
       const saved = JSON.parse(localStorage.getItem(SITE_CFG_KEY) || 'null');
-      if (saved && Array.isArray(saved.items) && saved.items.length) return saved;
+      if (saved && Array.isArray(saved.items) && saved.items.length) {
+        const merged = DEFAULT_SITE_ITEMS.map((def) => {
+          const old = saved.items.find((s) => s.key === def.key);
+          return old ? { ...def, value: old.value, confirmed: Boolean(old.confirmed) } : { ...def };
+        });
+        return { launched: Boolean(saved.launched), items: merged };
+      }
     } catch {}
     return { launched: false, items: JSON.parse(JSON.stringify(DEFAULT_SITE_ITEMS)) };
   }
