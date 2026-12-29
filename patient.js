@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Dr. Ahmed Hegazy — Stage 3 Protected Patient Portal Logic
+   Dr. Ahmed Hegazy — Stage 3 + Stage 4 (Companion) + Stage 5 (Notifications)
+   Protected Patient Portal Logic
    ========================================================================== */
 (function () {
   'use strict';
@@ -9,6 +10,28 @@
   const REPORTS_KEY = 'dr_hegazy_patient_reports_v1';
   const OFFICIAL_CFG_KEY = 'dr_hegazy_official_site_cfg_v1';
   const IDLE_LIMIT_SEC = 15 * 60; // 15 minutes auto-logout on inactivity
+
+  const NOTIF_TYPES = [
+    { key: 'confirm', label: 'تأكيد الموعد والمكان' },
+    { key: 'reminder', label: 'تذكير قبل الموعد' },
+    { key: 'prep', label: 'تحضير وصيام قبل العملية أو الكشف' },
+    { key: 'change', label: 'تغيير أو إلغاء الموعد' },
+    { key: 'postop', label: 'تعليمات ومتابعة ما بعد العملية' }
+  ];
+
+  function defaultNotifPrefs() {
+    return {
+      consent: true,
+      consentAt: '2026-12-28 09:15',
+      rules: {
+        confirm: { target: 'both', channel: 'واتساب' },
+        reminder: { target: 'both', channel: 'واتساب' },
+        prep: { target: 'both', channel: 'واتساب' },
+        change: { target: 'both', channel: 'واتساب' },
+        postop: { target: 'patient', channel: 'واتساب' }
+      }
+    };
+  }
 
   const SEED_ACCOUNTS = [
     {
@@ -24,6 +47,16 @@
       consentAt: '2026-12-28 09:00',
       approvedBy: 'د. أحمد حجازي',
       approvedAt: '2026-12-28 09:15',
+      companion: {
+        name: 'أ. سارة (ابنة المريض)',
+        relation: 'ابن / ابنة',
+        phone: '01099990001',
+        email: 'sara.family@example.com',
+        password: '123456',
+        active: true,
+        grantedAt: '2026-12-28 09:20'
+      },
+      notifPrefs: defaultNotifPrefs(),
       instructions: [
         'إحضار جميع الأشعة السابقة (الماموجرام والسونار) مع الأفلام أو الـ CD.',
         'إحضار تقرير تحليل الأنسجة (الباثولوجي) والصبغات المناعية إن وُجدت.',
@@ -31,10 +64,27 @@
         'عدم إيقاف أي دواء سيولة أو ضغط أو سكر إلا بتعليمات مباشرة من الطبيب.'
       ],
       notifications: [
-        { date: '2026-12-28 10:00', channel: 'واتساب', text: 'تم تأكيد موعدك القادم في عيادة د. أحمد حجازي. لمراجعة التفاصيل والتعليمات يُرجى الدخول إلى صفحتك الخاصة.' },
-        { date: '2026-12-27 18:30', channel: 'رسالة نصية', text: 'تذكير لطيف بموعد المراجعة وتجهيز التقارير عبر صفحتك الخاصة قبل الزيارة.' }
+        {
+          id: 'NTF-101',
+          type: 'تأكيد الموعد والمكان',
+          date: '2026-12-28 10:00',
+          channel: 'واتساب',
+          recipientLabel: 'المريض والمرافق معاً',
+          text: 'تم تأكيد موعدك القادم في عيادة د. أحمد حجازي. لمراجعة التفاصيل والتعليمات يُرجى الدخول إلى صفحتك الخاصة.',
+          response: ''
+        },
+        {
+          id: 'NTF-102',
+          type: 'تذكير قبل الموعد',
+          date: '2026-12-27 18:30',
+          channel: 'رسالة نصية',
+          recipientLabel: 'المريض والمرافق معاً',
+          text: 'تذكير لطيف بموعد المراجعة وتجهيز التقارير عبر صفحتك الخاصة قبل الزيارة.',
+          response: ''
+        }
       ],
       activityLog: [
+        { time: '2026-12-28 09:20', actor: 'مريض 1 (نموذج تجريبي)', action: 'اعتماد المرافق «أ. سارة (ابنة المريض)» بكامل صلاحيات المريض' },
         { time: '2026-12-28 09:15', actor: 'إدارة العيادة (د. أحمد حجازي)', action: 'اعتماد وتفعيل الصفحة الخاصة للمريض' }
       ]
     },
@@ -49,6 +99,8 @@
       statusReason: '',
       requireOtp: false,
       consentAt: '2026-12-28 11:00',
+      companion: null,
+      notifPrefs: defaultNotifPrefs(),
       instructions: [],
       notifications: [],
       activityLog: [
@@ -66,6 +118,8 @@
       statusReason: 'تم إيقاف الصفحة مؤقتاً لحين تأكيد رقم الهاتف الجديد مع منسق العيادة حفاظاً على سرية البيانات.',
       requireOtp: false,
       consentAt: '2026-12-26 14:00',
+      companion: null,
+      notifPrefs: defaultNotifPrefs(),
       instructions: [],
       notifications: [],
       activityLog: [
@@ -77,7 +131,21 @@
   function loadAccounts() {
     try {
       const saved = JSON.parse(localStorage.getItem(PORTAL_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length) return saved;
+      if (Array.isArray(saved) && saved.length) {
+        let dirty = false;
+        saved.forEach((acc) => {
+          if (!acc.notifPrefs || !acc.notifPrefs.rules) {
+            acc.notifPrefs = defaultNotifPrefs();
+            dirty = true;
+          }
+          if (acc.id === 'PT-01' && acc.companion === undefined) {
+            acc.companion = JSON.parse(JSON.stringify(SEED_ACCOUNTS[0].companion));
+            dirty = true;
+          }
+        });
+        if (dirty) localStorage.setItem(PORTAL_KEY, JSON.stringify(saved));
+        return saved;
+      }
     } catch {}
     localStorage.setItem(PORTAL_KEY, JSON.stringify(SEED_ACCOUNTS));
     return JSON.parse(JSON.stringify(SEED_ACCOUNTS));
@@ -93,15 +161,21 @@
     return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
 
-  function getClinicContactLink() {
+  function getClinicWhatsAppDigits() {
     try {
       const cfg = JSON.parse(localStorage.getItem(OFFICIAL_CFG_KEY) || '{}') || {};
-      const digits = (cfg.whatsapp || cfg.phone || '').replace(/[^\d]/g, '').replace(/^0/, '20');
-      const msg = encodeURIComponent('السلام عليكم، أتواصل بخصوص صفحتي الخاصة في عيادة د. أحمد حجازي.');
-      return digits ? `https://wa.me/${digits}?text=${msg}` : `index.html#booking`;
+      const items = Array.isArray(cfg.items) ? cfg.items : [];
+      const waItem = items.find((i) => i.key === 'clinicWhatsapp')?.value || items.find((i) => i.key === 'clinicPhone')?.value || cfg.whatsapp || cfg.phone || '';
+      return String(waItem).replace(/[^\d]/g, '').replace(/^0/, '20');
     } catch {
-      return 'index.html#booking';
+      return '';
     }
+  }
+
+  function getClinicContactLink(customText) {
+    const digits = getClinicWhatsAppDigits();
+    const msg = encodeURIComponent(customText || 'السلام عليكم، أتواصل بخصوص صفحتي الخاصة في عيادة د. أحمد حجازي.');
+    return digits ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`;
   }
 
   function logActivity(accountId, actor, action) {
@@ -114,7 +188,7 @@
       actor,
       action
     });
-    acc.activityLog = acc.activityLog.slice(0, 60);
+    acc.activityLog = acc.activityLog.slice(0, 80);
     saveAccounts(accounts);
   }
 
@@ -137,9 +211,12 @@
   const regFeedbackBanner = document.getElementById('regFeedbackBanner');
   const otpInfoBox = document.getElementById('otpInfoBox');
   const sessionTimerPill = document.getElementById('sessionTimerPill');
+  const companionModeStrip = document.getElementById('companionModeStrip');
+  const navTabCompanion = document.getElementById('navTabCompanion');
 
   let activeAccountId = null;
-  let pendingOtpAccount = null;
+  let activeActor = { isCompanion: false, name: 'المريض', label: 'المريض' };
+  let pendingOtpSession = null;
   let generatedOtp = '';
   let idleRemaining = IDLE_LIMIT_SEC;
   let idleInterval = null;
@@ -178,7 +255,7 @@
     authStatusBanner.style.display = 'block';
   }
 
-  // Login Submit
+  // Login Submit (Supports Both Patient & Authorized Companion)
   loginForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     authStatusBanner.style.display = 'none';
@@ -200,13 +277,26 @@
 
     const accounts = loadAccounts();
     const identDigits = ident.replace(/\D/g, '');
-    const match = accounts.find((a) => {
+
+    // 1. Check Patient credentials
+    let match = accounts.find((a) => {
       const phoneDigits = String(a.phone || '').replace(/\D/g, '');
       const sameId = String(a.caseId || '').toUpperCase() === ident.toUpperCase() ||
         String(a.bookingRef || '').toUpperCase() === ident.toUpperCase() ||
         (identDigits.length >= 6 && phoneDigits === identDigits);
       return sameId && a.password === pw;
     });
+    let isCompanionLogin = false;
+
+    // 2. If not patient, check Authorized Companion credentials
+    if (!match) {
+      match = accounts.find((a) => {
+        if (!a.companion) return false;
+        const compDigits = String(a.companion.phone || '').replace(/\D/g, '');
+        return identDigits.length >= 6 && compDigits === identDigits && a.companion.password === pw;
+      });
+      if (match) isCompanionLogin = true;
+    }
 
     if (!match) {
       showAuthBanner('status-danger', 'بيانات الدخول غير صحيحة. تأكد من رقم الموبايل أو كود المريض وكلمة المرور، أو أرسل طلب تفعيل جديد.');
@@ -214,9 +304,14 @@
     }
 
     const contactHref = getClinicContactLink();
+    if (isCompanionLogin && match.companion && match.companion.active === false) {
+      showAuthBanner('status-danger', '<strong>تم إلغاء صلاحية المرافق</strong><br/>قام المريض بإلغاء صلاحية دخول هذا الحساب إلى صفحته الخاصة.');
+      return;
+    }
+
     if (match.status === 'قيد انتظار موافقة الإدارة') {
       showAuthBanner('status-pending', `
-        <strong>طلبك قيد المراجعة لدى إدارة العيادة</strong><br/>
+        <strong>طلب الصفحة الخاصة قيد المراجعة لدى إدارة العيادة</strong><br/>
         لا تُعرض أي بيانات طبية قبل اعتماد وتفعيل الصفحة الخاصة من إدارة العيادة.<br/>
         <a href="${contactHref}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; font-weight:800;">التواصل مع منسق العيادة للاستفسار</a>
       `);
@@ -241,9 +336,13 @@
       return;
     }
 
-    // Approved account — check if OTP extra verification is enabled
-    if (match.requireOtp) {
-      pendingOtpAccount = match;
+    const actorInfo = isCompanionLogin
+      ? { isCompanion: true, name: match.companion.name, relation: match.companion.relation, label: `المرافق: ${match.companion.name} (${match.companion.relation})` }
+      : { isCompanion: false, name: match.name, relation: '', label: `المريض: ${match.name}` };
+
+    // Approved account — check if OTP extra verification is enabled (for patient login)
+    if (match.requireOtp && !isCompanionLogin) {
+      pendingOtpSession = { accountId: match.id, actor: actorInfo };
       generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
       loginForm.style.display = 'none';
       otpForm.style.display = '';
@@ -258,7 +357,9 @@
       return;
     }
 
-    enterPortal(match.id, 'دخول المريض إلى الصفحة الخاصة');
+    enterPortal(match.id, actorInfo, isCompanionLogin
+      ? `دخول المرافق (${match.companion.name} — ${match.companion.relation}) إلى الصفحة الخاصة بكامل الصلاحيات`
+      : 'دخول المريض إلى الصفحة الخاصة');
   });
 
   // OTP Submit
@@ -270,14 +371,14 @@
       return;
     }
     setFieldErr('otpCodeInput', '');
-    const accId = pendingOtpAccount?.id;
-    pendingOtpAccount = null;
+    const sess = pendingOtpSession;
+    pendingOtpSession = null;
     generatedOtp = '';
-    if (accId) enterPortal(accId, 'دخول المريض إلى الصفحة الخاصة (بعد التحقق بكود OTP)');
+    if (sess) enterPortal(sess.accountId, sess.actor, 'دخول المريض إلى الصفحة الخاصة (بعد التحقق بكود OTP)');
   });
 
   document.getElementById('cancelOtpBtn')?.addEventListener('click', () => {
-    pendingOtpAccount = null;
+    pendingOtpSession = null;
     generatedOtp = '';
     showAuthTab('login');
   });
@@ -330,12 +431,14 @@
       statusReason: '',
       requireOtp: true,
       consentAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      companion: null,
+      notifPrefs: defaultNotifPrefs(),
       instructions: [
         'إحضار جميع الأشعة السابقة (الأفلام أو الـ CD) وتقارير الباثولوجي إن وُجدت.',
         'الحضور قبل الموعد بـ 15 دقيقة لتسجيل الملف الطبي.'
       ],
       notifications: [
-        { date: new Date().toISOString().slice(0, 16).replace('T', ' '), channel: 'النظام', text: 'تم استلام طلب فتح صفحتك الخاصة، وسيصلك إشعار فور اعتمادها من إدارة العيادة.' }
+        { id: 'NTF-' + String(Date.now()).slice(-4), type: 'تأكيد الطلب', date: new Date().toISOString().slice(0, 16).replace('T', ' '), channel: 'النظام', recipientLabel: 'المريض', text: 'تم استلام طلب فتح صفحتك الخاصة، وسيصلك إشعار فور اعتمادها من إدارة العيادة.', response: '' }
       ],
       activityLog: [
         { time: new Date().toISOString().slice(0, 16).replace('T', ' '), actor: name, action: 'إرسال طلب فتح صفحة خاصة مؤمّنة مع الموافقة الصريحة' }
@@ -388,12 +491,30 @@
     }, { passive: true });
   });
 
-  // Render Authenticated Portal
-  function enterPortal(accountId, logMsg) {
+  // Enter / Exit Portal
+  function enterPortal(accountId, actorInfo, logMsg) {
     activeAccountId = accountId;
-    logActivity(accountId, 'المريض', logMsg);
+    activeActor = actorInfo || { isCompanion: false, name: 'المريض', label: 'المريض' };
+    logActivity(accountId, activeActor.label, logMsg);
     authScreen.style.display = 'none';
     appScreen.style.display = 'block';
+
+    if (companionModeStrip) {
+      if (activeActor.isCompanion) {
+        companionModeStrip.style.display = 'block';
+        companionModeStrip.innerHTML = `<strong>دخول بصفتك مرافقاً مخوّلاً:</strong> ${escapeHtml(activeActor.name)} (${escapeHtml(activeActor.relation)}) — لديك كامل صلاحيات المريض، وكل اطلاع لك يُسجّل تلقائياً في سجل نشاط ملف المريض.`;
+      } else {
+        companionModeStrip.style.display = 'none';
+      }
+    }
+    if (navTabCompanion) {
+      navTabCompanion.style.display = activeActor.isCompanion ? 'none' : '';
+    }
+
+    // Reset to first tab
+    document.querySelectorAll('.pnav-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+    document.querySelectorAll('.ptab-panel').forEach((p, i) => p.classList.toggle('active', i === 0));
+
     renderPortalData();
     startIdleWatch();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -401,9 +522,10 @@
 
   function logoutPortal(reasonMsg) {
     if (activeAccountId) {
-      logActivity(activeAccountId, 'المريض', reasonMsg ? 'انتهاء الجلسة تلقائياً بسبب الخمول' : 'تسجيل خروج آمن من الصفحة الخاصة');
+      logActivity(activeAccountId, activeActor.label, reasonMsg ? 'انتهاء الجلسة تلقائياً بسبب الخمول' : 'تسجيل خروج آمن من الصفحة الخاصة');
     }
     activeAccountId = null;
+    activeActor = { isCompanion: false, name: 'المريض', label: 'المريض' };
     stopIdleWatch();
     appScreen.style.display = 'none';
     authScreen.style.display = 'block';
@@ -415,13 +537,46 @@
 
   document.getElementById('portalLogoutBtn')?.addEventListener('click', () => logoutPortal(''));
 
-  // Portal Tabs
+  // Portal Tabs (Logs every companion view into Patient's Activity Log!)
+  const TAB_TITLES = {
+    'ptab-appointments': 'المواعيد',
+    'ptab-reports': 'التقارير والأشعات',
+    'ptab-plan': 'خطة العلاج والعمليات',
+    'ptab-prep': 'تعليمات ما قبل الكشف/العملية',
+    'ptab-notifs': 'التنبيهات وإعداداتها',
+    'ptab-companion': 'المرافق المخوّل',
+    'ptab-activity': 'سجل نشاط الملف'
+  };
   document.querySelectorAll('.pnav-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const targetTab = btn.dataset.ptab;
       document.querySelectorAll('.pnav-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.ptab-panel').forEach((p) => p.classList.toggle('active', p.id === btn.dataset.ptab));
+      document.querySelectorAll('.ptab-panel').forEach((p) => p.classList.toggle('active', p.id === targetTab));
+      if (activeAccountId && activeActor.isCompanion && targetTab !== 'ptab-activity') {
+        logActivity(activeAccountId, activeActor.label, `اطّلع المرافق على قسم: ${TAB_TITLES[targetTab] || targetTab}`);
+        renderActivityLogOnly();
+      }
     });
   });
+
+  function renderActivityLogOnly() {
+    const accounts = loadAccounts();
+    const acc = accounts.find((a) => a.id === activeAccountId);
+    const actEl = document.getElementById('portalActivityList');
+    if (!acc || !actEl) return;
+    const logs = acc.activityLog || [];
+    actEl.innerHTML = logs.length
+      ? logs.map((l) => `
+        <div class="pitem">
+          <div class="pitem-top">
+            <strong>${escapeHtml(l.actor)}</strong>
+            <span style="font-size:0.8rem; color:var(--ink-500);">${escapeHtml(l.time)}</span>
+          </div>
+          <div style="font-size:0.88rem; color:var(--ink-700);">${escapeHtml(l.action)}</div>
+        </div>
+      `).join('')
+      : '<div class="pitem">لا توجد سجلات نشاط بعد.</div>';
+  }
 
   function renderPortalData() {
     const accounts = loadAccounts();
@@ -431,7 +586,7 @@
     document.getElementById('portalPatientName').textContent = acc.name;
     document.getElementById('portalPatientMeta').textContent = `كود الملف: ${acc.caseId || acc.id} • الهاتف: ${acc.phone} • حالة الصفحة: ${acc.status}`;
 
-    // 1. Appointments (synced from Clinic DB)
+    // 1. Appointments
     const db = (() => {
       try { return JSON.parse(localStorage.getItem(CLINIC_DB_KEY) || '{}') || {}; } catch { return {}; }
     })();
@@ -459,7 +614,7 @@
       `).join('');
     }
 
-    // 2. Reports & Radiology (synced from Stage 2)
+    // 2. Reports & Radiology
     const allReports = (() => {
       try { return JSON.parse(localStorage.getItem(REPORTS_KEY) || '[]') || []; } catch { return []; }
     })();
@@ -539,36 +694,202 @@
       </div>
     `).join('');
 
-    // 5. Sent Notifications (non-sensitive text)
+    // 5. Stage 5: Notification Preferences & Sent Notifications with Direct Actions
+    const prefs = acc.notifPrefs || defaultNotifPrefs();
+    const prefsGrid = document.getElementById('notifPrefsGrid');
+    const hasActiveComp = Boolean(acc.companion && acc.companion.active !== false);
+    if (prefsGrid) {
+      prefsGrid.innerHTML = NOTIF_TYPES.map((t) => {
+        const rule = prefs.rules?.[t.key] || { target: 'patient', channel: 'واتساب' };
+        return `
+          <div class="pitem" style="display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,0.8fr); gap:10px; align-items:center;">
+            <strong style="font-size:0.9rem; color:var(--navy-900);">${t.label}</strong>
+            <select class="js-notif-target" data-key="${t.key}" style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-family:var(--font-body);">
+              <option value="patient" ${rule.target === 'patient' ? 'selected' : ''}>رقم المريض فقط</option>
+              <option value="companion" ${rule.target === 'companion' ? 'selected' : ''}>رقم المرافق فقط${hasActiveComp ? '' : ' (أضف مرافقاً أولاً)'}</option>
+              <option value="both" ${rule.target === 'both' ? 'selected' : ''}>المريض والمرافق معاً</option>
+            </select>
+            <select class="js-notif-channel" data-key="${t.key}" style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-family:var(--font-body);">
+              <option value="واتساب" ${rule.channel === 'واتساب' ? 'selected' : ''}>واتساب</option>
+              <option value="رسالة نصية" ${rule.channel === 'رسالة نصية' ? 'selected' : ''}>رسالة نصية (SMS)</option>
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+    const consentCheck = document.getElementById('notifConsentCheck');
+    if (consentCheck) consentCheck.checked = Boolean(prefs.consent);
+
     const notifsEl = document.getElementById('portalNotifsList');
     const notifs = acc.notifications || [];
     notifsEl.innerHTML = notifs.length
-      ? notifs.map((n) => `
+      ? notifs.map((n, idx) => {
+        const waConfirm = getClinicContactLink(`تأكيد حضور الموعد — كود الملف: ${acc.caseId || acc.id}`);
+        const waResched = getClinicContactLink(`طلب تغيير موعد — كود الملف: ${acc.caseId || acc.id}`);
+        const waCancel = getClinicContactLink(`طلب إلغاء موعد — كود الملف: ${acc.caseId || acc.id}`);
+        return `
         <div class="pitem">
           <div class="pitem-top">
-            <strong>${escapeHtml(n.channel || 'تنبيه')}</strong>
+            <div>
+              <strong>${escapeHtml(n.type || n.channel || 'تنبيه')}</strong>
+              <span class="pbadge pbadge-slate" style="margin-right:6px;">${escapeHtml(n.channel || 'واتساب')}</span>
+              ${n.recipientLabel ? `<span style="font-size:0.78rem; color:var(--ink-500); margin-right:6px;">الجهة: ${escapeHtml(n.recipientLabel)}</span>` : ''}
+            </div>
             <span style="font-size:0.8rem; color:var(--ink-500);">${escapeHtml(n.date || '')}</span>
           </div>
           <div style="font-size:0.9rem; color:var(--ink-700);">${escapeHtml(n.text)}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
+            ${n.response ? `<span class="pbadge pbadge-teal">${escapeHtml(n.response)}</span>` : ''}
+            <button type="button" class="pbtn pbtn-teal pbtn-sm js-notif-reply" data-idx="${idx}" data-action="تم تأكيد الحضور" data-wa="${waConfirm}">تأكيد الحضور</button>
+            <button type="button" class="pbtn pbtn-outline pbtn-sm js-notif-reply" data-idx="${idx}" data-action="تم إرسال طلب تغيير الموعد" data-wa="${waResched}">طلب تغيير الموعد</button>
+            <button type="button" class="pbtn pbtn-outline pbtn-sm js-notif-reply" data-idx="${idx}" data-action="تم إرسال طلب إلغاء الموعد" data-wa="${waCancel}" style="color:#B91C1C; border-color:#FECACA;">إلغاء الموعد</button>
+          </div>
         </div>
-      `).join('')
+      `;
+      }).join('')
       : '<div class="pitem">لا توجد تنبيهات مرسلة حالياً.</div>';
 
-    // 6. Activity Audit Log
-    const actEl = document.getElementById('portalActivityList');
-    const logs = acc.activityLog || [];
-    actEl.innerHTML = logs.length
-      ? logs.map((l) => `
-        <div class="pitem">
-          <div class="pitem-top">
-            <strong>${escapeHtml(l.actor)}</strong>
-            <span style="font-size:0.8rem; color:var(--ink-500);">${escapeHtml(l.time)}</span>
+    // 6. Stage 4: Authorized Companion Card (Single Full-Access Companion)
+    const compCardEl = document.getElementById('companionActiveCard');
+    const compFormEl = document.getElementById('companionManageForm');
+    if (compCardEl) {
+      if (acc.companion && acc.companion.active !== false) {
+        compCardEl.innerHTML = `
+          <div class="pitem" style="border-right:4px solid var(--teal-600); background:#F0FDFA;">
+            <div class="pitem-top">
+              <div>
+                <strong>${escapeHtml(acc.companion.name)}</strong> — ${escapeHtml(acc.companion.relation)}
+                <div style="font-size:0.84rem; color:var(--ink-700); margin-top:3px;">
+                  رقم الموبايل (للدخول): <strong>${escapeHtml(acc.companion.phone)}</strong>
+                  ${acc.companion.email ? ` • البريد: ${escapeHtml(acc.companion.email)}` : ''}
+                </div>
+                <div style="font-size:0.8rem; color:var(--teal-700); margin-top:4px;">الصلاحيات: <strong>كامل صلاحيات المريض</strong> (المواعيد، الصفحة الخاصة، رفع التقارير، واستلام التنبيهات) • تفعيل منذ: ${escapeHtml(acc.companion.grantedAt || '—')}</div>
+              </div>
+              <span class="pbadge pbadge-teal">مرافق مفعّل</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+              <button type="button" id="revokeCompanionBtn" class="pbtn pbtn-outline pbtn-sm" style="color:#B91C1C; border-color:#FECACA;">إلغاء صلاحية المرافق فوراً</button>
+            </div>
           </div>
-          <div style="font-size:0.88rem; color:var(--ink-700);">${escapeHtml(l.action)}</div>
-        </div>
-      `).join('')
-      : '<div class="pitem">لا توجد سجلات نشاط بعد.</div>';
+        `;
+        if (compFormEl) compFormEl.style.display = 'none';
+      } else {
+        compCardEl.innerHTML = acc.companion && acc.companion.active === false
+          ? `<div class="pitem" style="background:#FEF2F2; border-color:#FECACA; color:#991B1B;">تم إلغاء صلاحية المرافق السابق (${escapeHtml(acc.companion.name)}). يمكنك إضافة مرافق جديد أدناه في أي وقت.</div>`
+          : `<div class="pitem">لا يوجد مرافق مضاف حالياً. يمكنك إضافة مرافق واحد موثوق أدناه ليحصل على كامل صلاحياتك بحساب مستقل.</div>`;
+        if (compFormEl) compFormEl.style.display = '';
+      }
+    }
+
+    // 7. Activity Audit Log
+    renderActivityLogOnly();
   }
+
+  // Stage 4: Add or Revoke Companion
+  document.getElementById('companionActiveCard')?.addEventListener('click', (e) => {
+    if (e.target.id === 'revokeCompanionBtn' && activeAccountId) {
+      const accounts = loadAccounts();
+      const acc = accounts.find((a) => a.id === activeAccountId);
+      if (!acc || !acc.companion) return;
+      const oldName = acc.companion.name;
+      acc.companion.active = false;
+      acc.companion.revokedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      saveAccounts(accounts);
+      logActivity(activeAccountId, activeActor.label, `إلغاء صلاحية المرافق «${oldName}» وإيقاف دخوله فوراً`);
+      renderPortalData();
+    }
+  });
+
+  document.getElementById('companionManageForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!activeAccountId) return;
+    const fb = document.getElementById('compFeedback');
+    if (fb) fb.style.display = 'none';
+
+    const name = (document.getElementById('compName').value || '').trim();
+    const relation = document.getElementById('compRelation').value;
+    const phone = (document.getElementById('compPhone').value || '').trim();
+    const email = (document.getElementById('compEmail').value || '').trim();
+    const password = (document.getElementById('compPassword').value || '').trim();
+    const consent = document.getElementById('compConsent').checked;
+
+    let invalid = false;
+    if (!name || name.length < 3) { setFieldErr('compName', 'يُرجى إدخال اسم المرافق بالكامل.'); invalid = true; } else setFieldErr('compName', '');
+    if (!phone || phone.replace(/\D/g, '').length < 8) { setFieldErr('compPhone', 'يُرجى إدخال رقم موبايل صحيح للمرافق.'); invalid = true; } else setFieldErr('compPhone', '');
+    if (!password || password.length < 6) { setFieldErr('compPassword', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'); invalid = true; } else setFieldErr('compPassword', '');
+    if (!consent) { setFieldErr('compConsent', 'الموافقة الصريحة مطلوبة لمنح المرافق صلاحية الدخول.'); invalid = true; } else setFieldErr('compConsent', '');
+    if (invalid) return;
+
+    const accounts = loadAccounts();
+    const acc = accounts.find((a) => a.id === activeAccountId);
+    if (!acc) return;
+    acc.companion = {
+      name,
+      relation,
+      phone,
+      email,
+      password,
+      active: true,
+      grantedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+    };
+    saveAccounts(accounts);
+    logActivity(activeAccountId, activeActor.label, `اعتماد المرافق «${name}» (${relation}) بكامل صلاحيات المريض`);
+    e.target.reset();
+    renderPortalData();
+  });
+
+  // Stage 5: Save Notification Preferences
+  document.getElementById('notifPrefsForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!activeAccountId) return;
+    const fb = document.getElementById('notifPrefsFeedback');
+    if (fb) fb.style.display = 'none';
+    const consentOk = document.getElementById('notifConsentCheck')?.checked;
+    if (!consentOk) {
+      setFieldErr('notifConsentCheck', 'يُرجى تأكيد الموافقة الصريحة على استلام التنبيهات للجهات المختارة.');
+      return;
+    }
+    setFieldErr('notifConsentCheck', '');
+
+    const rules = {};
+    NOTIF_TYPES.forEach((t) => {
+      const target = document.querySelector(`.js-notif-target[data-key="${t.key}"]`)?.value || 'patient';
+      const channel = document.querySelector(`.js-notif-channel[data-key="${t.key}"]`)?.value || 'واتساب';
+      rules[t.key] = { target, channel };
+    });
+
+    const accounts = loadAccounts();
+    const acc = accounts.find((a) => a.id === activeAccountId);
+    if (!acc) return;
+    acc.notifPrefs = {
+      consent: true,
+      consentAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      rules
+    };
+    saveAccounts(accounts);
+    logActivity(activeAccountId, activeActor.label, 'تحديث إعدادات جهة إرسال التنبيهات (المريض / المرافق / الاثنين)');
+    if (fb) {
+      fb.className = 'auth-status-banner status-ok';
+      fb.textContent = 'تم حفظ إعدادات التنبيهات وجهة الإرسال بنجاح.';
+      fb.style.display = 'block';
+    }
+    renderActivityLogOnly();
+  });
+
+  // Stage 5: Direct Confirm / Reschedule / Cancel on Notification Card
+  document.getElementById('portalNotifsList')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.js-notif-reply');
+    if (!btn || !activeAccountId) return;
+    const idx = Number(btn.dataset.idx);
+    const actionText = btn.dataset.action;
+    const accounts = loadAccounts();
+    const acc = accounts.find((a) => a.id === activeAccountId);
+    if (!acc || !acc.notifications?.[idx]) return;
+    acc.notifications[idx].response = `${actionText} (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`;
+    saveAccounts(accounts);
+    logActivity(activeAccountId, activeActor.label, `رد على تنبيه «${acc.notifications[idx].type || 'الموعد'}»: ${actionText}`);
+    renderPortalData();
+  });
 
   // Ensure initial accounts are seeded
   loadAccounts();

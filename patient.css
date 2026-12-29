@@ -517,4 +517,7 @@ a { color: inherit; text-decoration: none; }
   .session-bar { padding: 16px; }
   .portal-brand-text strong { font-size: 0.92rem; }
   .portal-brand-text span { font-size: 0.72rem; }
+  #notifPrefsGrid .pitem {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }

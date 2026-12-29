@@ -2217,8 +2217,11 @@
     }
     body.innerHTML = list.map((p) => {
       const stColor = p.status === 'مفعّل' ? '#0F766E' : p.status === 'قيد انتظار موافقة الإدارة' ? '#92400E' : '#B91C1C';
+      const compInfo = p.companion
+        ? `<div style="font-size:0.75rem; color:${p.companion.active === false ? '#B91C1C' : '#0F766E'}; margin-top:3px;">المرافق: ${p.companion.name} (${p.companion.relation}) — ${p.companion.phone} ${p.companion.active === false ? '[ملغي]' : '[مفعّل]'}</div>`
+        : '';
       return `<tr>
-        <td><strong>${p.name}</strong><div style="font-size:0.76rem; color:var(--ink-500);">كود: ${p.caseId || p.id} • موافقة: ${p.consentAt || '—'}</div></td>
+        <td><strong>${p.name}</strong><div style="font-size:0.76rem; color:var(--ink-500);">كود: ${p.caseId || p.id} • موافقة: ${p.consentAt || '—'}</div>${compInfo}</td>
         <td>${p.phone}</td>
         <td><strong style="color:${stColor};">${p.status}</strong></td>
         <td>
@@ -2230,6 +2233,7 @@
         <td style="font-size:0.82rem; color:var(--ink-600); max-width:220px;">${p.statusReason || '—'}</td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           ${p.status !== 'مفعّل' ? `<button type="button" class="btn btn-teal btn-sm js-portal-approve" data-id="${p.id}">موافقة وتفعيل</button>` : ''}
+          ${p.status === 'مفعّل' ? `<button type="button" class="btn btn-wa btn-sm js-portal-send-notif" data-id="${p.id}">📨 إرسال تنبيه مختصر</button>` : ''}
           ${p.status === 'قيد انتظار موافقة الإدارة' ? `<button type="button" class="btn btn-outline btn-sm js-portal-reject" data-id="${p.id}">رفض مع سبب</button>` : ''}
           ${p.status === 'مفعّل' ? `<button type="button" class="btn btn-outline btn-sm js-portal-suspend" data-id="${p.id}" style="color:#B91C1C; border-color:#FECACA;">إيقاف الصفحة</button>` : ''}
         </td>
@@ -2250,6 +2254,42 @@
       if (!Array.isArray(acc.activityLog)) acc.activityLog = [];
       acc.activityLog.unshift({ time: acc.approvedAt, actor: acc.approvedBy, action: 'اعتماد وتفعيل الصفحة الخاصة للمريض' });
       savePortalAccounts(list);
+    }
+    if (e.target.classList.contains('js-portal-send-notif')) {
+      const id = e.target.dataset.id;
+      const list = getPortalAccounts();
+      const acc = list.find((p) => p.id === id);
+      if (!acc) return;
+      const typeChoice = prompt('اختر رقم نوع التنبيه المختصر (بدون تفاصيل طبية حساسة):\n1) تأكيد الموعد والمكان\n2) تذكير قبل الموعد\n3) تحضير وصيام قبل العملية أو الكشف\n4) تغيير أو إلغاء الموعد\n5) تعليمات ومتابعة ما بعد العملية', '1');
+      if (!typeChoice) return;
+      const map = {
+        '1': { key: 'confirm', title: 'تأكيد الموعد والمكان', body: 'تم تأكيد موعدك في عيادة د. أحمد حجازي. لمراجعة التفاصيل وتأكيد الحضور أو التعديل يُرجى الدخول إلى صفحتك الخاصة.' },
+        '2': { key: 'reminder', title: 'تذكير قبل الموعد', body: 'تذكير لطيف بموعدك القادم في عيادة د. أحمد حجازي. يُرجى الدخول إلى صفحتك الخاصة لمراجعة التعليمات وتأكيد الحضور.' },
+        '3': { key: 'prep', title: 'تحضير وصيام قبل العملية أو الكشف', body: 'توجد تعليمات تحضير وصيام محدثة لموعدك القادم بعيادة د. أحمد حجازي. يُرجى الدخول إلى صفحتك الخاصة للاطلاع عليها.' },
+        '4': { key: 'change', title: 'تغيير أو إلغاء الموعد', body: 'يوجد تحديث بخصوص توقيت موعدك في عيادة د. أحمد حجازي. يُرجى الدخول إلى صفحتك الخاصة لمراجعة الموعد الجديد.' },
+        '5': { key: 'postop', title: 'تعليمات ومتابعة ما بعد العملية', body: 'نتمنى لك تمام الشفاء. توجد تعليمات متابعة ما بعد العملية في صفحتك الخاصة بعيادة د. أحمد حجازي.' }
+      };
+      const picked = map[typeChoice.trim()] || map['1'];
+      const rule = acc.notifPrefs?.rules?.[picked.key] || { target: 'patient', channel: 'واتساب' };
+      const hasComp = Boolean(acc.companion && acc.companion.active !== false && acc.companion.phone);
+      const targetPhone = rule.target === 'companion' && hasComp ? acc.companion.phone : acc.phone;
+      const recLabel = rule.target === 'both' && hasComp ? 'المريض والمرافق معاً' : (rule.target === 'companion' && hasComp ? 'المرافق فقط' : 'المريض فقط');
+      const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      if (!Array.isArray(acc.notifications)) acc.notifications = [];
+      acc.notifications.unshift({
+        id: 'NTF-' + String(Date.now()).slice(-4),
+        type: picked.title,
+        date: nowStr,
+        channel: rule.channel || 'واتساب',
+        recipientLabel: recLabel,
+        text: picked.body,
+        response: ''
+      });
+      if (!Array.isArray(acc.activityLog)) acc.activityLog = [];
+      acc.activityLog.unshift({ time: nowStr, actor: currentUser?.name || 'إدارة العيادة', action: `إرسال تنبيه «${picked.title}» (${rule.channel}) إلى: ${recLabel}` });
+      savePortalAccounts(list);
+      const waText = encodeURIComponent(`عيادة د. أحمد حجازي:\n${picked.body}\nرابط صفحتك الخاصة: https://usamamostafa.github.io/dr-ahmed-hegazy-clinic/patient.html`);
+      window.open(`https://wa.me/${cleanPhone(targetPhone)}?text=${waText}`, '_blank', 'noopener,noreferrer');
     }
     if (e.target.classList.contains('js-portal-reject')) {
       const id = e.target.dataset.id;

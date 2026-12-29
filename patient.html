@@ -113,6 +113,7 @@
               <button type="button" class="demo-pill js-fill-demo" data-id="01011110001" data-pw="123456">مريض 1 (مفعّل + OTP)</button>
               <button type="button" class="demo-pill js-fill-demo" data-id="01022220002" data-pw="123456">مريض 2 (قيد موافقة الإدارة)</button>
               <button type="button" class="demo-pill js-fill-demo" data-id="01033330003" data-pw="123456">مريض 3 (موقوف مع السبب)</button>
+              <button type="button" class="demo-pill js-fill-demo" data-id="01099990001" data-pw="123456" style="border-color:var(--teal-600); color:var(--teal-700);">مرافق مريض 1 (كامل الصلاحيات)</button>
             </div>
           </div>
         </div>
@@ -132,6 +133,8 @@
           </div>
         </div>
 
+        <div class="portal-privacy-strip" id="companionModeStrip" style="display:none; background:#FFFBEB; border-right-color:#D97706; color:#92400E;"></div>
+
         <div class="portal-privacy-strip">
           بياناتك محمية داخل صفحتك الخاصة فقط — جميع التنبيهات والروابط لا تحتوي على أي تفاصيل طبية حساسة.
         </div>
@@ -143,6 +146,7 @@
           <button type="button" class="pnav-btn" data-ptab="ptab-plan">خطة العلاج والعمليات</button>
           <button type="button" class="pnav-btn" data-ptab="ptab-prep">تعليمات ما قبل الكشف/العملية</button>
           <button type="button" class="pnav-btn" data-ptab="ptab-notifs">التنبيهات المرسلة</button>
+          <button type="button" class="pnav-btn" data-ptab="ptab-companion" id="navTabCompanion">المرافق المخوّل</button>
           <button type="button" class="pnav-btn" data-ptab="ptab-activity">سجل نشاط الملف</button>
         </nav>
 
@@ -188,22 +192,98 @@
           </div>
         </section>
 
-        <!-- TAB 5: Sent Notifications -->
+        <!-- TAB 5: Stage 5 — Automated Notifications & Per-Type Recipient Settings -->
         <section class="ptab-panel" id="ptab-notifs">
+          <div class="pcard" style="margin-bottom:16px;">
+            <div class="pcard-head">
+              <div>
+                <h2>إعدادات تنبيهات المواعيد والعمليات</h2>
+                <p style="font-size:0.84rem; color:var(--ink-500); margin:4px 0 0;">اختر جهة الإرسال (رقمك، رقم المرافق، أو الاثنين معاً) والقناة المفضلة لكل نوع تنبيه على حدة. جميع التنبيهات مختصرة وخالية من أي تفاصيل طبية حساسة.</p>
+              </div>
+            </div>
+            <form id="notifPrefsForm" class="portal-form" novalidate>
+              <div id="notifPrefsGrid" class="plist"></div>
+              <div class="pfield">
+                <label class="pconsent-label">
+                  <input type="checkbox" id="notifConsentCheck" required />
+                  <span>أوافق صراحةً على إرسال تنبيهات المواعيد والعمليات المختصرة (بدون تفاصيل طبية حساسة) إلى الجهات التي اخترتها عبر واتساب أو رسالة نصية.</span>
+                </label>
+                <span class="pfield-err" id="err-notifConsentCheck" role="alert"></span>
+              </div>
+              <button type="submit" class="pbtn pbtn-teal">حفظ إعدادات التنبيهات</button>
+              <div id="notifPrefsFeedback" class="auth-status-banner" style="display:none;" role="status"></div>
+            </form>
+          </div>
+
           <div class="pcard">
             <div class="pcard-head">
-              <h2>التنبيهات المرسلة</h2>
+              <h2>التنبيهات المرسلة (مع إمكانية التأكيد أو التعديل أو الإلغاء)</h2>
             </div>
             <div id="portalNotifsList" class="plist"></div>
           </div>
         </section>
 
-        <!-- TAB 6: Activity & Access Audit Log -->
+        <!-- TAB 6: Authorized Companion (Single Full-Access Companion) -->
+        <section class="ptab-panel" id="ptab-companion">
+          <div class="pcard">
+            <div class="pcard-head">
+              <div>
+                <h2>المرافق المخوّل (كامل صلاحيات المريض)</h2>
+                <p style="font-size:0.84rem; color:var(--ink-500); margin:4px 0 0;">يمكنك إضافة مرافق واحد موثوق من أسرتك ليدخل بحسابه وكلمة سره ويمتلك كامل صلاحياتك (المواعيد، الصفحة الخاصة، رفع التقارير، واستلام التنبيهات) مع إمكانية إلغاء صلاحيته في أي وقت وتسجيل كل اطلاعه في سجل النشاط.</p>
+              </div>
+            </div>
+            <div id="companionActiveCard" class="plist" style="margin-bottom:16px;"></div>
+            <form id="companionManageForm" class="portal-form" novalidate>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                <div class="pfield">
+                  <label for="compName">اسم المرافق بالكامل *</label>
+                  <input type="text" id="compName" placeholder="مثال: أ. سارة محمد" required />
+                  <span class="pfield-err" id="err-compName" role="alert"></span>
+                </div>
+                <div class="pfield">
+                  <label for="compRelation">صلة القرابة *</label>
+                  <select id="compRelation">
+                    <option value="ابن / ابنة">ابن / ابنة</option>
+                    <option value="زوج / زوجة">زوج / زوجة</option>
+                    <option value="أخ / أخت">أخ / أخت</option>
+                    <option value="والد / والدة">والد / والدة</option>
+                    <option value="قريب / مرافق آخر">قريب / مرافق آخر</option>
+                  </select>
+                </div>
+                <div class="pfield">
+                  <label for="compPhone">رقم موبايل المرافق (للدخول) *</label>
+                  <input type="tel" id="compPhone" inputmode="tel" placeholder="010XXXXXXXX" required />
+                  <span class="pfield-err" id="err-compPhone" role="alert"></span>
+                </div>
+                <div class="pfield">
+                  <label for="compEmail">البريد الإلكتروني للمرافق (اختياري)</label>
+                  <input type="email" id="compEmail" inputmode="email" placeholder="companion@example.com" style="direction:ltr; text-align:left;" />
+                </div>
+                <div class="pfield">
+                  <label for="compPassword">كلمة مرور خاصة بالمرافق (6 أحرف على الأقل) *</label>
+                  <input type="password" id="compPassword" placeholder="كلمة مرور مستقلة للمرافق" required />
+                  <span class="pfield-err" id="err-compPassword" role="alert"></span>
+                </div>
+              </div>
+              <div class="pfield">
+                <label class="pconsent-label">
+                  <input type="checkbox" id="compConsent" required />
+                  <span>أوافق صراحةً على منح هذا المرافق كامل صلاحياتي (متابعة المواعيد، الاطلاع على الصفحة الخاصة، رفع التقارير، واستلام التنبيهات)، وأعلم أن كل اطلاعه يُسجّل في سجل نشاطي ويمكنني إلغاء صلاحيته في أي وقت.</span>
+                </label>
+                <span class="pfield-err" id="err-compConsent" role="alert"></span>
+              </div>
+              <button type="submit" class="pbtn pbtn-navy">اعتماد المرافق ومنحه الصلاحية</button>
+              <div id="compFeedback" class="auth-status-banner" style="display:none;" role="status"></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 7: Activity & Access Audit Log -->
         <section class="ptab-panel" id="ptab-activity">
           <div class="pcard">
             <div class="pcard-head">
               <h2>سجل نشاط الملف والاطلاع</h2>
-              <span style="font-size:0.82rem; color:var(--ink-500);">يُسجّل كل دخول أو اطلاع أو تحديث لحماية خصوصيتك</span>
+              <span style="font-size:0.82rem; color:var(--ink-500);">يُسجّل كل دخول أو اطلاع من المريض أو المرافق لحماية خصوصيتك</span>
             </div>
             <div id="portalActivityList" class="plist"></div>
           </div>
@@ -212,6 +292,6 @@
     </div>
   </main>
 
-  <script src="patient.js?v=1"></script>
+  <script src="patient.js?v=2"></script>
 </body>
 </html>
