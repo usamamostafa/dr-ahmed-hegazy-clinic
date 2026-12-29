@@ -48,16 +48,44 @@
           <form id="patientLoginForm" class="portal-form" novalidate>
             <div class="pfield">
               <label for="loginIdentifier">رقم الموبايل أو كود المريض *</label>
-              <input type="text" id="loginIdentifier" placeholder="مثال: 01011110001 أو CASE-01" autocomplete="username" required />
+              <input type="text" id="loginIdentifier" placeholder="مثال: 01011110001 أو CASE-01" autocomplete="username" />
               <span class="pfield-err" id="err-loginIdentifier" role="alert"></span>
             </div>
             <div class="pfield">
               <label for="loginPassword">كلمة المرور *</label>
-              <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" autocomplete="current-password" required />
+              <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" autocomplete="current-password" />
               <span class="pfield-err" id="err-loginPassword" role="alert"></span>
             </div>
             <button type="submit" class="pbtn pbtn-navy" style="width:100%;">دخول آمن إلى صفحتي</button>
+            <button type="button" id="forgotPasswordBtn" class="pbtn pbtn-outline pbtn-sm" style="width:100%;">نسيت كلمة المرور؟ استرداد آمن بكود تحقق (OTP)</button>
             <div id="authStatusBanner" class="auth-status-banner" role="alert" style="display:none;"></div>
+          </form>
+
+          <!-- Password Recovery via OTP Form -->
+          <form id="patientRecoverForm" class="portal-form" style="display:none;" novalidate>
+            <div class="otp-info-box" id="recoverInfoBox">أدخل رقم موبايل المريض أو كود الملف لإرسال كود تحقق مؤقت وإعادة تعيين كلمة مرور قوية جديدة.</div>
+            <div class="pfield">
+              <label for="recoverIdentifier">رقم الموبايل أو كود المريض *</label>
+              <input type="text" id="recoverIdentifier" placeholder="مثال: 01011110001 أو CASE-01" />
+              <span class="pfield-err" id="err-recoverIdentifier" role="alert"></span>
+            </div>
+            <div id="recoverStep2" style="display:none; gap:12px;">
+              <div class="pfield">
+                <label for="recoverOtpInput">كود التحقق المؤقت (6 أرقام) *</label>
+                <input type="text" id="recoverOtpInput" inputmode="numeric" maxlength="6" placeholder="أدخل الكود المرسل" style="direction:ltr; text-align:center; letter-spacing:4px; font-weight:800;" />
+                <span class="pfield-err" id="err-recoverOtpInput" role="alert"></span>
+              </div>
+              <div class="pfield">
+                <label for="recoverNewPassword">كلمة المرور الجديدة (8 أحرف على الأقل: حروف + أرقام) *</label>
+                <input type="password" id="recoverNewPassword" placeholder="مثال: Hegazy2026" />
+                <span class="pfield-err" id="err-recoverNewPassword" role="alert"></span>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="pbtn pbtn-teal" id="recoverSubmitBtn" style="flex:1;">إرسال كود الاسترداد</button>
+              <button type="button" id="cancelRecoverBtn" class="pbtn pbtn-outline">رجوع للدخول</button>
+            </div>
+            <div id="recoverFeedback" class="auth-status-banner" style="display:none;" role="status"></div>
           </form>
 
           <!-- OTP Extra Verification Step -->
@@ -78,12 +106,12 @@
           <form id="patientRegisterForm" class="portal-form" style="display:none;" novalidate>
             <div class="pfield">
               <label for="regName">اسم المريض بالكامل *</label>
-              <input type="text" id="regName" placeholder="مثال: أ. محمود حسن علي" required />
+              <input type="text" id="regName" placeholder="مثال: أ. محمود حسن علي" />
               <span class="pfield-err" id="err-regName" role="alert"></span>
             </div>
             <div class="pfield">
               <label for="regPhone">رقم موبايل المريض (واتساب) *</label>
-              <input type="tel" id="regPhone" inputmode="tel" placeholder="010XXXXXXXX" required />
+              <input type="tel" id="regPhone" inputmode="tel" placeholder="010XXXXXXXX" />
               <span class="pfield-err" id="err-regPhone" role="alert"></span>
             </div>
             <div class="pfield">
@@ -91,13 +119,13 @@
               <input type="text" id="regBookingRef" placeholder="مثال: HGY-4821 أو CASE-01" />
             </div>
             <div class="pfield">
-              <label for="regPassword">اختر كلمة مرور لحسابك (6 أحرف على الأقل) *</label>
-              <input type="password" id="regPassword" placeholder="كلمة مرور خاصة بك" required />
+              <label for="regPassword">كلمة مرور قوية (8 أحرف على الأقل: حروف + أرقام) *</label>
+              <input type="password" id="regPassword" placeholder="مثال: Care2026" />
               <span class="pfield-err" id="err-regPassword" role="alert"></span>
             </div>
             <div class="pfield">
               <label class="pconsent-label">
-                <input type="checkbox" id="regPortalConsent" required />
+                <input type="checkbox" id="regPortalConsent" />
                 <span>أوافق صراحةً على إنشاء صفحة خاصة مؤمّنة لعرض مواعيدي وتقاريري الطبية وخطة علاجي، وأعلم أن تفعيلها يتطلب موافقة إدارة عيادة د. أحمد حجازي.</span>
               </label>
               <span class="pfield-err" id="err-regPortalConsent" role="alert"></span>
@@ -106,16 +134,16 @@
             <div id="regFeedbackBanner" class="auth-status-banner" role="status" style="display:none;"></div>
           </form>
 
-          <!-- Practical Demo Accounts Bar -->
-          <div class="demo-accounts-box">
-            <strong>حسابات نموذجية للتجربة الفورية (اختبار حالات التفعيل والإيقاف):</strong>
+          <!-- Collapsible Demo Mode Box (Clearly Marked & Removed Before Launch) -->
+          <details class="demo-accounts-box">
+            <summary style="cursor:pointer; font-weight:800; color:var(--navy-900);">وضع التجربة — حسابات نموذجية للاختبار فقط (تُحذف قبل الإطلاق)</summary>
             <div class="demo-accounts-grid">
               <button type="button" class="demo-pill js-fill-demo" data-id="01011110001" data-pw="123456">مريض 1 (مفعّل + OTP)</button>
               <button type="button" class="demo-pill js-fill-demo" data-id="01022220002" data-pw="123456">مريض 2 (قيد موافقة الإدارة)</button>
               <button type="button" class="demo-pill js-fill-demo" data-id="01033330003" data-pw="123456">مريض 3 (موقوف مع السبب)</button>
               <button type="button" class="demo-pill js-fill-demo" data-id="01099990001" data-pw="123456" style="border-color:var(--teal-600); color:var(--teal-700);">مرافق مريض 1 (كامل الصلاحيات)</button>
             </div>
-          </div>
+          </details>
         </div>
       </section>
 
@@ -292,6 +320,6 @@
     </div>
   </main>
 
-  <script src="patient.js?v=2"></script>
+  <script src="patient.js?v=3"></script>
 </body>
 </html>

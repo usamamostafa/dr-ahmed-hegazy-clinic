@@ -687,13 +687,28 @@
     }
   }
 
+  document.querySelectorAll('.js-fill-staff').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nEl = document.getElementById('loginName');
+      const eEl = document.getElementById('loginEmail');
+      if (nEl) nEl.value = btn.dataset.name || '';
+      if (eEl) eEl.value = btn.dataset.email || '';
+      showAuthError('');
+    });
+  });
+
   otpRequestForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const name = document.getElementById('loginName').value.trim();
-    const role = document.getElementById('loginRole').value;
+    const nameInput = document.getElementById('loginName').value.trim();
     const email = document.getElementById('loginEmail').value.trim();
-    if (!name || !email) { showAuthError('يُرجى إدخال الاسم والبريد الإلكتروني.'); return; }
-    requestOtp(name, role, email);
+    if (!email) { showAuthError('يُرجى إدخال البريد الإلكتروني المسجّل لدى إدارة العيادة.'); return; }
+    const registered = db.users.find((u) => String(u.email || '').trim().toLowerCase() === email.toLowerCase());
+    if (!registered) {
+      showAuthError('هذا البريد الإلكتروني غير مسجّل ضمن طاقم العيادة. يُرجى طلب إضافة حسابك وتحديد صلاحياتك من إدارة العيادة (أو استخدام أحد حسابات وضع التجربة للاختبار).');
+      return;
+    }
+    const finalName = nameInput || registered.name || 'مستخدم العيادة';
+    requestOtp(finalName, registered.role, registered.email);
   });
 
   document.getElementById('resendOtpBtn').addEventListener('click', () => {

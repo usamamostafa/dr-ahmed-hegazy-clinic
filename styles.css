@@ -3163,11 +3163,15 @@ html.senior-mode textarea {
 
 .rail-btn {
   position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  display: inline-grid;
-  place-items: center;
+  width: 48px;
+  min-height: 46px;
+  padding: 5px 2px;
+  border-radius: 12px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   color: #FFFFFF;
   background: rgba(255, 255, 255, 0.1);
   transition: transform 0.2s var(--ease), background 0.2s ease;
@@ -3180,38 +3184,52 @@ html.senior-mode textarea {
 .rail-btn:hover,
 .rail-btn:focus-visible,
 .rail-btn.rail-tapped {
-  transform: scale(1.1);
+  transform: scale(1.06);
   background: var(--teal-600);
 }
 
 .rail-label {
-  position: absolute;
-  left: 46px;
-  top: 50%;
-  transform: translateY(-50%) translateX(-6px);
-  background: var(--navy-900);
-  color: #FFFFFF;
-  padding: 4px 10px;
-  border-radius: 8px;
+  position: static;
+  transform: none;
+  background: transparent;
+  color: #F8FAFC;
+  padding: 0;
+  border-radius: 0;
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: 0.64rem;
   font-weight: 700;
+  line-height: 1.15;
   white-space: nowrap;
-  opacity: 0;
+  opacity: 1;
   pointer-events: none;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: none;
 }
 
-.rail-btn:hover .rail-label,
-.rail-btn:focus-visible .rail-label,
-.rail-btn.rail-tapped .rail-label {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
+.form-error-summary {
+  background: #FEF2F2;
+  border: 1.5px solid #FCA5A5;
+  border-right: 4px solid #DC2626;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  color: #991B1B;
+  font-size: 0.88rem;
+  line-height: 1.7;
 }
-.rail-btn.rail-peek .rail-label {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
+
+.form-error-summary strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.form-error-summary ul {
+  margin: 0;
+  padding-right: 18px;
+}
+
+:root {
+  --ink-500: #334155;
+  --ink-600: #1E293B;
 }
 
 @media (max-width: 960px) {
@@ -3259,19 +3277,19 @@ html.senior-mode textarea {
     height: 40px;
     flex-shrink: 0;
   }
-  /* Reserve safe left gutter on mobile so the slim 48px side rail NEVER overlaps any text */
+  /* Reserve safe left gutter on mobile so the labeled 54px side rail NEVER overlaps any text */
   main .container {
-    padding-left: 56px;
+    padding-left: 64px;
     padding-right: 16px;
   }
   .floating-dock.side-rail {
-    left: 6px;
-    padding: 6px 5px;
-    gap: 7px;
+    left: 5px;
+    padding: 6px 4px;
+    gap: 6px;
   }
   .rail-btn {
-    width: 36px;
-    height: 36px;
+    width: 46px;
+    min-height: 44px;
   }
 }
 

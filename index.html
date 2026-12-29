@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B203B'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23EAD7B0' font-family='sans-serif' font-size='28' font-weight='bold'>د.أ</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=19" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -956,15 +956,16 @@
             <p class="booking-panel-sub">اختر الفرع واليوم المتاح وسيتواصل معك منسق العيادة لتأكيد الموعد وإرسال التعليمات.</p>
 
             <form id="bookingForm" novalidate>
+              <div id="bookingErrorSummary" class="form-error-summary" role="alert" style="display:none;"></div>
               <div class="form-grid">
                 <div class="field">
                   <label for="patientName">اسم المريض بالكامل *</label>
-                  <input type="text" id="patientName" placeholder="مثال: أ. محمد عبد الله" required />
+                  <input type="text" id="patientName" placeholder="مثال: أ. محمد عبد الله" />
                   <span class="field-error" id="err-patientName" role="alert"></span>
                 </div>
                 <div class="field">
                   <label for="patientPhone">رقم الهاتف / واتساب *</label>
-                  <input type="tel" id="patientPhone" inputmode="tel" autocomplete="tel" placeholder="010XXXXXXXX" required />
+                  <input type="tel" id="patientPhone" inputmode="tel" autocomplete="tel" placeholder="010XXXXXXXX" />
                   <span class="field-error" id="err-patientPhone" role="alert"></span>
                 </div>
                 <div class="field full">
@@ -1009,13 +1010,14 @@
                 </div>
                 <div class="field">
                   <label for="preferredDate">اليوم المفضل للحجز *</label>
-                  <input type="date" id="preferredDate" required />
+                  <input type="date" id="preferredDate" />
                   <span class="field-hint" id="branchDaysHint">الأيام المتاحة: الأحد والثلاثاء</span>
                   <span class="field-error" id="err-preferredDate" role="alert"></span>
                 </div>
                 <div class="field">
                   <label for="preferredTime">الفترة المتاحة بالفرع *</label>
                   <select id="preferredTime"></select>
+                  <span class="field-hint" id="slotAvailabilityHint">متاح للحجز — يتم منع التكرار تلقائياً</span>
                 </div>
                 <div class="field full">
                   <label for="patientEmail">البريد الإلكتروني لاستلام تذكرة التأكيد (اختياري)</label>
@@ -1027,7 +1029,7 @@
                 </div>
                 <div class="field full">
                   <label class="privacy-consent-label">
-                    <input type="checkbox" id="bookingConsent" required />
+                    <input type="checkbox" id="bookingConsent" />
                     <span>أوافق على استخدام بياناتي وملاحظاتي الطبية بسرية تامة بغرض تنسيق موعد الكشف والتواصل معي من عيادة د. أحمد حجازي فقط.</span>
                   </label>
                   <span class="field-error" id="err-bookingConsent" role="alert"></span>
@@ -1039,10 +1041,11 @@
             </form>
 
             <div class="booking-policy-box">
-              <strong>الدفع والإلغاء وماذا يحدث بعد الإرسال:</strong>
+              <strong>الدفع والإلغاء والخصوصية وماذا يحدث بعد الإرسال:</strong>
               <ul>
-                <li><strong>الدفع:</strong> الكشف بالعيادة يُدفع عند الحضور (نقداً أو بالوسائل المتاحة بالفرع). الاستشارة الأونلاين يُؤكد سعرها وطريقة تحويلها عند تأكيد الموعد.</li>
-                <li><strong>التعديل أو الإلغاء:</strong> يمكنك تعديل الموعد أو إلغاؤه مجاناً قبل الزيارة بـ 12 ساعة عبر التواصل مع منسق العيادة.</li>
+                <li><strong>السعر وطريقة الدفع:</strong> قيمة الكشف الحضوري والاستشارة الأونلاين (30 دقيقة) <strong>500 ج.م</strong> (قابلة للتحديث من إدارة العيادة). يُدفع الكشف الحضوري بالعيادة، وتُسدّد الاستشارة الأونلاين عبر التحويل البنكي أو إنستاباي قبل بدء الجلسة.</li>
+                <li><strong>التعديل والإلغاء والاسترداد:</strong> يمكنك تعديل الموعد أو إلغاؤه مجاناً مع استرداد كامل المبلغ المدفوع أونلاين قبل الموعد بـ 12 ساعة على الأقل.</li>
+                <li><strong>الخصوصية والاحتفاظ بالبيانات:</strong> تُحفظ بياناتك وتقاريرك بسرية طبية تامة ولا تُشارك مع أي طرف خارجي، ويمكنك طلب حذفها أو سحب موافقتك في أي وقت.</li>
                 <li><strong>بعد الإرسال:</strong> تصدر لك تذكرة برقم مرجعي فوراً، ويتواصل معك منسق العيادة لتأكيد التوقيت الدقيق وإرسال قائمة الأوراق المطلوبة.</li>
               </ul>
             </div>
@@ -1088,9 +1091,15 @@
               <div class="form-grid">
                 <div class="field">
                   <label for="reportBookingRef">رقم الحجز المرتبط *</label>
-                  <input type="text" id="reportBookingRef" placeholder="مثال: HGY-4821" required />
+                  <input type="text" id="reportBookingRef" placeholder="مثال: HGY-4821" />
                   <span class="field-hint">يُملأ تلقائياً بعد الحجز، أو أدخل رقم حجزك المرجعي.</span>
                   <span class="field-error" id="err-reportBookingRef" role="alert"></span>
+                </div>
+                <div class="field">
+                  <label for="reportPatientPhone">رقم موبايل المريض للتحقق *</label>
+                  <input type="tel" id="reportPatientPhone" inputmode="tel" placeholder="010XXXXXXXX" />
+                  <span class="field-hint">للتحقق من مطابقة صاحب الحجز وحماية الخصوصية.</span>
+                  <span class="field-error" id="err-reportPatientPhone" role="alert"></span>
                 </div>
                 <div class="field">
                   <label for="reportCategory">تصنيف الملف *</label>
@@ -1107,7 +1116,7 @@
                   <label for="reportExamDate">تاريخ الفحص (إن وُجد)</label>
                   <input type="date" id="reportExamDate" />
                 </div>
-                <div class="field">
+                <div class="field full">
                   <label for="reportNote">وصف مختصر للملف (اختياري)</label>
                   <input type="text" id="reportNote" placeholder="مثال: أشعة مقطعية على البطن والحوض" />
                 </div>
@@ -1118,7 +1127,7 @@
                 </div>
                 <div class="field full">
                   <label class="privacy-consent-label">
-                    <input type="checkbox" id="medicalUploadConsent" required />
+                    <input type="checkbox" id="medicalUploadConsent" />
                     <span>أوافق صراحةً على رفع وحفظ ومعالجة تقاريري وأشعتي الطبية بسرية تامة داخل ملف المريض المحمي بعيادة د. أحمد حجازي (موافقة طبية منفصلة عن موافقة الحجز العامة).</span>
                   </label>
                   <span class="field-error" id="err-medicalUploadConsent" role="alert"></span>
@@ -1350,6 +1359,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=19"></script>
 </body>
 </html>

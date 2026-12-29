@@ -497,46 +497,86 @@
     const timeSlot = preferredTimeEl?.value || 'أقرب موعد متاح';
     const notes = document.getElementById('patientNotes').value.trim();
 
+    const errSummaryEl = document.getElementById('bookingErrorSummary');
+    if (errSummaryEl) { errSummaryEl.style.display = 'none'; errSummaryEl.innerHTML = ''; }
+
     let firstInvalid = null;
+    const errorMsgs = [];
     if (!name || name.length < 3) {
-      setFieldError('patientName', 'يُرجى كتابة اسم المريض بالكامل (3 أحرف على الأقل).');
+      const m = 'يُرجى كتابة اسم المريض بالكامل (3 أحرف على الأقل).';
+      setFieldError('patientName', m);
+      errorMsgs.push(m);
       firstInvalid = firstInvalid || nameEl;
     } else {
       setFieldError('patientName', '');
     }
 
     if (!phone || phoneDigits.length < 8) {
-      setFieldError('patientPhone', 'يُرجى إدخال رقم هاتف أو واتساب صحيح (مثال: 010XXXXXXXX).');
+      const m = 'يُرجى إدخال رقم هاتف أو واتساب صحيح (مثال: 010XXXXXXXX).';
+      setFieldError('patientPhone', m);
+      errorMsgs.push(m);
       firstInvalid = firstInvalid || phoneEl;
     } else {
       setFieldError('patientPhone', '');
     }
 
     if (isCompanion && (!companionName || companionName.length < 2)) {
-      setFieldError('companionName', 'يُرجى كتابة اسم المرافق المتابع للحجز.');
+      const m = 'يُرجى كتابة اسم المرافق المتابع للحجز.';
+      setFieldError('companionName', m);
+      errorMsgs.push(m);
       firstInvalid = firstInvalid || companionNameEl;
     } else {
       setFieldError('companionName', '');
     }
 
     if (!validateDateForBranch()) {
+      const dateErrTxt = document.getElementById('err-preferredDate')?.textContent || 'يُرجى اختيار يوم متاح للفرع.';
+      errorMsgs.push(dateErrTxt);
       firstInvalid = firstInvalid || preferredDateEl;
     }
 
     if (consentEl && !consentEl.checked) {
-      setFieldError('bookingConsent', 'يُرجى الموافقة على إقرار الخصوصية وسرية البيانات الطبية قبل إرسال الحجز.');
+      const m = 'يُرجى الموافقة على إقرار الخصوصية وسرية البيانات الطبية قبل إرسال الحجز.';
+      setFieldError('bookingConsent', m);
+      errorMsgs.push(m);
       firstInvalid = firstInvalid || consentEl;
     } else {
       setFieldError('bookingConsent', '');
     }
 
+    // Prevent duplicate booking for same patient phone + branch + date
+    if (!firstInvalid && date && phoneDigits.length >= 8) {
+      try {
+        const existingDb = JSON.parse(localStorage.getItem('dr_hegazy_clinic_db_v3') || 'null');
+        const duplicate = existingDb && Array.isArray(existingDb.appointments)
+          ? existingDb.appointments.find((a) =>
+              a.status !== 'ملغى' &&
+              String(a.phone || '').replace(/\D/g, '') === phoneDigits &&
+              a.branch === branch &&
+              String(a.preferredDate || '').includes(date)
+            )
+          : null;
+        if (duplicate) {
+          const m = `يوجد حجز مسجّل بالفعل لهذا الرقم في نفس الفرع واليوم (رقم الحجز: ${duplicate.id}). لتعديل الموعد يُرجى التواصل مع منسق العيادة.`;
+          setFieldError('preferredDate', m);
+          errorMsgs.push(m);
+          firstInvalid = preferredDateEl;
+        }
+      } catch {}
+    }
+
     if (firstInvalid) {
+      if (errSummaryEl && errorMsgs.length) {
+        errSummaryEl.innerHTML = `<strong>يُرجى مراجعة البيانات التالية قبل تأكيد الحجز (${errorMsgs.length}):</strong><ul>${errorMsgs.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+        errSummaryEl.style.display = 'block';
+      }
       firstInvalid.focus();
       firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
     const refCode = 'HGY-' + String(Date.now()).slice(-4);
+    try { localStorage.setItem('dr_hegazy_last_booking_phone', phone); } catch {}
     const info = BRANCH_INFO[branch] || BRANCH_INFO['عيادة مدينة نصر (ميدان الساعة)'];
     const parsedDay = date ? DAY_NAMES_AR[new Date(`${date}T12:00:00`).getDay()] : '';
     const dateLabel = date ? `${parsedDay} ${date}` : 'أقرب موعد متاح';
@@ -1100,16 +1140,20 @@
       }).join('');
     }
 
-    // Restore last booking ref if present
+    const reportPhoneInput = document.getElementById('reportPatientPhone');
+    // Restore last booking ref & phone if present
     try {
       const lastRef = localStorage.getItem('dr_hegazy_last_booking_ref') || '';
+      const lastPhone = localStorage.getItem('dr_hegazy_last_booking_phone') || '';
       if (refInput && lastRef && !refInput.value) refInput.value = lastRef;
+      if (reportPhoneInput && lastPhone && !reportPhoneInput.value) reportPhoneInput.value = lastPhone;
     } catch {}
 
     refInput?.addEventListener('input', () => {
       setFieldError('reportBookingRef', '');
       renderReportsList();
     });
+    reportPhoneInput?.addEventListener('input', () => setFieldError('reportPatientPhone', ''));
     fileInput?.addEventListener('change', () => {
       setFieldError('reportFileInput', '');
       if (errBox) errBox.textContent = '';
@@ -1122,6 +1166,8 @@
       if (okBox) okBox.textContent = '';
 
       const bookingRef = (refInput?.value || '').trim().toUpperCase();
+      const phoneVal = (reportPhoneInput?.value || '').trim();
+      const phoneDigits = phoneVal.replace(/\D/g, '');
       const file = fileInput?.files?.[0] || null;
       let firstInvalid = null;
 
@@ -1130,6 +1176,29 @@
         firstInvalid = firstInvalid || refInput;
       } else {
         setFieldError('reportBookingRef', '');
+      }
+
+      if (!phoneVal || phoneDigits.length < 8) {
+        setFieldError('reportPatientPhone', 'يُرجى إدخال رقم موبايل المريض المرتبط بالحجز للتحقق من هويتك.');
+        firstInvalid = firstInvalid || reportPhoneInput;
+      } else {
+        // If booking exists in Clinic DB, verify phone matches that booking!
+        let phoneMismatch = false;
+        try {
+          const db = JSON.parse(localStorage.getItem(CLINIC_DB_KEY) || 'null');
+          const foundAppt = db && Array.isArray(db.appointments)
+            ? db.appointments.find((a) => String(a.id || '').toUpperCase() === bookingRef)
+            : null;
+          if (foundAppt && String(foundAppt.phone || '').replace(/\D/g, '') !== phoneDigits) {
+            phoneMismatch = true;
+          }
+        } catch {}
+        if (phoneMismatch) {
+          setFieldError('reportPatientPhone', 'رقم الموبايل غير مطابق لرقم صاحب هذا الحجز. يُرجى التأكد أو الدخول من صفحتك الخاصة.');
+          firstInvalid = firstInvalid || reportPhoneInput;
+        } else {
+          setFieldError('reportPatientPhone', '');
+        }
       }
 
       if (!file) {

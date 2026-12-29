@@ -383,6 +383,95 @@
     showAuthTab('login');
   });
 
+  function isStrongPassword(pw) {
+    return typeof pw === 'string' && pw.length >= 8 && /[A-Za-z\u0600-\u06FF]/.test(pw) && /\d/.test(pw);
+  }
+
+  // Password Recovery via OTP
+  const recoverForm = document.getElementById('patientRecoverForm');
+  const recoverStep2 = document.getElementById('recoverStep2');
+  const recoverInfoBox = document.getElementById('recoverInfoBox');
+  const recoverSubmitBtn = document.getElementById('recoverSubmitBtn');
+  const recoverFeedback = document.getElementById('recoverFeedback');
+  let recoverTargetId = null;
+  let recoverOtpCode = '';
+
+  document.getElementById('forgotPasswordBtn')?.addEventListener('click', () => {
+    loginForm.style.display = 'none';
+    regForm.style.display = 'none';
+    otpForm.style.display = 'none';
+    if (recoverForm) recoverForm.style.display = '';
+    if (recoverStep2) recoverStep2.style.display = 'none';
+    if (recoverSubmitBtn) recoverSubmitBtn.textContent = 'إرسال كود الاسترداد';
+    if (recoverFeedback) recoverFeedback.style.display = 'none';
+    recoverTargetId = null;
+    recoverOtpCode = '';
+  });
+
+  document.getElementById('cancelRecoverBtn')?.addEventListener('click', () => {
+    if (recoverForm) recoverForm.style.display = 'none';
+    showAuthTab('login');
+  });
+
+  recoverForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (recoverFeedback) recoverFeedback.style.display = 'none';
+    const ident = (document.getElementById('recoverIdentifier')?.value || '').trim();
+    const identDigits = ident.replace(/\D/g, '');
+    const accounts = loadAccounts();
+
+    if (!recoverTargetId) {
+      const match = accounts.find((a) =>
+        String(a.caseId || '').toUpperCase() === ident.toUpperCase() ||
+        (identDigits.length >= 6 && String(a.phone || '').replace(/\D/g, '') === identDigits)
+      );
+      if (!match) {
+        setFieldErr('recoverIdentifier', 'لم يتم العثور على حساب مطابق لهذا الرقم أو الكود.');
+        return;
+      }
+      setFieldErr('recoverIdentifier', '');
+      recoverTargetId = match.id;
+      recoverOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      if (recoverStep2) recoverStep2.style.display = 'grid';
+      if (recoverSubmitBtn) recoverSubmitBtn.textContent = 'تحديث كلمة المرور';
+      if (recoverInfoBox) {
+        recoverInfoBox.innerHTML = `تم إرسال كود استرداد مؤقت إلى موبايل المريض.<br/><span style="font-size:0.82rem; color:var(--teal-700);">كود الاسترداد التجريبي: <strong style="letter-spacing:2px;">${recoverOtpCode}</strong></span>`;
+      }
+      return;
+    }
+
+    const enteredOtp = (document.getElementById('recoverOtpInput')?.value || '').trim();
+    const newPw = (document.getElementById('recoverNewPassword')?.value || '').trim();
+    let invalid = false;
+    if (enteredOtp !== recoverOtpCode) {
+      setFieldErr('recoverOtpInput', 'كود الاسترداد غير صحيح.');
+      invalid = true;
+    } else setFieldErr('recoverOtpInput', '');
+
+    if (!isStrongPassword(newPw)) {
+      setFieldErr('recoverNewPassword', 'كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حروف وأرقام.');
+      invalid = true;
+    } else setFieldErr('recoverNewPassword', '');
+
+    if (invalid) return;
+    const acc = accounts.find((a) => a.id === recoverTargetId);
+    if (acc) {
+      acc.password = newPw;
+      saveAccounts(accounts);
+      logActivity(acc.id, acc.name, 'إعادة تعيين كلمة المرور بنجاح عبر كود التحقق (OTP)');
+    }
+    recoverTargetId = null;
+    recoverOtpCode = '';
+    recoverForm.reset();
+    if (recoverStep2) recoverStep2.style.display = 'none';
+    if (recoverSubmitBtn) recoverSubmitBtn.textContent = 'إرسال كود الاسترداد';
+    if (recoverFeedback) {
+      recoverFeedback.className = 'auth-status-banner status-ok';
+      recoverFeedback.textContent = 'تم تحديث كلمة المرور بنجاح! يمكنك الآن العودة وتسجيل الدخول بكلمة المرور الجديدة.';
+      recoverFeedback.style.display = 'block';
+    }
+  });
+
   // New Portal Request Registration
   regForm?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -404,8 +493,8 @@
       firstInvalid = firstInvalid || document.getElementById('regPhone');
     } else setFieldErr('regPhone', '');
 
-    if (!pw || pw.length < 6) {
-      setFieldErr('regPassword', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
+    if (!isStrongPassword(pw)) {
+      setFieldErr('regPassword', 'كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حروف وأرقام (مثال: Care2026).');
       firstInvalid = firstInvalid || document.getElementById('regPassword');
     } else setFieldErr('regPassword', '');
 
