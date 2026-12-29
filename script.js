@@ -255,11 +255,9 @@
 
   // Apply live edits to DOM cards, badges, maps & social links
   const setText = (id, txt) => { const el = document.getElementById(id); if (el && txt) el.textContent = txt; };
-  setText('nasrFeeBadge', `القاهرة • ${clinicFeeVal}`);
   setText('nasrAddrText', nasrAddressVal);
   setText('nasrHoursText', nasrHoursVal);
   setText('nasrFeeText', `قيمة الكشف: ${clinicFeeVal}`);
-  setText('dokkiFeeBadge', `الجيزة • ${clinicFeeVal}`);
   setText('dokkiAddrText', dokkiAddressVal);
   setText('dokkiHoursText', dokkiHoursVal);
   setText('dokkiFeeText', `قيمة الكشف: ${clinicFeeVal}`);
