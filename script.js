@@ -235,12 +235,15 @@
   } catch {}
   const cleanClinicPhone = (officialCfg.whatsapp || officialCfg.phone || '').replace(/[^\d+]/g, '');
   const waClinicDigits = cleanClinicPhone.replace(/^\+/, '').replace(/^0/, '20');
-  const onlineFeeLabel = officialCfg.onlineFee && String(officialCfg.onlineFee).trim()
-    ? `${officialCfg.onlineFee} (مدة 30 دقيقة + ملخص طبي مكتوب)`
-    : 'يُحدد عند تأكيد الحجز';
+  const cfgItems = Array.isArray(officialCfg.items) ? officialCfg.items : [];
+  const cfgOnlineItem = cfgItems.find((it) => it.key === 'onlineFeeHours');
+  const onlineFeeVal = (officialCfg.onlineFee && String(officialCfg.onlineFee).trim())
+    || (cfgOnlineItem && cfgOnlineItem.value && String(cfgOnlineItem.value).trim())
+    || '500 ج.م';
+  const onlineFeeLabel = `${onlineFeeVal} (مدة 30 دقيقة + ملخص طبي مكتوب)`;
   const onlineFeeBadgeEl = document.getElementById('onlineFeeBadge');
-  if (onlineFeeBadgeEl && officialCfg.onlineFee && String(officialCfg.onlineFee).trim()) {
-    onlineFeeBadgeEl.textContent = String(officialCfg.onlineFee).trim();
+  if (onlineFeeBadgeEl) {
+    onlineFeeBadgeEl.textContent = onlineFeeVal;
   }
 
   // Branch Fee, Address, Maps, Allowed Weekdays & Real Time Slots Directory

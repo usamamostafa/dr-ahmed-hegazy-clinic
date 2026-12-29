@@ -2033,7 +2033,7 @@
     { key: 'nasrMaps', label: 'رابط خرائط جوجل الدقيق — مدينة نصر', value: '', placeholder: 'https://maps.app.goo.gl/...', confirmed: false },
     { key: 'dokkiHours', label: 'مواعيد عيادة الدقي الحقيقية', value: 'السبت والاثنين والأربعاء: 6:00 م – 9:00 م', placeholder: 'أدخل الأيام والمواعيد الرسمية', confirmed: false },
     { key: 'dokkiMaps', label: 'رابط خرائط جوجل الدقيق — الدقي', value: '', placeholder: 'https://maps.app.goo.gl/...', confirmed: false },
-    { key: 'onlineFeeHours', label: 'مواعيد وسعر الاستشارة الأونلاين', value: 'الخميس والجمعة — 30 دقيقة', placeholder: 'مثال: 2500 ج.م — الخميس والجمعة 7–10 م', confirmed: false },
+    { key: 'onlineFeeHours', label: 'مواعيد وسعر الاستشارة الأونلاين', value: '500 ج.م — الخميس والجمعة (30 دقيقة)', placeholder: 'مثال: 500 ج.م — الخميس والجمعة 7–10 م', confirmed: false },
     { key: 'socialLinks', label: 'روابط السوشيال ميديا الرسمية (فيسبوك / إنستجرام / يوتيوب)', value: 'TikTok: @a.hegazy22 (مربوط)', placeholder: 'أضف الروابط الحقيقية عند جاهزيتها', confirmed: false },
     { key: 'hospitalsPolicy', label: 'قائمة المستشفيات الحقيقية بالموقع العام', value: 'قيد المراجعة — نماذج تجريبية حالياً', placeholder: 'أسماء المستشفيات المعتمدة أو (إخفاء من الموقع العام)', confirmed: false }
   ];
