@@ -288,6 +288,32 @@
     }
   });
 
+  // Sync Public Hospitals Card Live from Admin Dashboard (Active Only; Auto-Hide if None Active)
+  (function syncPublicHospitals() {
+    const card = document.getElementById('publicHospitalsCard');
+    const listEl = document.getElementById('publicHospitalsList');
+    const countEl = document.getElementById('publicHospitalsCount');
+    if (!card || !listEl) return;
+    try {
+      const savedDb = JSON.parse(localStorage.getItem('dr_hegazy_clinic_db_v3') || 'null');
+      if (!savedDb || !Array.isArray(savedDb.hospitals)) return;
+      const activeHospitals = savedDb.hospitals.filter((h) => h.active !== false);
+      if (!activeHospitals.length) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = '';
+      if (countEl) countEl.textContent = `${activeHospitals.length} مستشفى معتمد`;
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      listEl.innerHTML = activeHospitals.map((h, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span><strong>${i + 1}. ${esc(h.name)}</strong>${h.location ? ` — ${esc(h.location)}` : ''}</span>
+          ${h.maps ? `<a href="${esc(h.maps)}" target="_blank" rel="noopener noreferrer" style="color:var(--teal-700); font-weight:700;">خرائط جوجل</a>` : ''}
+        </div>
+      `).join('');
+    } catch {}
+  })();
+
   // Branch Fee, Address, Maps, Allowed Weekdays & Real Time Slots Directory
   const DAY_NAMES_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const BRANCH_INFO = {

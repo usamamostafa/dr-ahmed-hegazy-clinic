@@ -285,7 +285,10 @@
         <section class="tab-view" id="tab-hospitals">
           <div class="panel">
             <div class="panel-head">
-              <h3>دليل المستشفيات المتعاقد معها (`Hospitals`)</h3>
+              <div>
+                <h3>دليل المستشفيات المتعاقد معها (`Hospitals`)</h3>
+                <p style="font-size:0.82rem; color:var(--ink-500); margin-top:2px;">المستشفيات المحددة كـ «فعّال» تظهر تلقائياً في الموقع العام؛ واختيار «غير فعّال» يخفيها مؤقتاً بدون حذف بياناتها.</p>
+              </div>
               <button type="button" class="btn btn-navy btn-sm" id="addHospBtn">+ إضافة مستشفى</button>
             </div>
             <div class="table-wrap">
@@ -296,10 +299,12 @@
                     <th>اسم المستشفى</th>
                     <th>الموقع</th>
                     <th>الفئة</th>
+                    <th>الحالة بالموقع</th>
                     <th>اسم المنسق</th>
                     <th>واتساب / تواصل</th>
                     <th>خرائط جوجل</th>
                     <th>ملاحظات التأمين</th>
+                    <th>تعديل</th>
                   </tr>
                 </thead>
                 <tbody id="hospitalsBody"></tbody>
@@ -759,14 +764,15 @@
     </div>
   </div>
 
-  <!-- Hospital Add Modal -->
+  <!-- Hospital Add / Edit Modal -->
   <div class="modal-bg" id="hospModal">
     <div class="modal-box" style="max-width:560px;">
       <div class="modal-head">
-        <h3>إضافة مستشفى للدليل</h3>
+        <h3 id="hospModalTitle">إضافة مستشفى للدليل</h3>
         <button type="button" class="btn btn-outline btn-sm" data-close="hospModal">✕</button>
       </div>
       <form id="hospForm">
+        <input type="hidden" id="hEditIdx" value="-1" />
         <div class="form-grid">
           <div class="field"><label>اسم المستشفى *</label><input id="hName" required /></div>
           <div class="field"><label>الموقع *</label><input id="hLoc" required /></div>
@@ -776,12 +782,19 @@
           </div>
           <div class="field"><label>اسم المنسق</label><input id="hCoord" /></div>
           <div class="field"><label>رقم الهاتف / واتساب</label><input id="hPhone" inputmode="tel" /></div>
+          <div class="field">
+            <label>الحالة بالموقع العام</label>
+            <select id="hActive">
+              <option value="true">فعّال (يظهر بالموقع العام)</option>
+              <option value="false">غير فعّال (مخفي مؤقتاً بدون حذف)</option>
+            </select>
+          </div>
           <div class="field full"><label>رابط الموقع على خرائط جوجل (Google Maps)</label><input type="url" id="hMaps" placeholder="https://maps.google.com/..." style="direction:ltr;" /></div>
           <div class="field full"><label>ملاحظات التأمين والحجز</label><input id="hNotes" /></div>
         </div>
         <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
           <button type="button" class="btn btn-outline" data-close="hospModal">إلغاء</button>
-          <button type="submit" class="btn btn-navy">حفظ المستشفى</button>
+          <button type="submit" class="btn btn-navy">حفظ بيانات المستشفى</button>
         </div>
       </form>
     </div>
@@ -997,6 +1010,6 @@
     </div>
   </div>
 
-  <script src="dashboard.js?v=11"></script>
+  <script src="dashboard.js?v=12"></script>
 </body>
 </html>

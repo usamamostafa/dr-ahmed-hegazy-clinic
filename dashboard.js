@@ -1090,18 +1090,28 @@
   }
 
   function renderHospitals() {
-    document.getElementById('hospitalsBody').innerHTML = db.hospitals.map((h) => `
-      <tr>
+    document.getElementById('hospitalsBody').innerHTML = db.hospitals.map((h, idx) => {
+      const isActive = h.active !== false;
+      return `
+      <tr style="${isActive ? '' : 'opacity:0.65; background:#F8FAFC;'}">
         <td><strong>${h.id}</strong></td>
         <td><strong>${h.name}</strong></td>
         <td>${h.location}</td>
         <td><span class="pill pill-muted">${h.tier}</span></td>
+        <td>
+          <select class="input-sm js-hosp-active" data-idx="${idx}" style="font-weight:700; color:${isActive ? '#0F766E' : '#92400E'};">
+            <option value="true" ${isActive ? 'selected' : ''}>✅ فعّال (ظاهر بالموقع)</option>
+            <option value="false" ${!isActive ? 'selected' : ''}>⏸️ غير فعّال (مخفي مؤقتاً)</option>
+          </select>
+        </td>
         <td>${h.coordinator || '—'}</td>
         <td>${h.phone ? `<a href="https://wa.me/${cleanPhone(h.phone)}" target="_blank" class="btn btn-wa btn-sm">${h.phone}</a>` : '—'}</td>
         <td>${h.maps ? `<a href="${h.maps}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📍 خرائط جوجل</a>` : '—'}</td>
         <td style="font-size:0.84rem;">${h.notes || ''}</td>
+        <td><button type="button" class="btn btn-outline btn-sm js-edit-hosp" data-idx="${idx}">✏️ تعديل</button></td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function renderUsersMatrix() {
@@ -1833,10 +1843,60 @@
     saveDB();
   });
 
-  document.getElementById('addHospBtn').addEventListener('click', () => document.getElementById('hospModal').classList.add('open'));
+  function openHospModal(idx = -1) {
+    const isEdit = idx >= 0 && db.hospitals[idx];
+    document.getElementById('hEditIdx').value = String(isEdit ? idx : -1);
+    document.getElementById('hospModalTitle').textContent = isEdit ? `تعديل بيانات المستشفى (${db.hospitals[idx].id})` : 'إضافة مستشفى للدليل';
+    if (isEdit) {
+      const h = db.hospitals[idx];
+      document.getElementById('hName').value = h.name || '';
+      document.getElementById('hLoc').value = h.location || '';
+      document.getElementById('hTier').value = h.tier || 'درجة أولى';
+      document.getElementById('hCoord').value = h.coordinator || '';
+      document.getElementById('hPhone').value = h.phone || '';
+      document.getElementById('hActive').value = h.active === false ? 'false' : 'true';
+      document.getElementById('hMaps').value = h.maps || '';
+      document.getElementById('hNotes').value = h.notes || '';
+    } else {
+      document.getElementById('hospForm').reset();
+      document.getElementById('hActive').value = 'true';
+    }
+    document.getElementById('hospModal').classList.add('open');
+  }
+
+  document.getElementById('addHospBtn').addEventListener('click', () => openHospModal(-1));
+  document.getElementById('hospitalsBody')?.addEventListener('click', (e) => {
+    const editBtn = e.target.closest('.js-edit-hosp');
+    if (editBtn) openHospModal(Number(editBtn.dataset.idx));
+  });
+  document.getElementById('hospitalsBody')?.addEventListener('change', (e) => {
+    if (e.target.classList.contains('js-hosp-active')) {
+      const idx = Number(e.target.dataset.idx);
+      if (db.hospitals[idx]) {
+        db.hospitals[idx].active = e.target.value === 'true';
+        saveDB();
+      }
+    }
+  });
   document.getElementById('hospForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    db.hospitals.push({ id: `H-${String(db.hospitals.length + 1).padStart(2, '0')}`, name: document.getElementById('hName').value.trim(), location: document.getElementById('hLoc').value.trim(), tier: document.getElementById('hTier').value, coordinator: document.getElementById('hCoord').value.trim(), phone: document.getElementById('hPhone').value.trim(), maps: (document.getElementById('hMaps')?.value || '').trim(), notes: document.getElementById('hNotes').value.trim() });
+    const editIdx = Number(document.getElementById('hEditIdx')?.value ?? -1);
+    const payload = {
+      id: editIdx >= 0 && db.hospitals[editIdx] ? db.hospitals[editIdx].id : `H-${String(db.hospitals.length + 1).padStart(2, '0')}`,
+      name: document.getElementById('hName').value.trim(),
+      location: document.getElementById('hLoc').value.trim(),
+      tier: document.getElementById('hTier').value,
+      coordinator: document.getElementById('hCoord').value.trim(),
+      phone: document.getElementById('hPhone').value.trim(),
+      active: document.getElementById('hActive')?.value !== 'false',
+      maps: (document.getElementById('hMaps')?.value || '').trim(),
+      notes: document.getElementById('hNotes').value.trim()
+    };
+    if (editIdx >= 0 && db.hospitals[editIdx]) {
+      db.hospitals[editIdx] = payload;
+    } else {
+      db.hospitals.push(payload);
+    }
     document.getElementById('hospForm').reset();
     document.getElementById('hospModal').classList.remove('open');
     saveDB();
