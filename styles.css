@@ -3232,6 +3232,12 @@ html.senior-mode textarea {
   --ink-600: #1E293B;
 }
 
+@media (min-width: 961px) and (max-width: 1400px) {
+  main .container {
+    padding-left: 74px;
+  }
+}
+
 @media (max-width: 960px) {
   body {
     padding-bottom: 0 !important;

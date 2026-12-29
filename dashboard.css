@@ -813,5 +813,39 @@ tr:hover td { background: #FAFBFD; }
   .guide-cards-grid { grid-template-columns: 1fr; }
 }
 
-
-
+@media (max-width: 640px) {
+  #tab-siteconfig .table-wrap {
+    overflow-x: visible;
+  }
+  #tab-siteconfig table,
+  #tab-siteconfig tbody,
+  #tab-siteconfig tr,
+  #tab-siteconfig td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  #tab-siteconfig thead {
+    display: none;
+  }
+  #tab-siteconfig tbody {
+    display: grid;
+    gap: 12px;
+  }
+  #tab-siteconfig tr {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+  }
+  #tab-siteconfig td {
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  #tab-siteconfig .js-sc-input {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+}

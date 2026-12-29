@@ -958,18 +958,25 @@
 
   if (sideRail) {
     let bookingInView = false;
+    let footerInView = false;
+    const footerEl = document.querySelector('footer');
     const syncSideRail = () => {
       const scrolledEnough = window.scrollY > 220;
-      sideRail.classList.toggle('rail-visible', scrolledEnough && !bookingInView);
-      sideRail.classList.toggle('rail-hidden', bookingInView);
+      const shouldHide = bookingInView || footerInView;
+      sideRail.classList.toggle('rail-visible', scrolledEnough && !shouldHide);
+      sideRail.classList.toggle('rail-hidden', shouldHide);
     };
     window.addEventListener('scroll', syncSideRail, { passive: true });
-    if (bookingSectionEl && 'IntersectionObserver' in window) {
+    if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver((entries) => {
-        bookingInView = entries.some((entry) => entry.isIntersecting);
+        entries.forEach((entry) => {
+          if (entry.target === bookingSectionEl) bookingInView = entry.isIntersecting;
+          if (entry.target === footerEl) footerInView = entry.isIntersecting;
+        });
         syncSideRail();
-      }, { threshold: 0.12 });
-      obs.observe(bookingSectionEl);
+      }, { threshold: 0.08 });
+      if (bookingSectionEl) obs.observe(bookingSectionEl);
+      if (footerEl) obs.observe(footerEl);
     }
     syncSideRail();
 

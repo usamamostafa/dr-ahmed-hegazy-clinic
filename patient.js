@@ -396,13 +396,25 @@
   let recoverTargetId = null;
   let recoverOtpCode = '';
 
+  const recoverIdentField = document.getElementById('recoverIdentifier')?.closest('.pfield');
+  const cancelRecoverBtn = document.getElementById('cancelRecoverBtn');
+
   document.getElementById('forgotPasswordBtn')?.addEventListener('click', () => {
     loginForm.style.display = 'none';
     regForm.style.display = 'none';
     otpForm.style.display = 'none';
     if (recoverForm) recoverForm.style.display = '';
+    if (recoverInfoBox) {
+      recoverInfoBox.style.display = '';
+      recoverInfoBox.textContent = 'أدخل رقم موبايل المريض أو كود الملف لإرسال كود تحقق مؤقت وإعادة تعيين كلمة مرور قوية جديدة.';
+    }
+    if (recoverIdentField) recoverIdentField.style.display = '';
     if (recoverStep2) recoverStep2.style.display = 'none';
-    if (recoverSubmitBtn) recoverSubmitBtn.textContent = 'إرسال كود الاسترداد';
+    if (recoverSubmitBtn) {
+      recoverSubmitBtn.style.display = '';
+      recoverSubmitBtn.textContent = 'إرسال كود الاسترداد';
+    }
+    if (cancelRecoverBtn) cancelRecoverBtn.textContent = 'رجوع للدخول';
     if (recoverFeedback) recoverFeedback.style.display = 'none';
     recoverTargetId = null;
     recoverOtpCode = '';
@@ -463,11 +475,14 @@
     recoverTargetId = null;
     recoverOtpCode = '';
     recoverForm.reset();
+    if (recoverInfoBox) recoverInfoBox.style.display = 'none';
+    if (recoverIdentField) recoverIdentField.style.display = 'none';
     if (recoverStep2) recoverStep2.style.display = 'none';
-    if (recoverSubmitBtn) recoverSubmitBtn.textContent = 'إرسال كود الاسترداد';
+    if (recoverSubmitBtn) recoverSubmitBtn.style.display = 'none';
+    if (cancelRecoverBtn) cancelRecoverBtn.textContent = 'العودة لتسجيل الدخول بكلمة المرور الجديدة';
     if (recoverFeedback) {
       recoverFeedback.className = 'auth-status-banner status-ok';
-      recoverFeedback.textContent = 'تم تحديث كلمة المرور بنجاح! يمكنك الآن العودة وتسجيل الدخول بكلمة المرور الجديدة.';
+      recoverFeedback.textContent = 'تم تحديث كلمة المرور بنجاح! اضغط الزر أعلاه لتسجيل الدخول بكلمة المرور الجديدة.';
       recoverFeedback.style.display = 'block';
     }
   });
