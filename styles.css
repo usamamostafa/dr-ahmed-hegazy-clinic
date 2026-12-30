@@ -3283,19 +3283,43 @@ html.senior-mode textarea {
     height: 40px;
     flex-shrink: 0;
   }
-  /* Reserve safe left gutter on mobile so the labeled 54px side rail NEVER overlaps any text */
+  /* Symmetric full-width mobile layout — no crooked left gutter */
+  body {
+    padding-bottom: 84px;
+  }
   main .container {
-    padding-left: 64px;
+    padding-left: 16px;
     padding-right: 16px;
   }
   .floating-dock.side-rail {
-    left: 5px;
-    padding: 6px 4px;
-    gap: 6px;
+    left: 50%;
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: translate(-50%, 140%);
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    gap: 8px;
+    border-radius: 999px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    box-shadow: 0 12px 30px rgba(6, 19, 37, 0.36);
+  }
+  .floating-dock.side-rail.rail-visible {
+    transform: translate(-50%, 0);
+  }
+  .floating-dock.side-rail.rail-hidden {
+    transform: translate(-50%, 140%);
   }
   .rail-btn {
-    width: 46px;
-    min-height: 44px;
+    width: 64px;
+    min-height: 46px;
+    padding: 5px 6px;
+    border-radius: 999px;
+  }
+  .rail-btn .rail-tip {
+    display: none;
   }
 }
 
