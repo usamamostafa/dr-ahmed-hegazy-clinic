@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "PublicConfig": {
+      "title": "Public Clinic Configuration",
+      "description": "Publicly readable clinic hours, fees, addresses, Google Maps links, social URLs, and active hospital list managed by clinic staff.",
+      "type": "object",
+      "properties": {
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "items": { "type": "array" },
+        "hospitals": { "type": "array" },
+        "launched": { "type": "boolean" }
+      },
+      "required": ["updatedAt"]
+    },
+    "StaffRole": {
+      "title": "Clinic Staff Role",
+      "description": "Admin-assigned role record keyed by lowercase staff email.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["doctor", "admin", "supervisor", "manager", "secretary", "accountant"] },
+        "active": { "type": "boolean" }
+      },
+      "required": ["email", "name", "role", "active"]
+    },
+    "Appointment": {
+      "title": "Patient Appointment",
+      "description": "Clinic or online consultation booking owned by the signed-in patient and managed by clinic staff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "branch": { "type": "string" },
+        "specialty": { "type": "string" },
+        "preferredDate": { "type": "string" },
+        "fee": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["جديد", "مؤكد", "تم الكشف", "ملغى"] }
+      },
+      "required": ["id", "ownerUid", "name", "phone", "branch", "status"]
+    },
+    "PatientReport": {
+      "title": "Pre-Visit Medical Report",
+      "description": "Radiology, lab, or pathology report metadata and preview uploaded by a patient before consultation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "bookingRef": { "type": "string" },
+        "category": { "type": "string" },
+        "fileName": { "type": "string" },
+        "sizeLabel": { "type": "string" },
+        "status": { "type": "string", "enum": ["اترفع", "قيد المراجعة", "اطّلع عليه الدكتور"] },
+        "deleteRequested": { "type": "boolean" },
+        "uploadedAt": { "type": "string" }
+      },
+      "required": ["id", "ownerUid", "bookingRef", "category", "fileName", "status"]
+    },
+    "PatientPortal": {
+      "title": "Protected Patient Portal Account",
+      "description": "Per-patient protected portal profile with admin approval status, single full-access companion, notification preferences, and audit log.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "status": { "type": "string", "enum": ["قيد انتظار موافقة الإدارة", "مفعّل", "مرفوض", "موقوف"] },
+        "statusReason": { "type": "string" },
+        "companionEmail": { "type": "string" },
+        "companionActive": { "type": "boolean" },
+        "companion": { "type": "object" },
+        "notifPrefs": { "type": "object" },
+        "notifications": { "type": "array" },
+        "activityLog": { "type": "array" }
+      },
+      "required": ["uid", "name", "status"]
+    }
+  },
+  "firestore": {
+    "/public_config/{docId}": {
+      "schema": "PublicConfig",
+      "description": "Publicly readable clinic hours, fees, addresses, and active hospitals; writable by clinic staff only."
+    },
+    "/staff_roles/{email}": {
+      "schema": "StaffRole",
+      "description": "Admin-managed clinic staff role assignments."
+    },
+    "/appointments/{apptId}": {
+      "schema": "Appointment",
+      "description": "Patient booking requests scoped to ownerUid and clinic staff."
+    },
+    "/clinic_records/{docId}": {
+      "schema": "PublicConfig",
+      "description": "Private clinic operations, EMR, price lists, and financial records accessible to clinic staff only."
+    },
+    "/patient_reports/{reportId}": {
+      "schema": "PatientReport",
+      "description": "Pre-visit medical reports scoped to ownerUid and clinic staff."
+    },
+    "/patient_portals/{uid}": {
+      "schema": "PatientPortal",
+      "description": "Protected patient portal state scoped to owner, authorized companion, and clinic staff."
+    }
+  }
+}

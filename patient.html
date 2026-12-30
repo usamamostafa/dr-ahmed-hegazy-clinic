@@ -44,6 +44,12 @@
             <button type="button" class="auth-tab" id="tabRegisterBtn" role="tab" aria-selected="false">طلب تفعيل صفحة جديدة</button>
           </div>
 
+          <!-- Google Cloud Sign-In (Firestore Live Sync) -->
+          <div style="margin-bottom:14px; display:grid; gap:8px;">
+            <button type="button" class="pbtn pbtn-teal" id="googlePatientSignInBtn" style="width:100%;">الدخول الآمن بحساب جوجل (مزامنة سحابية)</button>
+            <div id="cloudAuthFallback" class="auth-status-banner status-pending" style="display:none;"></div>
+          </div>
+
           <!-- Login Form -->
           <form id="patientLoginForm" class="portal-form" novalidate>
             <div class="pfield">
@@ -320,6 +326,7 @@
     </div>
   </main>
 
-  <script src="patient.js?v=4"></script>
+  <script type="module" src="firebase-cloud.js?v=1"></script>
+  <script src="patient.js?v=5"></script>
 </body>
 </html>

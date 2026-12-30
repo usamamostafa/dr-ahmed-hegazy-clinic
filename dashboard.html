@@ -26,6 +26,12 @@
         <div class="auth-step-pill" id="stepPill2">2. تأكيد رمز OTP</div>
       </div>
 
+      <!-- Step 1: Google Cloud Sign-In (Firestore Live Sync) + Fallback Staff Login -->
+      <div style="margin-bottom:14px; display:grid; gap:8px;">
+        <button type="button" class="btn btn-teal" id="googleStaffSignInBtn" style="width:100%; padding:13px;">تسجيل الدخول السحابي بحساب جوجل (مزامنة فورية مع قاعدة البيانات)</button>
+        <div id="cloudAuthFallback" style="display:none; background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; padding:10px 12px; border-radius:10px; font-size:0.84rem;"></div>
+      </div>
+
       <!-- Step 1: User Details + Send OTP (Role Assigned by Admin Only — No Self-Selection) -->
       <form id="otpRequestForm" class="auth-form">
         <div class="field">
@@ -1009,6 +1015,7 @@
     </div>
   </div>
 
-  <script src="dashboard.js?v=14"></script>
+  <script type="module" src="firebase-cloud.js?v=1"></script>
+  <script src="dashboard.js?v=15"></script>
 </body>
 </html>

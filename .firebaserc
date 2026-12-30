@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "dr-ahmed-hegazy",
+    "production": "dr-ahmed-hegazy"
+  }
+}

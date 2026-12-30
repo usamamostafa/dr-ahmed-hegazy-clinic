@@ -604,6 +604,9 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     renderAll();
     if (pushCloud && config.sheetApiUrl) pushToSheet();
+    if (pushCloud && window.ClinicCloud && typeof window.ClinicCloud.pushClinicDashboardToCloud === 'function') {
+      window.ClinicCloud.pushClinicDashboardToCloud(db, typeof siteConfigState !== 'undefined' ? siteConfigState : null).catch(() => {});
+    }
   }
   function loadSession() {
     try {
@@ -686,6 +689,37 @@
       otpStatusBox.innerHTML = `<strong>وضع التجربة المحلي (قبل ربط Google Sheet):</strong><br>رمز التحقق المؤقت لبريدك (<strong>${normalizedEmail}</strong>) هو: <strong style="font-size:1.1rem; letter-spacing:3px; color:#0B203B;">${code}</strong><br><span style="font-size:0.78rem;">بعد ربط Google Sheet Apps Script سيتم إرسال الرمز تلقائياً إلى الإيميل الحقيقي.</span>`;
     }
   }
+
+  document.getElementById('googleStaffSignInBtn')?.addEventListener('click', async () => {
+    showAuthError('');
+    if (!window.ClinicCloud) {
+      showAuthError('جارٍ تهيئة الاتصال السحابي... يُرجى المحاولة بعد ثانية.');
+      return;
+    }
+    try {
+      const user = await window.ClinicCloud.signInWithGoogle();
+      if (!user) return;
+      const staff = await window.ClinicCloud.verifyStaffRole(user);
+      if (!staff) {
+        await window.ClinicCloud.signOutGoogle();
+        showAuthError(`الحساب (${user.email}) غير مضاف ضمن طاقم العيادة المعتمد. يُرجى إضافته من إدارة العيادة أولاً.`);
+        return;
+      }
+      await window.ClinicCloud.syncClinicDashboardFromCloud();
+      db = loadDB();
+      currentUser = {
+        name: staff.name || user.displayName || user.email,
+        email: staff.email,
+        role: staff.role,
+        permissions: ROLE_PRESETS[staff.role] || ROLE_PRESETS.secretary,
+        verifiedAt: new Date().toISOString()
+      };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      enterDashboard();
+    } catch (err) {
+      showAuthError('تعذّر إتمام تسجيل الدخول بحساب جوجل. يُرجى المحاولة من نافذة المتصفح مباشرة.');
+    }
+  });
 
   document.querySelectorAll('.js-fill-staff').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2136,6 +2170,9 @@
   let siteConfigState = loadSiteConfig();
   function saveSiteConfig() {
     localStorage.setItem(SITE_CFG_KEY, JSON.stringify(siteConfigState));
+    if (window.ClinicCloud && typeof window.ClinicCloud.savePublicConfig === 'function') {
+      window.ClinicCloud.savePublicConfig(siteConfigState, db?.hospitals || null).catch(() => {});
+    }
     renderSiteConfig();
   }
 

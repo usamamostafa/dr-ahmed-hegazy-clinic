@@ -1,0 +1,256 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - public_config/{docId}: Public clinic hours, fees, addresses, maps, social URLs, active hospitals (updatedAt: string, updatedBy?: string, items?: list <= 50, hospitals?: list <= 100, launched?: bool)
+// - staff_roles/{email}: Admin-assigned staff roles (email: string [matches doc ID], name: string, role: enum, active: bool, updatedAt?: string)
+// - appointments/{apptId}: Patient bookings (id: string [matches apptId, immutable], ownerUid: string [immutable], createdAt?: string [immutable], name: string, phone: string, email?: string, branch: string, specialty?: string, preferredDate?: string, fee?: string, notes?: string, status: enum)
+// - clinic_records/{docId}: Private clinic EMR, operations, finance, checklists, price lists (staff only; updatedAt?: string, updatedBy?: string, keys <= 40)
+// - patient_reports/{reportId}: Pre-visit medical reports (id: string [matches reportId, immutable], ownerUid: string [immutable], bookingRef: string, category: string, examDate?: string, note?: string, fileName: string, fileType?: string, sizeLabel?: string, uploadedAt?: string, status: enum, deleteRequested?: bool, deleteRequestedAt?: string, dataUrl?: string <= 800000)
+// - patient_portals/{uid}: Protected patient portal profile (uid: string [matches uid, immutable], id?: string, caseId?: string, name: string, phone?: string, email?: string, status: enum, statusReason?: string, consentAt?: string, approvedBy?: string, approvedAt?: string, companionEmail?: string, companionActive?: bool, companion?: map, notifPrefs?: map, notifications?: list <= 100, activityLog?: list <= 200)
+//
+// Access Matrix:
+// - public_config/{docId}: get/list: public (explicitly public clinic directory); write: isStaff(); delete: isAdmin()
+// - staff_roles/{email}: get: self (by verified email) or isAdmin(); list/create/update/delete: isAdmin()
+// - appointments/{apptId}: get/list: isStaff() or owner; create: signed-in owner (status == 'جديد', id == apptId); update: isStaff() or owner (immutable id/ownerUid/createdAt/status/fee/branch); delete: isAdmin()
+// - clinic_records/{docId}: read/write: isStaff() only
+// - patient_reports/{reportId}: get/list: isStaff() or owner; create: signed-in owner (id == reportId, status == 'اترفع', deleteRequested == false); update: isStaff() or owner (deleteRequested/deleteRequestedAt only); delete: isStaff() or owner before doctor viewed
+// - patient_portals/{uid}: get: owner, authorized active companion (safe optional check by verified email), or isStaff(); list: isStaff(); create: owner (status == 'قيد انتظار موافقة الإدارة', no forged approval fields); update: isStaff() or owner (immutable uid/status/statusReason/approvedBy/approvedAt) or active companion (notifications/notifPrefs/activityLog only); delete: isAdmin()
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasVerifiedEmail() {
+      return isAuthenticated() && request.auth.token.email is string && request.auth.token.email_verified == true;
+    }
+
+    function userEmailLower() {
+      return hasVerifiedEmail() ? request.auth.token.email.lower() : '';
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isBootstrapAdmin() {
+      return hasVerifiedEmail() && userEmailLower() == 'usama.mostafa@gmail.com';
+    }
+
+    function staffDoc() {
+      return get(/databases/$(database)/documents/staff_roles/$(userEmailLower()));
+    }
+
+    function isStaff() {
+      return isBootstrapAdmin()
+        || (hasVerifiedEmail()
+            && exists(/databases/$(database)/documents/staff_roles/$(userEmailLower()))
+            && staffDoc().data.get('active', false) == true);
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin()
+        || (isStaff() && staffDoc().data.get('role', '') in ['doctor', 'admin']);
+    }
+
+    function validStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function optStr(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() <= 320 && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$");
+    }
+
+    function isActiveCompanion(data) {
+      return hasVerifiedEmail()
+        && data.get('status', '') == 'مفعّل'
+        && data.get('companionActive', false) == true
+        && data.get('companionEmail', '') is string
+        && data.get('companionEmail', '').size() > 0
+        && data.get('companionEmail', '').lower() == userEmailLower();
+    }
+
+    function isValidPublicConfig(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['updatedAt', 'updatedBy', 'items', 'hospitals', 'launched'])
+        && validStr(data.updatedAt, 4, 64)
+        && optStr(data, 'updatedBy', 320)
+        && (!('launched' in data) || data.launched is bool)
+        && (!('items' in data) || (data.items is list && data.items.size() <= 50))
+        && (!('hospitals' in data) || (data.hospitals is list && data.hospitals.size() <= 100));
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'name', 'phone', 'branch', 'status'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'createdAt', 'name', 'phone', 'email', 'branch', 'specialty', 'preferredDate', 'fee', 'notes', 'status'])
+        && validStr(data.id, 3, 40)
+        && validStr(data.ownerUid, 1, 128)
+        && optStr(data, 'createdAt', 40)
+        && validStr(data.name, 2, 120)
+        && validStr(data.phone, 6, 30)
+        && (!('email' in data) || data.email == '' || isValidEmail(data.email))
+        && validStr(data.branch, 2, 120)
+        && optStr(data, 'specialty', 120)
+        && optStr(data, 'preferredDate', 120)
+        && optStr(data, 'fee', 120)
+        && optStr(data, 'notes', 1000)
+        && data.status in ['جديد', 'مؤكد', 'تم الكشف', 'ملغى'];
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'bookingRef', 'category', 'fileName', 'status'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'bookingRef', 'category', 'examDate', 'note', 'fileName', 'fileType', 'sizeLabel', 'uploadedAt', 'status', 'deleteRequested', 'deleteRequestedAt', 'dataUrl'])
+        && validStr(data.id, 3, 40)
+        && validStr(data.ownerUid, 1, 128)
+        && validStr(data.bookingRef, 3, 40)
+        && validStr(data.category, 2, 80)
+        && optStr(data, 'examDate', 30)
+        && optStr(data, 'note', 500)
+        && validStr(data.fileName, 1, 200)
+        && optStr(data, 'fileType', 80)
+        && optStr(data, 'sizeLabel', 40)
+        && optStr(data, 'uploadedAt', 40)
+        && data.status in ['اترفع', 'قيد المراجعة', 'اطّلع عليه الدكتور']
+        && (!('deleteRequested' in data) || data.deleteRequested is bool)
+        && optStr(data, 'deleteRequestedAt', 40)
+        && optStr(data, 'dataUrl', 800000);
+    }
+
+    function isValidPortal(data) {
+      return data.keys().hasAll(['uid', 'name', 'status'])
+        && data.keys().hasOnly(['uid', 'id', 'caseId', 'name', 'phone', 'email', 'status', 'statusReason', 'consentAt', 'approvedBy', 'approvedAt', 'companionEmail', 'companionActive', 'companion', 'notifPrefs', 'notifications', 'activityLog'])
+        && validStr(data.uid, 1, 128)
+        && optStr(data, 'id', 128)
+        && optStr(data, 'caseId', 40)
+        && validStr(data.name, 2, 120)
+        && optStr(data, 'phone', 30)
+        && (!('email' in data) || data.email == '' || isValidEmail(data.email))
+        && data.status in ['قيد انتظار موافقة الإدارة', 'مفعّل', 'مرفوض', 'موقوف']
+        && optStr(data, 'statusReason', 500)
+        && optStr(data, 'consentAt', 40)
+        && optStr(data, 'approvedBy', 120)
+        && optStr(data, 'approvedAt', 40)
+        && (!('companionEmail' in data) || data.companionEmail == '' || isValidEmail(data.companionEmail))
+        && (!('companionActive' in data) || data.companionActive is bool)
+        && (!('companion' in data) || (data.companion is map && data.companion.keys().size() <= 10))
+        && (!('notifPrefs' in data) || (data.notifPrefs is map && data.notifPrefs.keys().size() <= 10))
+        && (!('notifications' in data) || (data.notifications is list && data.notifications.size() <= 100))
+        && (!('activityLog' in data) || (data.activityLog is list && data.activityLog.size() <= 200));
+    }
+
+    // 1. Public clinic directory config (hours, fees, locations, active hospitals)
+    match /public_config/{docId} {
+      allow read: if true;
+      allow create, update: if isStaff() && isValidPublicConfig(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 2. Staff roles (Admin-managed only; prevents self-role elevation)
+    match /staff_roles/{email} {
+      allow get: if isAdmin() || (hasVerifiedEmail() && userEmailLower() == email);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll(['email', 'name', 'role', 'active'])
+        && request.resource.data.keys().hasOnly(['email', 'name', 'role', 'active', 'updatedAt'])
+        && isValidEmail(request.resource.data.email)
+        && request.resource.data.email.lower() == email
+        && validStr(request.resource.data.name, 2, 120)
+        && request.resource.data.role in ['doctor', 'admin', 'supervisor', 'manager', 'secretary', 'accountant']
+        && request.resource.data.active is bool
+        && optStr(request.resource.data, 'updatedAt', 64);
+      allow delete: if isAdmin();
+    }
+
+    // 3. Appointments
+    match /appointments/{apptId} {
+      allow get, list: if isStaff() || (isAuthenticated() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isAuthenticated()
+        && request.resource.data.id == apptId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'جديد'
+        && isValidAppointment(request.resource.data);
+      allow update: if isValidAppointment(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.get('createdAt', '') == resource.data.get('createdAt', '')
+        && (
+          isStaff()
+          || (isAuthenticated()
+              && resource.data.ownerUid == request.auth.uid
+              && resource.data.status == 'جديد'
+              && request.resource.data.status == resource.data.status
+              && request.resource.data.branch == resource.data.branch
+              && request.resource.data.get('fee', '') == resource.data.get('fee', ''))
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 4. Private clinic operations, EMR, price lists, and financial records
+    match /clinic_records/{docId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().size() <= 40
+        && optStr(request.resource.data, 'updatedAt', 64)
+        && optStr(request.resource.data, 'updatedBy', 320);
+      allow delete: if isAdmin();
+    }
+
+    // 5. Pre-visit medical reports
+    match /patient_reports/{reportId} {
+      allow get, list: if isStaff() || (isAuthenticated() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isAuthenticated()
+        && request.resource.data.id == reportId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'اترفع'
+        && (!('deleteRequested' in request.resource.data) || request.resource.data.deleteRequested == false)
+        && isValidReport(request.resource.data);
+      allow update: if isValidReport(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && (
+          isStaff()
+          || (isAuthenticated()
+              && resource.data.ownerUid == request.auth.uid
+              && request.resource.data.status == resource.data.status
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleteRequested', 'deleteRequestedAt']))
+        );
+      allow delete: if isStaff()
+        || (isAuthenticated()
+            && resource.data.ownerUid == request.auth.uid
+            && resource.data.status != 'اطّلع عليه الدكتور');
+    }
+
+    // 6. Protected Patient Portal profiles
+    match /patient_portals/{uid} {
+      allow get: if isOwner(uid) || isStaff() || isActiveCompanion(resource.data);
+      allow list: if isStaff();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'قيد انتظار موافقة الإدارة'
+        && !request.resource.data.keys().hasAny(['approvedBy', 'approvedAt'])
+        && request.resource.data.get('statusReason', '') == ''
+        && isValidPortal(request.resource.data);
+      allow update: if isValidPortal(request.resource.data)
+        && request.resource.data.uid == resource.data.uid
+        && (
+          isStaff()
+          || (isOwner(uid)
+              && request.resource.data.status == resource.data.status
+              && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'statusReason', 'approvedBy', 'approvedAt']))
+          || (isActiveCompanion(resource.data)
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notifications', 'notifPrefs', 'activityLog']))
+        );
+      allow delete: if isAdmin();
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

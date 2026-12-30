@@ -1,0 +1,13 @@
+{
+  "name": "dr-ahmed-hegazy-clinic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dr. Ahmed Hegazy Surgical Oncology Clinic — Public Website, Protected Patient Portal & Clinic Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

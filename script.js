@@ -636,6 +636,9 @@
       }
       existingDb.appointments.unshift(newAppt);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(existingDb));
+      if (window.ClinicCloud && typeof window.ClinicCloud.saveAppointmentCloud === 'function') {
+        window.ClinicCloud.saveAppointmentCloud(newAppt).catch(() => {});
+      }
 
       const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
       if (cfg.sheetApiUrl) {
@@ -1264,6 +1267,9 @@
 
       all.unshift(newReport);
       saveAllReports(all);
+      if (window.ClinicCloud && typeof window.ClinicCloud.saveReportCloud === 'function') {
+        window.ClinicCloud.saveReportCloud(newReport).catch(() => {});
+      }
 
       fileInput.value = '';
       if (noteInput) noteInput.value = '';

@@ -237,6 +237,40 @@
   tabLoginBtn?.addEventListener('click', () => showAuthTab('login'));
   tabRegisterBtn?.addEventListener('click', () => showAuthTab('register'));
 
+  document.getElementById('googlePatientSignInBtn')?.addEventListener('click', async () => {
+    authStatusBanner.style.display = 'none';
+    if (!window.ClinicCloud) {
+      showAuthBanner('status-pending', 'جارٍ تهيئة الاتصال السحابي... يُرجى المحاولة بعد ثانية.');
+      return;
+    }
+    try {
+      const user = await window.ClinicCloud.signInWithGoogle();
+      if (!user) return;
+      const cloudProfile = await window.ClinicCloud.loadOrCreatePatientPortalCloud(user);
+      if (!cloudProfile) {
+        showAuthBanner('status-danger', 'تعذّر قراءة ملف المريض من قاعدة البيانات. يُرجى المحاولة مجدداً.');
+        return;
+      }
+      const accounts = loadAccounts();
+      const idx = accounts.findIndex((a) => a.id === cloudProfile.uid || a.uid === cloudProfile.uid);
+      if (idx >= 0) accounts[idx] = { ...accounts[idx], ...cloudProfile };
+      else accounts.unshift(cloudProfile);
+      saveAccounts(accounts);
+
+      if (cloudProfile.status !== 'مفعّل') {
+        const contactHref = getClinicContactLink();
+        showAuthBanner(
+          cloudProfile.status === 'قيد انتظار موافقة الإدارة' ? 'status-pending' : 'status-danger',
+          `<strong>حالة صفحتك الخاصة: ${escapeHtml(cloudProfile.status)}</strong><br/>${escapeHtml(cloudProfile.statusReason || 'لا تُعرض أي بيانات طبية قبل اعتماد وتفعيل الصفحة الخاصة من إدارة العيادة.')}<br/><a href="${contactHref}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; font-weight:800;">التواصل مع إدارة العيادة</a>`
+        );
+        return;
+      }
+      enterPortal(cloudProfile.id || cloudProfile.uid, { isCompanion: false, name: cloudProfile.name, relation: '', label: `المريض: ${cloudProfile.name}` }, 'دخول آمن بحساب جوجل (Cloud Sync)');
+    } catch {
+      showAuthBanner('status-pending', 'تعذّر فتح نافذة تسجيل الدخول بحساب جوجل.');
+    }
+  });
+
   // Demo quick fill
   document.querySelectorAll('.js-fill-demo').forEach((btn) => {
     btn.addEventListener('click', () => {
