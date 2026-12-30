@@ -1037,23 +1037,25 @@
       const idx = db.appointments.indexOf(a);
       const apptReports = allPreReports.filter((r) => String(r.bookingRef || '').toUpperCase() === String(a.id || '').toUpperCase());
       const hasDelReq = apptReports.some((r) => r.deleteRequested);
-      const waUrl = buildPatientConfirmationWaUrl(a);
+      const compLine = a.companionName || a.companionPhone
+        ? `<div style="font-size:0.75rem; color:var(--teal-700); margin-top:2px;">المرافق: ${a.companionName || '—'}${a.companionPhone ? ' · ' + a.companionPhone : ''}</div>`
+        : '';
       return `<tr>
         <td><strong>${a.id}</strong><div style="font-size:0.76rem; color:var(--ink-500);">${a.preferredDate || a.createdAt || '—'}</div></td>
-        <td><strong>${a.name}</strong><div style="font-size:0.78rem; color:var(--ink-500);">${a.notes || ''}</div></td>
+        <td><strong>${a.name}</strong>${compLine}<div style="font-size:0.78rem; color:var(--ink-500);">${a.notes || ''}</div></td>
         <td>${a.phone}</td>
         <td>${a.branch}</td>
         <td>${a.specialty}</td>
         <td>
           <select class="input-sm js-appt-status" data-idx="${idx}">
-            ${['جديد', 'مؤكد', 'تم الكشف', 'ملغى'].map((s) => `<option value="${s}" ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            ${['جديد', 'قيد المراجعة', 'مؤكد', 'تم اقتراح تعديل', 'قائمة انتظار / تعذر حالياً', 'تم الكشف', 'ملغى'].map((s) => `<option value="${s}" ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
         </td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          ${apptReports.length ? `<button type="button" class="btn ${hasDelReq ? 'btn-navy' : 'btn-outline'} btn-sm js-open-pvreports" data-ref="${a.id}" data-name="${a.name}">تقارير قبل الكشف (${apptReports.length})${hasDelReq ? ' • طلب حذف' : ''}</button>` : ''}
+          <button type="button" class="btn btn-wa btn-sm js-open-appt-review" data-id="${a.id}">مراجعة والرد (واتساب)</button>
+          ${apptReports.length ? `<button type="button" class="btn ${hasDelReq ? 'btn-navy' : 'btn-outline'} btn-sm js-open-pvreports" data-ref="${a.id}" data-name="${a.name}">تقارير (${apptReports.length})${hasDelReq ? ' • طلب حذف' : ''}</button>` : ''}
           ${a.caseId ? `<button type="button" class="btn btn-outline btn-sm js-open-emr" data-case="${a.caseId}">📁 الملف الطبي</button>` : ''}
           ${hasPerm('manageOperations') ? `<button type="button" class="btn btn-teal btn-sm js-convert-op" data-idx="${idx}">تحويل لعملية</button>` : ''}
-          <a href="${waUrl}" target="_blank" class="btn btn-wa btn-sm js-confirm-wa" data-idx="${idx}">✓ تأكيد وإرسال للمريض</a>
         </td>
       </tr>`;
     }).join('');
@@ -2089,45 +2091,146 @@
     openSyncModal();
   });
 
-  function buildConfirmWaHref(a) {
-    const waMsg = encodeURIComponent(
-      `✅ تأكيد إتمام الحجز — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)\n` +
-      `• رقم الحجز: ${a.id}\n` +
-      `• الاسم: ${a.name}\n` +
-      `• الفرع: ${a.branch}\n` +
-      (a.address ? `• العنوان: ${a.address}\n` : '') +
-      (a.maps ? `• الموقع على خرائط جوجل: ${a.maps}\n` : '') +
-      `• الموعد والتوقيت المتوقع: ${a.preferredDate || 'أقرب موعد متاح'}\n` +
-      `• قيمة الكشف: ${a.fee || '500 ج.م (تشمل استشارة مجانية خلال 10 أيام)'}\n` +
-      `• متوسط الانتظار: ${a.wait || '15–20 دقيقة'}\n\n` +
-      `📋 المطلوب إحضاره عند الوصول للعيادة:\n` +
-      `1) جميع الأشعة السابقة (الأفلام والـ CD)\n` +
-      `2) تقرير الباثولوجي إن وُجد\n` +
-      `3) أحدث تحاليل دم وقائمة الأدوية الحالية\n` +
-      `4) الحضور قبل الموعد بـ 15 دقيقة`
+  // =========================================================================
+  // Booking Request Review Modal (Confirm / Modify / Unavailable + Patient & Companion WhatsApp)
+  // =========================================================================
+  let activeReviewApptId = null;
+
+  function buildReviewMessageText(a, decision, proposedSlot, staffNote) {
+    const extra = staffNote ? `\n📝 ملاحظة من إدارة العيادة: ${staffNote}` : '';
+    if (decision === 'مؤكد') {
+      return (
+        `✅ تأكيد الحجز — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)\n` +
+        `• رقم الطلب: ${a.id}\n` +
+        `• اسم المريض: ${a.name}\n` +
+        `• الفرع: ${a.branch}\n` +
+        (a.address ? `• العنوان: ${a.address}\n` : '') +
+        (a.maps ? `• الموقع على خرائط جوجل: ${a.maps}\n` : '') +
+        `• الموعد المؤكد: ${a.preferredDate || 'حسب الاتفاق'}\n` +
+        `• قيمة الكشف: ${a.fee || '500 ج.م (تشمل استشارة مجانية خلال 10 أيام)'}\n` +
+        `• متوسط الانتظار: ${a.wait || '15–20 دقيقة'}${extra}\n\n` +
+        `📋 المطلوب إحضاره عند الوصول للعيادة:\n` +
+        `1) جميع الأشعة السابقة (الأفلام والـ CD)\n` +
+        `2) تقرير الباثولوجي إن وُجد\n` +
+        `3) أحدث تحاليل دم وقائمة الأدوية الحالية\n` +
+        `4) الحضور قبل الموعد بـ 15 دقيقة`
+      );
+    }
+    if (decision === 'تم اقتراح تعديل') {
+      return (
+        `🗓️ تعديل موعد طلب الحجز — عيادة د. أحمد حجازي\n` +
+        `مرحباً أ/ ${a.name}،\n` +
+        `بخصوص طلب الحجز رقم (${a.id}) لفرع (${a.branch})، الموعد المطلوب (${a.preferredDate || '—'}) غير متاح حالياً.\n` +
+        `الموعد البديل المتاح والمقترح لكم هو:\n` +
+        `📅 ${proposedSlot || 'يرجى تحديد الموعد البديل'}\n` +
+        `${extra}\n\n` +
+        `برجاء الرد بالموافقة على الموعد البديل ليتم تأكيد الحجز فوراً.`
+      );
+    }
+    return (
+      `⏳ بخصوص طلب الحجز — عيادة د. أحمد حجازي\n` +
+      `مرحباً أ/ ${a.name}،\n` +
+      `نشكر تواصلكم معنا بخصوص طلب الحجز رقم (${a.id}) لفرع (${a.branch}).\n` +
+      `نعتذر، يتعذر تأكيد الحجز في الوقت الحالي نظراً لاكتمال المواعيد، وقد تم تسجيل بياناتكم لدينا بأولوية وسنتواصل معكم في أقرب وقت ممكن لتحديد أقرب موعد مناسب.${extra}\n\n` +
+      `مع خالص تمنياتنا بالشفاء العاجل.`
     );
-    return `https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}`;
   }
 
-  function confirmAppointmentById(apptId) {
-    const target = db.appointments.find((x) => x.id === apptId);
-    if (!target) return;
-    if (target.status === 'جديد') {
-      target.status = 'مؤكد';
-      saveDB();
-      if (window.ClinicCloud && typeof window.ClinicCloud.updateAppointmentStatusCloud === 'function') {
-        window.ClinicCloud.updateAppointmentStatusCloud(target.id, 'مؤكد').catch(() => {});
-      }
-      renderAll();
+  function refreshReviewModalPreview() {
+    const appt = db.appointments.find((x) => x.id === activeReviewApptId);
+    if (!appt) return;
+    const decision = document.querySelector('input[name="revDecision"]:checked')?.value || 'مؤكد';
+    const proposedWrap = document.getElementById('revProposedWrap');
+    if (proposedWrap) proposedWrap.style.display = decision === 'تم اقتراح تعديل' ? 'block' : 'none';
+    const proposedSlot = (document.getElementById('revProposedSlot')?.value || '').trim();
+    const staffNote = (document.getElementById('revStaffNote')?.value || '').trim();
+    const preview = document.getElementById('revWaPreview');
+    if (preview) preview.value = buildReviewMessageText(appt, decision, proposedSlot, staffNote);
+
+    const compPhone = (document.getElementById('revCompanionPhone')?.value || '').trim();
+    const compBtn = document.getElementById('revSendCompanionWaBtn');
+    if (compBtn) {
+      compBtn.disabled = !compPhone;
+      compBtn.style.opacity = compPhone ? '1' : '0.5';
+      compBtn.title = compPhone ? `إرسال إلى المرافق (${compPhone})` : 'أدخل رقم واتساب المرافق أولاً لتفعيل الزر';
     }
   }
 
+  function openApptReviewModal(apptId) {
+    const appt = db.appointments.find((x) => x.id === apptId);
+    if (!appt) return;
+    activeReviewApptId = appt.id;
+    document.getElementById('revModalSub').textContent = `رقم الطلب: ${appt.id} · الحالة الحالية: ${appt.status || 'جديد'}`;
+    document.getElementById('revSummaryBox').innerHTML = `
+      <div><strong>المريض:</strong> ${appt.name} · <span style="direction:ltr;display:inline-block;">${appt.phone}</span></div>
+      ${appt.companionName || appt.companionPhone ? `<div><strong>المرافق:</strong> ${appt.companionName || '—'} ${appt.companionRelation ? '(' + appt.companionRelation + ')' : ''} · <span style="direction:ltr;display:inline-block;">${appt.companionPhone || 'بدون رقم'}</span></div>` : ''}
+      <div><strong>الفرع والتخصص:</strong> ${appt.branch} — ${appt.specialty || '—'}</div>
+      <div><strong>الموعد المطلوب:</strong> ${appt.preferredDate || 'أقرب موعد'}</div>
+      ${appt.notes ? `<div><strong>ملاحظات المريض:</strong> ${appt.notes}</div>` : ''}
+    `;
+    const defaultDecision = ['مؤكد', 'تم اقتراح تعديل', 'قائمة انتظار / تعذر حالياً'].includes(appt.status) ? appt.status : 'مؤكد';
+    const radio = document.querySelector(`input[name="revDecision"][value="${defaultDecision}"]`);
+    if (radio) radio.checked = true;
+    document.getElementById('revProposedSlot').value = appt.proposedSchedule || '';
+    document.getElementById('revCompanionPhone').value = appt.companionPhone || '';
+    document.getElementById('revStaffNote').value = appt.staffReplyNote || '';
+    refreshReviewModalPreview();
+    document.getElementById('apptReviewModal').classList.add('open');
+  }
+
+  function saveReviewDecision() {
+    const appt = db.appointments.find((x) => x.id === activeReviewApptId);
+    if (!appt) return null;
+    const decision = document.querySelector('input[name="revDecision"]:checked')?.value || 'مؤكد';
+    const proposedSchedule = (document.getElementById('revProposedSlot')?.value || '').trim();
+    const companionPhone = (document.getElementById('revCompanionPhone')?.value || '').trim();
+    const staffReplyNote = (document.getElementById('revStaffNote')?.value || '').trim();
+    appt.status = decision;
+    appt.proposedSchedule = proposedSchedule;
+    appt.companionPhone = companionPhone;
+    appt.staffReplyNote = staffReplyNote;
+    saveDB();
+    if (window.ClinicCloud && typeof window.ClinicCloud.updateAppointmentStatusCloud === 'function') {
+      window.ClinicCloud.updateAppointmentStatusCloud(appt.id, decision, {
+        proposedSchedule,
+        companionPhone,
+        staffReplyNote
+      }).catch(() => {});
+    }
+    renderAll();
+    return appt;
+  }
+
+  document.querySelectorAll('input[name="revDecision"]').forEach((r) => {
+    r.addEventListener('change', refreshReviewModalPreview);
+  });
+  ['revProposedSlot', 'revStaffNote', 'revCompanionPhone'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', refreshReviewModalPreview);
+  });
+
+  document.getElementById('revSaveOnlyBtn')?.addEventListener('click', () => {
+    saveReviewDecision();
+    document.getElementById('apptReviewModal').classList.remove('open');
+  });
+
+  document.getElementById('revSendPatientWaBtn')?.addEventListener('click', () => {
+    const appt = saveReviewDecision();
+    if (!appt) return;
+    const msg = (document.getElementById('revWaPreview')?.value || '').trim();
+    window.open(`https://wa.me/${cleanPhone(appt.phone)}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  });
+
+  document.getElementById('revSendCompanionWaBtn')?.addEventListener('click', () => {
+    const appt = saveReviewDecision();
+    if (!appt || !appt.companionPhone) return;
+    const msg = (document.getElementById('revWaPreview')?.value || '').trim();
+    window.open(`https://wa.me/${cleanPhone(appt.companionPhone)}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  });
+
   document.addEventListener('click', (e) => {
-    const waBtn = e.target.closest('.js-confirm-wa');
-    if (waBtn) {
-      const idx = Number(waBtn.dataset.idx);
-      const appt = Number.isFinite(idx) ? db.appointments[idx] : db.appointments.find((x) => x.id === waBtn.dataset.id);
-      if (appt) confirmAppointmentById(appt.id);
+    const revBtn = e.target.closest('.js-open-appt-review');
+    if (revBtn && revBtn.dataset.id) {
+      openApptReviewModal(revBtn.dataset.id);
     }
   });
 
@@ -2156,15 +2259,14 @@
     playNewBookingChime();
     const toast = document.getElementById('liveBookingToast');
     if (toast) {
-      const waHref = buildConfirmWaHref(appt);
       toast.innerHTML = `
         <div class="live-booking-toast-info">
-          <strong>🔔 طلب حجز جديد وصل الآن — كود ${appt.id}</strong>
-          <span>المريض: <b>${appt.name}</b> (${appt.phone}) · ${appt.branch} · ${appt.preferredDate || 'أقرب موعد'}</span>
+          <strong>🔔 طلب حجز جديد وصل الآن — رقم ${appt.id}</strong>
+          <span>المريض: <b>${appt.name}</b> (${appt.phone})${appt.companionPhone ? ' · المرافق: ' + appt.companionPhone : ''} · ${appt.branch} · ${appt.preferredDate || 'أقرب موعد'}</span>
         </div>
         <div class="live-booking-toast-actions">
-          <button type="button" class="btn btn-gold btn-sm" id="toastViewApptsBtn">عرض في الحجوزات</button>
-          <a href="${waHref}" target="_blank" class="btn btn-wa btn-sm js-confirm-wa" data-id="${appt.id}">✓ تأكيد وإرسال واتساب للمريض</a>
+          <button type="button" class="btn btn-wa btn-sm js-open-appt-review" data-id="${appt.id}">مراجعة والرد (تأكيد / تعديل / اعتذار)</button>
+          <button type="button" class="btn btn-gold btn-sm" id="toastViewApptsBtn">عرض جدول الطلبات</button>
           <button type="button" class="btn btn-ghost btn-sm" id="toastCloseBtn" aria-label="إغلاق">✕</button>
         </div>
       `;

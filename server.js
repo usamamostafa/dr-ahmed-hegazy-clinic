@@ -106,6 +106,9 @@ const server = http.createServer(async (req, res) => {
         preferredDate: String(body.preferredDate || '').trim().slice(0, 120),
         fee: String(body.fee || '500 ج.م').trim().slice(0, 120),
         notes: String(body.notes || '').trim().slice(0, 1000),
+        companionName: String(body.companionName || '').trim().slice(0, 120),
+        companionRelation: String(body.companionRelation || '').trim().slice(0, 80),
+        companionPhone: String(body.companionPhone || '').trim().slice(0, 30),
         status: 'جديد'
       };
       const token = await getCloudRunAccessToken();

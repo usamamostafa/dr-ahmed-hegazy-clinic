@@ -610,6 +610,7 @@
     try {
       const STORAGE_KEY = 'dr_hegazy_clinic_db_v3';
       const CONFIG_KEY = 'dr_hegazy_clinic_cfg_v1';
+      const companionPhoneVal = (document.getElementById('companionPhone')?.value || '').trim();
       const newAppt = {
         id: refCode,
         createdAt: new Date().toISOString().slice(0, 10),
@@ -619,6 +620,7 @@
         isCompanion,
         companionName: isCompanion ? companionName : '',
         companionRelation: isCompanion ? companionRelation : '',
+        companionPhone: isCompanion ? companionPhoneVal : '',
         branch,
         specialty: spec,
         preferredDate: `${dateLabel} (${timeSlot})`,
@@ -626,7 +628,7 @@
         address: info.address,
         maps: info.maps,
         wait: info.wait,
-        notes: notes || (isCompanion ? `حجز بواسطة مرافق (${companionName} — ${companionRelation})` : 'حجز من الموقع الإلكتروني'),
+        notes: notes || (isCompanion ? `طلب حجز بواسطة مرافق (${companionName} — ${companionRelation}${companionPhoneVal ? ' · ' + companionPhoneVal : ''})` : 'طلب حجز من الموقع الإلكتروني'),
         status: 'جديد',
         reports: []
       };
@@ -671,41 +673,36 @@
       }
     } catch {}
 
+    const companionPhoneSummary = (document.getElementById('companionPhone')?.value || '').trim();
     lastTicketText = [
-      `تأكيد حجز موعد — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)`,
-      `• رقم الحجز: ${refCode}`,
-      `• الاسم: ${name}`,
-      `• الهاتف: ${phone}`,
-      isCompanion ? `• المرافق: ${companionName} (${companionRelation})` : '',
+      `طلب حجز موعد — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)`,
+      `• رقم الطلب المرجعي: ${refCode}`,
+      `• الحالة: قيد مراجعة مسؤول الحجز`,
+      `• اسم المريض: ${name}`,
+      `• هاتف المريض: ${phone}`,
+      isCompanion ? `• المرافق: ${companionName} (${companionRelation})${companionPhoneSummary ? ' — واتساب: ' + companionPhoneSummary : ''}` : '',
       `• الفرع: ${branch}`,
       `• العنوان: ${info.address}`,
       info.maps ? `• الموقع على خرائط جوجل: ${info.maps}` : '',
       `• التخصص: ${spec}`,
-      `• الموعد والتوقيت المتوقع: ${dateLabel} — ${timeSlot}`,
-      `• متوسط الانتظار: ${info.wait}`,
+      `• الموعد المفضل: ${dateLabel} — ${timeSlot}`,
       `• قيمة الكشف: ${info.fee}`,
-      notes ? `• ملاحظات: ${notes}` : '',
-      ``,
-      `المطلوب إحضاره عند الوصول للعيادة:`,
-      `1) الأشعة السابقة مع الأفلام أو الـ CD`,
-      `2) تقرير الباثولوجي والصبغات إن وُجدت`,
-      `3) أحدث تحاليل دم وقائمة الأدوية الحالية`,
-      `4) الحضور قبل الموعد بـ 15 دقيقة لتسجيل الملف`
+      notes ? `• ملاحظات: ${notes}` : ''
     ].filter((l) => l !== '').join('\n');
 
     const staffRequestText = [
       `🔔 طلب حجز كشف جديد — عيادة د. أحمد حجازي`,
-      `• رقم الحجز المرجعي: ${refCode}`,
+      `• رقم الطلب المرجعي: ${refCode}`,
       `• اسم المريض: ${name}`,
-      `• رقم الموبايل: ${phone}`,
-      isCompanion ? `• بيانات المرافق: ${companionName} (${companionRelation})` : '',
+      `• رقم واتساب المريض: ${phone}`,
+      isCompanion ? `• بيانات المرافق: ${companionName} (${companionRelation})${companionPhoneSummary ? ' — رقم المرافق: ' + companionPhoneSummary : ''}` : '',
       `• الفرع / نوع الكشف: ${branch}`,
       `• التخصص: ${spec}`,
       `• الموعد المطلوب: ${dateLabel} — ${timeSlot}`,
       `• قيمة الكشف المعلنة: ${info.fee}`,
       notes ? `• ملاحظات المريض: ${notes}` : '',
       ``,
-      `يرجى مراجعة الطلب وإرسال تأكيد الحجز للمريض.`
+      `يرجى مراجعة الطلب والرد على المريض والمرافق بالتأكيد أو التعديل.`
     ].filter((l) => l !== '').join('\n');
 
     waConfirmLink.href = waClinicDigits

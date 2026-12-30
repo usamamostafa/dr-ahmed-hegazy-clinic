@@ -87,7 +87,7 @@ service cloud.firestore {
 
     function isValidAppointment(data) {
       return data.keys().hasAll(['id', 'ownerUid', 'name', 'phone', 'branch', 'status'])
-        && data.keys().hasOnly(['id', 'ownerUid', 'createdAt', 'name', 'phone', 'email', 'branch', 'specialty', 'preferredDate', 'fee', 'notes', 'status'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'createdAt', 'name', 'phone', 'email', 'branch', 'specialty', 'preferredDate', 'fee', 'notes', 'status', 'companionName', 'companionRelation', 'companionPhone', 'proposedSchedule', 'staffReplyNote'])
         && validStr(data.id, 3, 40)
         && validStr(data.ownerUid, 1, 128)
         && optStr(data, 'createdAt', 40)
@@ -99,7 +99,12 @@ service cloud.firestore {
         && optStr(data, 'preferredDate', 120)
         && optStr(data, 'fee', 120)
         && optStr(data, 'notes', 1000)
-        && data.status in ['جديد', 'مؤكد', 'تم الكشف', 'ملغى'];
+        && optStr(data, 'companionName', 120)
+        && optStr(data, 'companionRelation', 80)
+        && optStr(data, 'companionPhone', 30)
+        && optStr(data, 'proposedSchedule', 160)
+        && optStr(data, 'staffReplyNote', 500)
+        && data.status in ['جديد', 'قيد المراجعة', 'مؤكد', 'تم اقتراح تعديل', 'قائمة انتظار / تعذر حالياً', 'تم الكشف', 'ملغى'];
     }
 
     function isValidReport(data) {

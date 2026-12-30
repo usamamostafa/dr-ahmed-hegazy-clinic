@@ -351,13 +351,15 @@ async function subscribeClinicAppointments(onChange) {
   return unsub;
 }
 
-async function updateAppointmentStatusCloud(apptId, status) {
+async function updateAppointmentStatusCloud(apptId, status, extra = {}) {
   await initFirebase();
   if (!auth.currentUser || !apptId) return false;
   try {
-    await setDoc(doc(db, 'appointments', String(apptId)), {
-      status: String(status)
-    }, { merge: true });
+    const patch = { status: String(status) };
+    if (typeof extra.proposedSchedule === 'string') patch.proposedSchedule = extra.proposedSchedule.slice(0, 160);
+    if (typeof extra.staffReplyNote === 'string') patch.staffReplyNote = extra.staffReplyNote.slice(0, 500);
+    if (typeof extra.companionPhone === 'string') patch.companionPhone = extra.companionPhone.slice(0, 30);
+    await setDoc(doc(db, 'appointments', String(apptId)), patch, { merge: true });
     return true;
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `appointments/${apptId}`);

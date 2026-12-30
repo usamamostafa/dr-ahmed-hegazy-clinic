@@ -952,8 +952,8 @@
           </div>
 
           <div class="booking-panel">
-            <h3>تأكيد طلب حجز موعد</h3>
-            <p class="booking-panel-sub">اختر الفرع واليوم المتاح وسيتواصل معك منسق العيادة لتأكيد الموعد وإرسال التعليمات.</p>
+            <h3>تقديم طلب حجز موعد</h3>
+            <p class="booking-panel-sub">اكتب بياناتك واختر الفرع واليوم المفضل؛ سيراجع مسؤول الحجز الطلب فوراً ويرسل الرد عبر واتساب للمريض والمرافق بالتأكيد أو التعديل.</p>
 
             <form id="bookingForm" novalidate>
               <div id="bookingErrorSummary" class="form-error-summary" role="alert" style="display:none;"></div>
@@ -964,14 +964,14 @@
                   <span class="field-error" id="err-patientName" role="alert"></span>
                 </div>
                 <div class="field">
-                  <label for="patientPhone">رقم الهاتف / واتساب *</label>
+                  <label for="patientPhone">رقم هاتف / واتساب المريض *</label>
                   <input type="tel" id="patientPhone" inputmode="tel" autocomplete="tel" placeholder="010XXXXXXXX" />
                   <span class="field-error" id="err-patientPhone" role="alert"></span>
                 </div>
                 <div class="field full">
                   <label class="privacy-consent-label" style="background:#fff;">
                     <input type="checkbox" id="isCompanionBooking" />
-                    <span>أحجز لمريض آخر (أنا مرافق من الأسرة)</span>
+                    <span>يوجد مرافق متابع للحجز (أو أحجز لمريض آخر من الأسرة)</span>
                   </label>
                 </div>
                 <div class="field companion-field" style="display:none;">
@@ -988,6 +988,10 @@
                     <option value="والد / والدة">والد / والدة</option>
                     <option value="قريب / مرافق آخر">قريب / مرافق آخر</option>
                   </select>
+                </div>
+                <div class="field full companion-field" style="display:none;">
+                  <label for="companionPhone">رقم واتساب المرافق (لاستلام تأكيد الحجز أو التعديل)</label>
+                  <input type="tel" id="companionPhone" inputmode="tel" autocomplete="tel" placeholder="010XXXXXXXX" />
                 </div>
                 <div class="field">
                   <label for="clinicBranch">الفرع أو نوع الاستشارة *</label>
@@ -1009,7 +1013,7 @@
                   </select>
                 </div>
                 <div class="field">
-                  <label for="preferredDate">اليوم المفضل للحجز *</label>
+                  <label for="preferredDate">اليوم المفضل لطلب الحجز *</label>
                   <input type="date" id="preferredDate" />
                   <span class="field-hint" id="branchDaysHint">الأيام المتاحة: الأحد والثلاثاء</span>
                   <span class="field-error" id="err-preferredDate" role="alert"></span>
@@ -1017,10 +1021,10 @@
                 <div class="field">
                   <label for="preferredTime">الفترة المتاحة بالفرع *</label>
                   <select id="preferredTime"></select>
-                  <span class="field-hint" id="slotAvailabilityHint">متاح للحجز — يتم منع التكرار تلقائياً</span>
+                  <span class="field-hint" id="slotAvailabilityHint">متاح لتقديم الطلب — يتم منع التكرار تلقائياً</span>
                 </div>
                 <div class="field full">
-                  <label for="patientEmail">البريد الإلكتروني لاستلام تذكرة التأكيد (اختياري)</label>
+                  <label for="patientEmail">البريد الإلكتروني (اختياري)</label>
                   <input type="email" id="patientEmail" inputmode="email" placeholder="patient@example.com" style="direction:ltr; text-align:left;" />
                 </div>
                 <div class="field full">
@@ -1030,37 +1034,37 @@
                 <div class="field full">
                   <label class="privacy-consent-label">
                     <input type="checkbox" id="bookingConsent" />
-                    <span>أوافق على استخدام بياناتي وملاحظاتي الطبية بسرية تامة بغرض تنسيق موعد الكشف والتواصل معي من عيادة د. أحمد حجازي فقط.</span>
+                    <span>أوافق على استخدام بياناتي وملاحظاتي الطبية بسرية تامة بغرض مراجعة طلب الحجز والتواصل معي من عيادة د. أحمد حجازي فقط.</span>
                   </label>
                   <span class="field-error" id="err-bookingConsent" role="alert"></span>
                 </div>
                 <div class="field full">
-                  <button type="submit" class="btn btn-navy" style="width:100%;">تأكيد حجز الكشف وإصدار التذكرة</button>
+                  <button type="submit" class="btn btn-navy" style="width:100%;">إرسال طلب الحجز</button>
                 </div>
               </div>
             </form>
 
             <div class="booking-policy-box">
-              <strong>الدفع والإلغاء والخصوصية وماذا يحدث بعد الإرسال:</strong>
+              <strong>الدفع والإلغاء والخصوصية وماذا يحدث بعد إرسال طلب الحجز:</strong>
               <ul>
                 <li><strong>السعر وطريقة الدفع:</strong> قيمة الكشف الحضوري والاستشارة الأونلاين (30 دقيقة) <strong>500 ج.م</strong> (قابلة للتحديث من إدارة العيادة). يُدفع الكشف الحضوري بالعيادة، وتُسدّد الاستشارة الأونلاين عبر التحويل البنكي أو إنستاباي قبل بدء الجلسة.</li>
                 <li><strong>التعديل والإلغاء والاسترداد:</strong> يمكنك تعديل الموعد أو إلغاؤه مجاناً مع استرداد كامل المبلغ المدفوع أونلاين قبل الموعد بـ 12 ساعة على الأقل.</li>
                 <li><strong>الخصوصية والاحتفاظ بالبيانات:</strong> تُحفظ بياناتك وتقاريرك بسرية طبية تامة ولا تُشارك مع أي طرف خارجي، ويمكنك طلب حذفها أو سحب موافقتك في أي وقت.</li>
-                <li><strong>بعد الإرسال:</strong> تصدر لك تذكرة برقم مرجعي فوراً، ويتواصل معك منسق العيادة لتأكيد التوقيت الدقيق وإرسال قائمة الأوراق المطلوبة.</li>
+                <li><strong>بعد إرسال طلب الحجز:</strong> تُسجّل بياناتك فوراً في قاعدة بيانات العيادة ويصل إشعار لمسؤول الحجز لمراجعة الموعد والرد عبر واتساب على رقم المريض والمرافق بتأكيد الحجز أو اقتراح موعد بديل.</li>
               </ul>
             </div>
 
             <div class="booking-confirm" id="bookingConfirm" role="status" aria-live="polite">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-                <h4 style="color:var(--teal-700); margin:0;">✓ تم تأكيد تسجيل الحجز بنجاح</h4>
+                <h4 style="color:var(--teal-700); margin:0;">✓ تم استلام طلب الحجز بنجاح — قيد مراجعة مسؤول الحجز</h4>
                 <span id="confirmRefBadge" style="background:var(--navy-900); color:#EAD7B0; padding:4px 12px; border-radius:999px; font-size:0.8rem; font-weight:800;"></span>
               </div>
               <div id="confirmTicketBody" style="font-size:0.9rem; color:var(--navy-900); line-height:1.8; margin-bottom:14px;"></div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <a href="#patient-reports" id="goToUploadReportsBtn" class="btn btn-navy btn-sm">رفع التقارير والأشعات لهذا الحجز</a>
-                <a id="waConfirmLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">إرسال التذكرة عبر واتساب</a>
-                <button type="button" id="copyTicketBtn" class="btn btn-teal btn-sm">نسخ تفاصيل الحجز</button>
-                <button type="button" id="resetBookingBtn" class="btn btn-outline btn-sm">حجز موعد آخر</button>
+                <a href="#patient-reports" id="goToUploadReportsBtn" class="btn btn-navy btn-sm">رفع التقارير والأشعات لهذا الطلب</a>
+                <a id="waConfirmLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">إرسال طلب الحجز لمسؤول الحجز (واتساب)</a>
+                <button type="button" id="copyTicketBtn" class="btn btn-teal btn-sm">نسخ تفاصيل الطلب</button>
+                <button type="button" id="resetBookingBtn" class="btn btn-outline btn-sm">تقديم طلب حجز آخر</button>
               </div>
             </div>
           </div>
@@ -1359,7 +1363,7 @@
     </div>
   </div>
 
-  <script type="module" src="firebase-cloud.js?v=4"></script>
-  <script src="script.js?v=23"></script>
+  <script type="module" src="firebase-cloud.js?v=5"></script>
+  <script src="script.js?v=24"></script>
 </body>
 </html>
