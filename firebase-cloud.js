@@ -330,6 +330,27 @@ async function loadOrCreatePatientPortalCloud(user) {
   }
 }
 
+async function subscribeClinicAppointments(onChange) {
+  await initFirebase();
+  if (!auth.currentUser) return null;
+  const unsub = onSnapshot(collection(db, 'appointments'), (snap) => {
+    const cloudAppts = snap.docs.map((d) => d.data());
+    try {
+      const localDb = JSON.parse(localStorage.getItem('dr_hegazy_clinic_db_v3') || '{}') || {};
+      const byId = new Map((localDb.appointments || []).map((a) => [a.id, a]));
+      cloudAppts.forEach((a) => byId.set(a.id, a));
+      const merged = Array.from(byId.values()).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      localDb.appointments = merged;
+      localStorage.setItem('dr_hegazy_clinic_db_v3', JSON.stringify(localDb));
+      if (typeof onChange === 'function') onChange(merged);
+    } catch {}
+  }, (err) => {
+    handleFirestoreError(err, OperationType.LIST, 'appointments');
+  });
+  activeUnsubs.push(unsub);
+  return unsub;
+}
+
 window.ClinicCloud = {
   initFirebase,
   signInWithGoogle,
@@ -341,6 +362,7 @@ window.ClinicCloud = {
   verifyStaffRole,
   syncClinicDashboardFromCloud,
   pushClinicDashboardToCloud,
+  subscribeClinicAppointments,
   loadOrCreatePatientPortalCloud,
   onAuthChange: async (cb) => {
     await initFirebase();

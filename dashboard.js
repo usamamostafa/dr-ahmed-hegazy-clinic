@@ -2078,14 +2078,44 @@
     openSyncModal();
   });
 
+  let liveApptsSubscribed = false;
+  async function startLiveCloudSync() {
+    updateSyncPill();
+    if (!isCloudSignedIn() || liveApptsSubscribed) return;
+    liveApptsSubscribed = true;
+    try {
+      await window.ClinicCloud.syncClinicDashboardFromCloud();
+      const fresh = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (fresh) {
+        db = Object.assign(db, fresh);
+        renderAll();
+      }
+      if (typeof window.ClinicCloud.subscribeClinicAppointments === 'function') {
+        await window.ClinicCloud.subscribeClinicAppointments((mergedAppts) => {
+          db.appointments = mergedAppts;
+          renderAll();
+        });
+      }
+    } catch {}
+  }
+
   function bindCloudAuthListener() {
     updateSyncPill();
+    if (isCloudSignedIn()) startLiveCloudSync();
     if (window.ClinicCloud && typeof window.ClinicCloud.onAuthChange === 'function') {
-      window.ClinicCloud.onAuthChange(() => updateSyncPill()).catch(() => {});
+      window.ClinicCloud.onAuthChange((u) => {
+        updateSyncPill();
+        if (u) startLiveCloudSync();
+        else liveApptsSubscribed = false;
+      }).catch(() => {});
     }
   }
   window.addEventListener('clinic-cloud-ready', bindCloudAuthListener);
-  window.addEventListener('clinic-cloud-auth', () => updateSyncPill());
+  window.addEventListener('clinic-cloud-auth', (e) => {
+    updateSyncPill();
+    if (e?.detail?.user) startLiveCloudSync();
+    else liveApptsSubscribed = false;
+  });
   bindCloudAuthListener();
 
   // =========================================================================

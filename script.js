@@ -636,9 +636,19 @@
       }
       existingDb.appointments.unshift(newAppt);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(existingDb));
-      if (window.ClinicCloud && typeof window.ClinicCloud.saveAppointmentCloud === 'function') {
-        window.ClinicCloud.saveAppointmentCloud(newAppt).catch(() => {});
-      }
+      fetch('/api/public/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newAppt)
+      }).then((r) => {
+        if (!r.ok && window.ClinicCloud && window.ClinicCloud.getCurrentUser && window.ClinicCloud.getCurrentUser()) {
+          window.ClinicCloud.saveAppointmentCloud(newAppt).catch(() => {});
+        }
+      }).catch(() => {
+        if (window.ClinicCloud && window.ClinicCloud.getCurrentUser && window.ClinicCloud.getCurrentUser()) {
+          window.ClinicCloud.saveAppointmentCloud(newAppt).catch(() => {});
+        }
+      });
 
       const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
       if (cfg.sheetApiUrl) {
