@@ -354,8 +354,13 @@ window.ClinicCloud = {
   getCurrentUser: () => currentAuthUser
 };
 
-// Auto-load public config on public site
+// Auto-load public config & notify listeners of live Firebase Auth state
 initFirebase().then(() => {
+  onAuthStateChanged(auth, (u) => {
+    currentAuthUser = u;
+    window.dispatchEvent(new CustomEvent('clinic-cloud-auth', { detail: { user: u } }));
+  });
+  window.dispatchEvent(new CustomEvent('clinic-cloud-ready', { detail: { user: currentAuthUser } }));
   if (document.getElementById('bookingForm')) {
     loadPublicConfigToLocal();
   }

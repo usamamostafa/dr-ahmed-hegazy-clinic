@@ -2078,9 +2078,15 @@
     openSyncModal();
   });
 
-  if (window.ClinicCloud && typeof window.ClinicCloud.onAuthChange === 'function') {
-    window.ClinicCloud.onAuthChange(() => updateSyncPill()).catch(() => {});
+  function bindCloudAuthListener() {
+    updateSyncPill();
+    if (window.ClinicCloud && typeof window.ClinicCloud.onAuthChange === 'function') {
+      window.ClinicCloud.onAuthChange(() => updateSyncPill()).catch(() => {});
+    }
   }
+  window.addEventListener('clinic-cloud-ready', bindCloudAuthListener);
+  window.addEventListener('clinic-cloud-auth', () => updateSyncPill());
+  bindCloudAuthListener();
 
   // =========================================================================
   // Website Usage Analytics Dashboard (Real Visits + Sample Preview)
