@@ -693,9 +693,25 @@
       `4) الحضور قبل الموعد بـ 15 دقيقة لتسجيل الملف`
     ].filter((l) => l !== '').join('\n');
 
+    const staffRequestText = [
+      `🔔 طلب حجز كشف جديد — عيادة د. أحمد حجازي`,
+      `• رقم الحجز المرجعي: ${refCode}`,
+      `• اسم المريض: ${name}`,
+      `• رقم الموبايل: ${phone}`,
+      isCompanion ? `• بيانات المرافق: ${companionName} (${companionRelation})` : '',
+      `• الفرع / نوع الكشف: ${branch}`,
+      `• التخصص: ${spec}`,
+      `• الموعد المطلوب: ${dateLabel} — ${timeSlot}`,
+      `• قيمة الكشف المعلنة: ${info.fee}`,
+      notes ? `• ملاحظات المريض: ${notes}` : '',
+      ``,
+      `يرجى مراجعة الطلب وإرسال تأكيد الحجز للمريض.`
+    ].filter((l) => l !== '').join('\n');
+
     waConfirmLink.href = waClinicDigits
-      ? `https://wa.me/${waClinicDigits}?text=${encodeURIComponent(lastTicketText)}`
-      : `https://wa.me/?text=${encodeURIComponent(lastTicketText)}`;
+      ? `https://wa.me/${waClinicDigits}?text=${encodeURIComponent(staffRequestText)}`
+      : `https://wa.me/?text=${encodeURIComponent(staffRequestText)}`;
+    waConfirmLink.textContent = 'إرسال طلب الحجز لمسؤول الحجز (واتساب)';
     confirmBox.classList.add('visible');
     confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });

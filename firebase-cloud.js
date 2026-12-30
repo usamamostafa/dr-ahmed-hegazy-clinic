@@ -351,6 +351,20 @@ async function subscribeClinicAppointments(onChange) {
   return unsub;
 }
 
+async function updateAppointmentStatusCloud(apptId, status) {
+  await initFirebase();
+  if (!auth.currentUser || !apptId) return false;
+  try {
+    await setDoc(doc(db, 'appointments', String(apptId)), {
+      status: String(status)
+    }, { merge: true });
+    return true;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, `appointments/${apptId}`);
+    return false;
+  }
+}
+
 window.ClinicCloud = {
   initFirebase,
   signInWithGoogle,
@@ -358,6 +372,7 @@ window.ClinicCloud = {
   loadPublicConfigToLocal,
   savePublicConfig,
   saveAppointmentCloud,
+  updateAppointmentStatusCloud,
   saveReportCloud,
   verifyStaffRole,
   syncClinicDashboardFromCloud,

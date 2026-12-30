@@ -422,6 +422,39 @@ a { color: inherit; text-decoration: none; }
 .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 8px; }
 .btn-danger { background: var(--danger-bg); color: var(--danger-ink); border-color: rgba(185, 28, 28, 0.2); }
 
+/* Live New Booking Notification Banner */
+.live-booking-toast {
+  display: none;
+  margin: 14px 20px 0;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0B203B 0%, #0D4B54 100%);
+  color: #fff;
+  box-shadow: 0 14px 32px rgba(11, 32, 59, 0.26);
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.live-booking-toast.visible {
+  display: flex;
+}
+.live-booking-toast-info {
+  display: grid;
+  gap: 3px;
+  font-size: 0.88rem;
+}
+.live-booking-toast-info strong {
+  font-size: 0.96rem;
+  color: #EAD7B0;
+}
+.live-booking-toast-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 /* KPI Grid */
 .kpi-grid {
   display: grid;

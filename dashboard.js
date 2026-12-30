@@ -1013,26 +1013,31 @@
     const allPreReports = (() => {
       try { return JSON.parse(localStorage.getItem('dr_hegazy_patient_reports_v1') || '[]') || []; } catch { return []; }
     })();
+  function buildPatientConfirmationWaUrl(a) {
+    const waMsg = encodeURIComponent(
+      `✅ تأكيد إتمام الحجز — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)\n` +
+      `• رقم الحجز: ${a.id}\n` +
+      `• الاسم: ${a.name}\n` +
+      `• الفرع: ${a.branch}\n` +
+      (a.address ? `• العنوان: ${a.address}\n` : '') +
+      (a.maps ? `• الموقع على خرائط جوجل: ${a.maps}\n` : '') +
+      `• الموعد والتوقيت المتوقع: ${a.preferredDate || 'أقرب موعد متاح'}\n` +
+      `• قيمة الكشف: ${a.fee || '500 ج.م (تشمل استشارة مجانية خلال 10 أيام)'}\n` +
+      `• متوسط الانتظار: ${a.wait || '15–20 دقيقة'}\n\n` +
+      `📋 المطلوب إحضاره عند الوصول للعيادة:\n` +
+      `1) جميع الأشعة السابقة (الأفلام والـ CD)\n` +
+      `2) تقرير الباثولوجي إن وُجد\n` +
+      `3) أحدث تحاليل دم وقائمة الأدوية الحالية\n` +
+      `4) الحضور قبل الموعد بـ 15 دقيقة`
+    );
+    return `https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}`;
+  }
+
     body.innerHTML = list.map((a) => {
       const idx = db.appointments.indexOf(a);
       const apptReports = allPreReports.filter((r) => String(r.bookingRef || '').toUpperCase() === String(a.id || '').toUpperCase());
       const hasDelReq = apptReports.some((r) => r.deleteRequested);
-      const waMsg = encodeURIComponent(
-        `✅ تأكيد إتمام الحجز — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)\n` +
-        `• رقم الحجز: ${a.id}\n` +
-        `• الاسم: ${a.name}\n` +
-        `• الفرع: ${a.branch}\n` +
-        (a.address ? `• العنوان: ${a.address}\n` : '') +
-        (a.maps ? `• الموقع على خرائط جوجل: ${a.maps}\n` : '') +
-        `• الموعد والتوقيت المتوقع: ${a.preferredDate || 'أقرب موعد متاح'}\n` +
-        `• قيمة الكشف: ${a.fee || '500 ج.م (تشمل استشارة مجانية خلال 10 أيام)'}\n` +
-        `• متوسط الانتظار: ${a.wait || '15–20 دقيقة'}\n\n` +
-        `📋 المطلوب إحضاره عند الوصول للعيادة:\n` +
-        `1) جميع الأشعة السابقة (الأفلام والـ CD)\n` +
-        `2) تقرير الباثولوجي إن وُجد\n` +
-        `3) أحدث تحاليل دم وقائمة الأدوية الحالية\n` +
-        `4) الحضور قبل الموعد بـ 15 دقيقة`
-      );
+      const waUrl = buildPatientConfirmationWaUrl(a);
       return `<tr>
         <td><strong>${a.id}</strong><div style="font-size:0.76rem; color:var(--ink-500);">${a.preferredDate || a.createdAt || '—'}</div></td>
         <td><strong>${a.name}</strong><div style="font-size:0.78rem; color:var(--ink-500);">${a.notes || ''}</div></td>
@@ -1048,7 +1053,7 @@
           ${apptReports.length ? `<button type="button" class="btn ${hasDelReq ? 'btn-navy' : 'btn-outline'} btn-sm js-open-pvreports" data-ref="${a.id}" data-name="${a.name}">تقارير قبل الكشف (${apptReports.length})${hasDelReq ? ' • طلب حذف' : ''}</button>` : ''}
           ${a.caseId ? `<button type="button" class="btn btn-outline btn-sm js-open-emr" data-case="${a.caseId}">📁 الملف الطبي</button>` : ''}
           ${hasPerm('manageOperations') ? `<button type="button" class="btn btn-teal btn-sm js-convert-op" data-idx="${idx}">تحويل لعملية</button>` : ''}
-          <a href="https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}" target="_blank" class="btn btn-wa btn-sm">تأكيد واتساب</a>
+          <a href="${waUrl}" target="_blank" class="btn btn-wa btn-sm js-confirm-wa" data-idx="${idx}">✓ تأكيد وإرسال للمريض</a>
         </td>
       </tr>`;
     }).join('');
@@ -1209,8 +1214,14 @@
   // Event Delegation
   document.addEventListener('change', (e) => {
     if (e.target.classList.contains('js-appt-status')) {
-      db.appointments[Number(e.target.dataset.idx)].status = e.target.value;
-      saveDB();
+      const appt = db.appointments[Number(e.target.dataset.idx)];
+      if (appt) {
+        appt.status = e.target.value;
+        saveDB();
+        if (window.ClinicCloud && typeof window.ClinicCloud.updateAppointmentStatusCloud === 'function') {
+          window.ClinicCloud.updateAppointmentStatusCloud(appt.id, appt.status).catch(() => {});
+        }
+      }
     }
     if (e.target.classList.contains('js-followup-date')) {
       db.checklists[Number(e.target.dataset.idx)].followUpDate = e.target.value;
@@ -2078,7 +2089,137 @@
     openSyncModal();
   });
 
+  function buildConfirmWaHref(a) {
+    const waMsg = encodeURIComponent(
+      `✅ تأكيد إتمام الحجز — عيادة د. أحمد حجازي (استشاري ومدرس جراحة الأورام)\n` +
+      `• رقم الحجز: ${a.id}\n` +
+      `• الاسم: ${a.name}\n` +
+      `• الفرع: ${a.branch}\n` +
+      (a.address ? `• العنوان: ${a.address}\n` : '') +
+      (a.maps ? `• الموقع على خرائط جوجل: ${a.maps}\n` : '') +
+      `• الموعد والتوقيت المتوقع: ${a.preferredDate || 'أقرب موعد متاح'}\n` +
+      `• قيمة الكشف: ${a.fee || '500 ج.م (تشمل استشارة مجانية خلال 10 أيام)'}\n` +
+      `• متوسط الانتظار: ${a.wait || '15–20 دقيقة'}\n\n` +
+      `📋 المطلوب إحضاره عند الوصول للعيادة:\n` +
+      `1) جميع الأشعة السابقة (الأفلام والـ CD)\n` +
+      `2) تقرير الباثولوجي إن وُجد\n` +
+      `3) أحدث تحاليل دم وقائمة الأدوية الحالية\n` +
+      `4) الحضور قبل الموعد بـ 15 دقيقة`
+    );
+    return `https://wa.me/${cleanPhone(a.phone)}?text=${waMsg}`;
+  }
+
+  function confirmAppointmentById(apptId) {
+    const target = db.appointments.find((x) => x.id === apptId);
+    if (!target) return;
+    if (target.status === 'جديد') {
+      target.status = 'مؤكد';
+      saveDB();
+      if (window.ClinicCloud && typeof window.ClinicCloud.updateAppointmentStatusCloud === 'function') {
+        window.ClinicCloud.updateAppointmentStatusCloud(target.id, 'مؤكد').catch(() => {});
+      }
+      renderAll();
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const waBtn = e.target.closest('.js-confirm-wa');
+    if (waBtn) {
+      const idx = Number(waBtn.dataset.idx);
+      const appt = Number.isFinite(idx) ? db.appointments[idx] : db.appointments.find((x) => x.id === waBtn.dataset.id);
+      if (appt) confirmAppointmentById(appt.id);
+    }
+  });
+
+  function playNewBookingChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      [587.33, 880].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+      });
+    } catch {}
+  }
+
+  function showLiveBookingAlert(appt) {
+    if (!appt) return;
+    playNewBookingChime();
+    const toast = document.getElementById('liveBookingToast');
+    if (toast) {
+      const waHref = buildConfirmWaHref(appt);
+      toast.innerHTML = `
+        <div class="live-booking-toast-info">
+          <strong>🔔 طلب حجز جديد وصل الآن — كود ${appt.id}</strong>
+          <span>المريض: <b>${appt.name}</b> (${appt.phone}) · ${appt.branch} · ${appt.preferredDate || 'أقرب موعد'}</span>
+        </div>
+        <div class="live-booking-toast-actions">
+          <button type="button" class="btn btn-gold btn-sm" id="toastViewApptsBtn">عرض في الحجوزات</button>
+          <a href="${waHref}" target="_blank" class="btn btn-wa btn-sm js-confirm-wa" data-id="${appt.id}">✓ تأكيد وإرسال واتساب للمريض</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="toastCloseBtn" aria-label="إغلاق">✕</button>
+        </div>
+      `;
+      toast.classList.add('visible');
+      document.getElementById('toastViewApptsBtn')?.addEventListener('click', () => {
+        document.querySelector('[data-tab="appointments"]')?.click();
+        toast.classList.remove('visible');
+      });
+      document.getElementById('toastCloseBtn')?.addEventListener('click', () => {
+        toast.classList.remove('visible');
+      });
+    }
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification(`طلب حجز جديد — ${appt.name}`, {
+          body: `${appt.branch} · ${appt.phone} · ${appt.preferredDate || ''}`
+        });
+      } catch {}
+    }
+  }
+
+  const enableNotifBtn = document.getElementById('enableNotifBtn');
+  function updateNotifBtnState() {
+    if (!enableNotifBtn) return;
+    if (!('Notification' in window)) {
+      enableNotifBtn.style.display = 'none';
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      enableNotifBtn.textContent = '🔔 التنبيهات مفعّلة';
+      enableNotifBtn.classList.remove('btn-outline');
+      enableNotifBtn.classList.add('btn-teal');
+    } else if (Notification.permission === 'denied') {
+      enableNotifBtn.textContent = '🔕 التنبيهات محظورة بالمتصفح';
+    } else {
+      enableNotifBtn.textContent = '🔔 تفعيل التنبيهات';
+    }
+  }
+  enableNotifBtn?.addEventListener('click', async () => {
+    if (!('Notification' in window)) return;
+    try {
+      const perm = await Notification.requestPermission();
+      updateNotifBtnState();
+      if (perm === 'granted') {
+        playNewBookingChime();
+        new Notification('تم تفعيل تنبيهات عيادة د. أحمد حجازي', {
+          body: 'ستصلك إشعارات فورية مع كل طلب حجز جديد.'
+        });
+      }
+    } catch {}
+  });
+  updateNotifBtnState();
+
   let liveApptsSubscribed = false;
+  let seenApptIds = null;
   async function startLiveCloudSync() {
     updateSyncPill();
     if (!isCloudSignedIn() || liveApptsSubscribed) return;
@@ -2090,10 +2231,18 @@
         db = Object.assign(db, fresh);
         renderAll();
       }
+      seenApptIds = new Set((db.appointments || []).map((a) => a.id));
       if (typeof window.ClinicCloud.subscribeClinicAppointments === 'function') {
         await window.ClinicCloud.subscribeClinicAppointments((mergedAppts) => {
+          const newlyArrived = seenApptIds
+            ? mergedAppts.filter((a) => !seenApptIds.has(a.id) && a.status === 'جديد')
+            : [];
+          seenApptIds = new Set(mergedAppts.map((a) => a.id));
           db.appointments = mergedAppts;
           renderAll();
+          if (newlyArrived.length) {
+            showLiveBookingAlert(newlyArrived[0]);
+          }
         });
       }
     } catch {}

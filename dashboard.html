@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B203B'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23EAD7B0' font-family='sans-serif' font-size='28' font-weight='bold'>د.أ</text></svg>" />
-  <link rel="stylesheet" href="dashboard.css?v=9" />
+  <link rel="stylesheet" href="dashboard.css?v=10" />
 </head>
 <body>
 
@@ -134,10 +134,12 @@
         </div>
         <div class="header-tools">
           <button type="button" class="sync-pill" id="syncStatusPill">☁️ جاري التحقق من السحابة...</button>
+          <button type="button" class="btn btn-outline btn-sm" id="enableNotifBtn" title="تفعيل إشعارات الحجوزات الجديدة على جهازك">🔔 تفعيل التنبيهات</button>
           <button type="button" class="btn btn-outline btn-sm" id="syncNowBtn">↻ مزامنة الآن</button>
           <button type="button" class="btn btn-navy btn-sm" id="quickAddOpBtn">+ تسجيل حالة / عملية</button>
         </div>
       </header>
+      <div id="liveBookingToast" class="live-booking-toast" role="status" aria-live="polite"></div>
 
       <main class="content-wrap">
         <!-- TAB 1: OVERVIEW & FINANCIALS -->
@@ -1027,7 +1029,7 @@
     </div>
   </div>
 
-  <script type="module" src="firebase-cloud.js?v=3"></script>
-  <script src="dashboard.js?v=17"></script>
+  <script type="module" src="firebase-cloud.js?v=4"></script>
+  <script src="dashboard.js?v=18"></script>
 </body>
 </html>
