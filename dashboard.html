@@ -105,7 +105,7 @@
       </ul>
 
       <div class="side-footer">
-        <button type="button" class="btn btn-teal btn-sm" id="openSyncBtn">ربط Google Sheet</button>
+        <button type="button" class="btn btn-teal btn-sm" id="openSyncBtn">حالة السحابة (Firestore)</button>
         <a href="index.html" class="btn btn-ghost btn-sm">فتح الموقع العام</a>
         <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">قفل اللوحة</button>
       </div>
@@ -121,7 +121,7 @@
           </div>
         </div>
         <div class="header-tools">
-          <button type="button" class="sync-pill" id="syncStatusPill">⚡ وضع محلي (اضغط للربط بـ Google Sheet)</button>
+          <button type="button" class="sync-pill" id="syncStatusPill">☁️ جاري التحقق من السحابة...</button>
           <button type="button" class="btn btn-outline btn-sm" id="syncNowBtn">↻ مزامنة الآن</button>
           <button type="button" class="btn btn-navy btn-sm" id="quickAddOpBtn">+ تسجيل حالة / عملية</button>
         </div>
@@ -518,7 +518,7 @@
                 <p style="font-size:0.86rem; color:var(--ink-500); margin-top:2px;">شرح عملي مبسّط خطوة بخطوة للدكتور وفريق الإدارة والسكرتارية والمحاسبة.</p>
               </div>
               <div class="toolbar">
-                <button type="button" class="btn btn-teal btn-sm" onclick="document.getElementById('syncModal').classList.add('open')">🔗 فتح إعدادات ربط Google Sheet</button>
+                <button type="button" class="btn btn-teal btn-sm" onclick="document.getElementById('openSyncBtn').click()">☁️ حالة الاتصال السحابي (Firestore)</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة الدليل / PDF</button>
               </div>
             </div>
@@ -805,34 +805,34 @@
     </div>
   </div>
 
-  <!-- Google Sheets Sync Settings Modal -->
+  <!-- Cloud Firestore Sync Status Modal -->
   <div class="modal-bg" id="syncModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>🔗 الربط المجاني المباشر مع Google Sheet (`Dr Ahmed Hegazy`)</h3>
+        <h3>☁️ حالة الاتصال والمزامنة السحابية (Google Cloud Firestore)</h3>
         <button type="button" class="btn btn-outline btn-sm" data-close="syncModal">✕</button>
       </div>
-      <p style="font-size:0.9rem; color:var(--ink-700); margin-bottom:14px;">
-        يعمل النظام الآن محلياً فوراً. ولجعل <strong>ملف Google Sheet الخاص بالدكتور</strong> هو قاعدة البيانات السحابية المشتركة مجاناً مدى الحياة (بين الدكتور والسكرتارية والموقع العام):
-      </p>
-      <ol style="padding-right:20px; font-size:0.86rem; color:var(--ink-700); display:grid; gap:6px; margin-bottom:16px;">
-        <li>افتح ملف Google Sheet (<strong>Dr Ahmed Hegazy</strong>) واضغط <strong>Extensions → Apps Script</strong>.</li>
-        <li>انسخ كود الربط من الملف <code>apps-script/Code.gs</code> في المستودع (أو بالزر بالأسفل) والصقه هناك ثم اضغط <strong>Deploy → New deployment → Web app</strong> (اختر <em>Execute as: Me</em> و<em>Who has access: Anyone</em>).</li>
-        <li>انسخ رابط الـ <strong>Web App URL</strong> الناتج والصقه في الخانة بالأسفل واضغط <strong>حفظ ومزامنة</strong>.</li>
-      </ol>
-      <form id="syncForm">
-        <div class="field full" style="margin-bottom:14px;">
-          <label>رابط Google Apps Script Web App URL (للمزامنة وإرسال رموز OTP الحقيقية عبر الإيميل)</label>
-          <input type="url" id="sheetApiUrl" placeholder="https://script.google.com/macros/s/.../exec" style="direction:ltr;" />
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between;">
-          <a href="apps-script/Code.gs" target="_blank" class="btn btn-outline btn-sm">📄 عرض كود Apps Script</a>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-outline btn-sm" data-close="syncModal">إغلاق</button>
-            <button type="submit" class="btn btn-teal btn-sm">حفظ الإعدادات ومزامنة</button>
+      <div id="cloudStatusSummary" style="background:#F0FDFA; border:1px solid #99F6E4; border-radius:12px; padding:14px 16px; font-size:0.9rem; line-height:1.7; color:var(--ink-800); margin-bottom:16px;">
+        جاري التحقق من حالة الاتصال السحابي...
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; margin-bottom:16px;">
+        <button type="button" class="btn btn-teal btn-sm" id="modalCloudSyncNowBtn">↻ مزامنة البيانات مع السحابة الآن</button>
+        <button type="button" class="btn btn-outline btn-sm" data-close="syncModal">إغلاق</button>
+      </div>
+      <details style="border-top:1px solid var(--border); padding-top:12px; font-size:0.84rem; color:var(--ink-600);">
+        <summary style="cursor:pointer; font-weight:700; color:var(--ink-700); margin-bottom:8px;">خيار إضافي متقدم (غير مطلوب): ربط إضافي مع Google Sheet</summary>
+        <p style="margin:8px 0 10px;">لا تحتاج هذه الخطوة لأن الموقع مربوط فعلياً بقاعدة بيانات <strong>Firestore Enterprise</strong>. اترك الخانة فارغة إلا إذا رغبت مستقبلاً في ربط إضافي مع Apps Script.</p>
+        <form id="syncForm">
+          <div class="field full" style="margin-bottom:10px;">
+            <label>رابط Google Apps Script Web App URL (اختياري)</label>
+            <input type="url" id="sheetApiUrl" placeholder="https://script.google.com/macros/s/.../exec" style="direction:ltr;" />
           </div>
-        </div>
-      </form>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between;">
+            <a href="apps-script/Code.gs" target="_blank" class="btn btn-outline btn-sm">📄 عرض كود Apps Script</a>
+            <button type="submit" class="btn btn-outline btn-sm">حفظ رابط Google Sheet</button>
+          </div>
+        </form>
+      </details>
     </div>
   </div>
 

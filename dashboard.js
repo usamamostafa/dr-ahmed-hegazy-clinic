@@ -1972,19 +1972,37 @@
     a.click();
   });
 
-  // Google Sheets Sync
+  // Cloud Firestore + Optional Google Sheet Sync
   const syncPill = document.getElementById('syncStatusPill');
+  function isCloudSignedIn() {
+    return Boolean(window.ClinicCloud && typeof window.ClinicCloud.getCurrentUser === 'function' && window.ClinicCloud.getCurrentUser());
+  }
   function updateSyncPill() {
-    if (config.sheetApiUrl) {
+    if (isCloudSignedIn()) {
+      const u = window.ClinicCloud.getCurrentUser();
       syncPill.classList.add('connected');
-      syncPill.textContent = '✓ مربوط بـ Google Sheet + إيميل OTP';
+      syncPill.textContent = `✓ متصل بالسحابة (Firestore)`;
+      syncPill.title = `متصل بحساب ${u.email || ''}`;
+    } else if (config.sheetApiUrl) {
+      syncPill.classList.add('connected');
+      syncPill.textContent = '✓ مربوط بـ Google Sheet';
     } else {
       syncPill.classList.remove('connected');
-      syncPill.textContent = '⚡ وضع محلي (اضغط للربط بـ Google Sheet)';
+      syncPill.textContent = '☁️ وضع محلي (سجّل الدخول بحساب جوجل للمزامنة)';
     }
   }
   function openSyncModal() {
-    document.getElementById('sheetApiUrl').value = config.sheetApiUrl || '';
+    const sheetInput = document.getElementById('sheetApiUrl');
+    if (sheetInput) sheetInput.value = config.sheetApiUrl || '';
+    const summaryEl = document.getElementById('cloudStatusSummary');
+    if (summaryEl) {
+      if (isCloudSignedIn()) {
+        const u = window.ClinicCloud.getCurrentUser();
+        summaryEl.innerHTML = `<strong style="color:#0D6E6E;">✓ النظام متصل الآن بقاعدة البيانات السحابية (Google Cloud Firestore)</strong><br>الحساب المعتمد: <strong style="direction:ltr;display:inline-block;">${u.email || ''}</strong><br>أي تعديل في الأسعار أو الفروع أو المستشفيات أو الحجوزات يُحفظ ويُزامَن تلقائياً عبر جميع الأجهزة والموقع العام دون الحاجة لـ Google Sheet.`;
+      } else {
+        summaryEl.innerHTML = `<strong style="color:#92400E;">⚠️ أنت تعمل حالياً في الوضع المحلي التجريبي</strong><br>لتفعيل المزامنة السحابية الحقيقية بين جميع الأجهزة، اضغط <strong>قفل اللوحة</strong> ثم سجّل الدخول بزر <strong>«تسجيل الدخول السحابي بحساب جوجل»</strong>.`;
+      }
+    }
     document.getElementById('syncModal').classList.add('open');
   }
   syncPill.addEventListener('click', openSyncModal);
@@ -1996,6 +2014,37 @@
     document.getElementById('syncModal').classList.remove('open');
     if (config.sheetApiUrl) pushToSheet();
   });
+
+  async function syncWithCloudNow() {
+    if (!isCloudSignedIn()) {
+      openSyncModal();
+      return;
+    }
+    try {
+      syncPill.textContent = '↻ جاري المزامنة مع Firestore...';
+      await window.ClinicCloud.pushClinicDashboardToCloud(db, typeof siteConfigState !== 'undefined' ? siteConfigState : null);
+      await window.ClinicCloud.syncClinicDashboardFromCloud();
+      try {
+        const fresh = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (fresh) db = Object.assign(db, fresh);
+      } catch {}
+      renderAll();
+      syncPill.classList.add('connected');
+      syncPill.textContent = '✓ تمت المزامنة مع السحابة الآن';
+      setTimeout(updateSyncPill, 2500);
+    } catch (err) {
+      alert('تعذر إتمام المزامنة السحابية حالياً: ' + (err?.message || 'حاول مرة أخرى'));
+      updateSyncPill();
+    }
+  }
+
+  const modalCloudSyncBtn = document.getElementById('modalCloudSyncNowBtn');
+  if (modalCloudSyncBtn) {
+    modalCloudSyncBtn.addEventListener('click', async () => {
+      document.getElementById('syncModal').classList.remove('open');
+      await syncWithCloudNow();
+    });
+  }
 
   async function pullFromSheet() {
     if (!config.sheetApiUrl) return;
@@ -2024,9 +2073,14 @@
   }
 
   document.getElementById('syncNowBtn').addEventListener('click', () => {
-    if (!config.sheetApiUrl) { openSyncModal(); return; }
-    pullFromSheet();
+    if (isCloudSignedIn()) { syncWithCloudNow(); return; }
+    if (config.sheetApiUrl) { pullFromSheet(); return; }
+    openSyncModal();
   });
+
+  if (window.ClinicCloud && typeof window.ClinicCloud.onAuthChange === 'function') {
+    window.ClinicCloud.onAuthChange(() => updateSyncPill()).catch(() => {});
+  }
 
   // =========================================================================
   // Website Usage Analytics Dashboard (Real Visits + Sample Preview)
