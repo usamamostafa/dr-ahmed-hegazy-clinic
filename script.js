@@ -8,22 +8,40 @@
   const navLinks = document.getElementById('navLinks');
   const menuToggle = document.getElementById('menuToggle');
   const navAnchors = Array.from(document.querySelectorAll('.nav-links a'));
-  const sections = navAnchors
-    .map((a) => {
-      const href = a.getAttribute('href') || '';
-      return href.startsWith('#') ? document.querySelector(href) : null;
-    })
-    .filter(Boolean);
+  const allMainSections = Array.from(document.querySelectorAll('main > section[id]'));
+  const sectionToNavHref = {
+    home: '#home',
+    about: '#about',
+    services: '#services',
+    journey: '#journey',
+    articles: '#articles',
+    myths: '#articles',
+    videos: '#articles',
+    testimonials: '#testimonials',
+    clinics: '#clinics',
+    booking: '#clinics',
+    'patient-reports': '#clinics',
+    'prep-checklist': '#clinics',
+    faq: ''
+  };
 
-  window.addEventListener('scroll', () => {
+  const updateScrollSpy = () => {
     if (header) header.classList.toggle('scrolled', window.scrollY > 14);
-    const pos = window.scrollY + 135;
-    sections.forEach((sec) => {
-      if (pos >= sec.offsetTop && pos < sec.offsetTop + sec.offsetHeight) {
-        navAnchors.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${sec.id}`));
+    const pos = window.scrollY + 150;
+    let currentId = 'home';
+    for (const sec of allMainSections) {
+      if (sec.offsetTop <= pos) {
+        currentId = sec.id;
       }
+    }
+    const targetHref = sectionToNavHref[currentId] ?? '';
+    navAnchors.forEach((a) => {
+      const href = a.getAttribute('href') || '';
+      a.classList.toggle('active', Boolean(targetHref) && href === targetHref);
     });
-  });
+  };
+  window.addEventListener('scroll', updateScrollSpy, { passive: true });
+  updateScrollSpy();
 
   if (menuToggle && navLinks) {
     const closeMobileMenu = () => {
@@ -983,12 +1001,17 @@
   }
 
   if (sideRail) {
-    let bookingInView = false;
-    let footerInView = false;
-    const footerEl = document.querySelector('footer');
+    const hiddenZones = [
+      bookingSectionEl,
+      document.getElementById('patient-reports'),
+      document.getElementById('prep-checklist'),
+      document.querySelector('footer')
+    ].filter(Boolean);
+    const activeHiddenZones = new Set();
+
     const syncSideRail = () => {
       const scrolledEnough = window.scrollY > 220;
-      const shouldHide = bookingInView || footerInView;
+      const shouldHide = activeHiddenZones.size > 0;
       sideRail.classList.toggle('rail-visible', scrolledEnough && !shouldHide);
       sideRail.classList.toggle('rail-hidden', shouldHide);
     };
@@ -996,13 +1019,12 @@
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-          if (entry.target === bookingSectionEl) bookingInView = entry.isIntersecting;
-          if (entry.target === footerEl) footerInView = entry.isIntersecting;
+          if (entry.isIntersecting) activeHiddenZones.add(entry.target);
+          else activeHiddenZones.delete(entry.target);
         });
         syncSideRail();
-      }, { threshold: 0.08 });
-      if (bookingSectionEl) obs.observe(bookingSectionEl);
-      if (footerEl) obs.observe(footerEl);
+      }, { threshold: 0.05 });
+      hiddenZones.forEach((z) => obs.observe(z));
     }
     syncSideRail();
 
@@ -1034,6 +1056,18 @@
     const examDateInput = document.getElementById('reportExamDate');
     const noteInput = document.getElementById('reportNote');
     const fileInput = document.getElementById('reportFileInput');
+    const fileNameDisplay = document.getElementById('reportFileNameDisplay');
+    if (fileInput && fileNameDisplay) {
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files && fileInput.files[0];
+        fileNameDisplay.textContent = f
+          ? `${f.name} (${(f.size / (1024 * 1024)).toFixed(2)} ميجابايت)`
+          : 'لم يتم اختيار ملف بعد';
+      });
+      reportForm.addEventListener('reset', () => {
+        fileNameDisplay.textContent = 'لم يتم اختيار ملف بعد';
+      });
+    }
     const medConsent = document.getElementById('medicalUploadConsent');
     const errBox = document.getElementById('reportUploadError');
     const okBox = document.getElementById('reportUploadSuccess');
