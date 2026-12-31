@@ -1780,6 +1780,8 @@ button, input, select, textarea {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field.full {
@@ -1797,6 +1799,9 @@ button, input, select, textarea {
 .field select,
 .field textarea {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 12px 14px;
   border-radius: 12px;
   border: 1.5px solid var(--border-strong);
@@ -1804,6 +1809,19 @@ button, input, select, textarea {
   color: var(--ink-900);
   font-size: 0.94rem;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input[type="date"],
+.field input[type="time"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: right;
+  overflow: hidden;
 }
 
 .field input:focus,
